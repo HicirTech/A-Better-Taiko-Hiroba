@@ -369,7 +369,7 @@ export const en = {
   "tips.scores.filters": "This row of filters slides sideways for the rest.",
   /** On a touch screen, at Scores' first row: a chart's details have a page of its song too. */
   "tips.scores.details":
-    "A chart's details show its song too: swipe sideways to turn between its scores and the song.",
+    "A chart's details show its song too: swipe sideways to turn between its scores and the song details.",
   "tips.rating.system": "Switch between OurTaiko V1 and V2 here.",
   "tips.rating.share": "This button shares your rating as a picture.",
   "tips.rating.records":
@@ -768,7 +768,7 @@ export const en = {
     "A new song? Hold “{button}” for {seconds} seconds to read taiko.wiki's song list again.",
   "details.charts": "Charts",
   /** The tab of a song's details that shows the song; its other tab says nav.scores. */
-  "details.song": "Song",
+  "details.song": "Song details",
   /** A song's details on their scores page, for a chart the player has not played. */
   "details.notPlayed": "You have not played this chart yet.",
   /** A song's details on their song page, for a song taiko.wiki's song list lacks. */
