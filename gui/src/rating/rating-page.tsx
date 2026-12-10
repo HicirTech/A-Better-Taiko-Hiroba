@@ -88,6 +88,8 @@ export function RatingPage({
         : ratingRecords(history, view, data, rated),
     [history, view, data, rated],
   );
+  const pick = (next: number) =>
+    setPicked(next === records.length - 1 ? null : (records[next]?.at ?? null));
   const pickedPlace = records.findIndex(({ at }) => at === picked);
   const place = pickedPlace === -1 ? records.length - 1 : pickedPlace;
   // The slider moves at once; the page follows as it can.
@@ -212,9 +214,7 @@ export function RatingPage({
           <RecordPicker
             times={records.map(({ at }) => at)}
             place={place}
-            onPick={(next) =>
-              setPicked(next === records.length - 1 ? null : (records[next]?.at ?? null))
-            }
+            onPick={pick}
             i18n={i18n}
           />
         )}
@@ -254,7 +254,13 @@ export function RatingPage({
             />
           </Stack>
         )}
-        <RatingOverTime records={records} formats={formats} i18n={i18n} />
+        <RatingOverTime
+          records={records}
+          place={place}
+          onPick={pick}
+          formats={formats}
+          i18n={i18n}
+        />
         {list("rating-best", "rating.best", charts.slice(0, COUNTED))}
         {list("rating-next", "rating.next", charts.slice(COUNTED, COUNTED * 2))}
         <ScoreDetails
