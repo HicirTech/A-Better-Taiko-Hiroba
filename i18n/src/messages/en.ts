@@ -352,6 +352,8 @@ export const en = {
   "tips.overview.share": "This button shares your profile as a picture.",
   "tips.overview.todaysChange":
     "At the top right of each score rank and crown figure: what today brought. Settings sets the hour a day starts, or hides it.",
+  "tips.overview.shareOverTime":
+    "Read your scores again on another day, and the picture this button shares also draws your crowns and score ranks over time.",
   "tips.scores.readEvery.touch": "Pull down and hold six seconds to read every score again.",
   "tips.scores.readEvery.mouse": "Hold this arrow six seconds to read every score again.",
   "tips.scores.row.touch": "Long-press a row to add its song to a set.",

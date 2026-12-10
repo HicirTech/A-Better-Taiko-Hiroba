@@ -294,6 +294,8 @@ export const zhHant: Messages = {
   "tips.overview.share": "這個按鈕把你的資料做成圖片分享。",
   "tips.overview.todaysChange":
     "每個成績排名和王冠的數字右上角顯示今日的增減。一天由幾點開始、顯示還是隱藏，都可以在設定裏改。",
+  "tips.overview.shareOverTime":
+    "改天再讀取一次成績，這個按鈕分享的圖片裏也會畫出王冠和成績排名的變化。",
   "tips.scores.readEvery.touch": "向下拉並按住 6 秒，重新讀取全部成績。",
   "tips.scores.readEvery.mouse": "按住這個箭頭 6 秒，重新讀取全部成績。",
   "tips.scores.row.touch": "長按一行，把這首歌加入套裝。",

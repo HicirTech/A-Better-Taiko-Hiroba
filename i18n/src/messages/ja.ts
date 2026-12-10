@@ -309,6 +309,8 @@ export const ja: Messages = {
   "tips.overview.share": "このボタンで、プロフィールを画像にして共有できます。",
   "tips.overview.todaysChange":
     "スコアランクと王冠の数値の右上に、今日の増減を表示します。一日の始まりの時刻と表示するかどうかは設定で変えられます。",
+  "tips.overview.shareOverTime":
+    "別の日にもう一度成績を読み取ると、このボタンで共有する画像に王冠とスコアランクの推移も描かれます。",
   "tips.scores.readEvery.touch": "下に引いたまま6秒待つと、すべてのスコアを読み込み直します。",
   "tips.scores.readEvery.mouse": "この矢印を6秒長押しすると、すべてのスコアを読み込み直します。",
   "tips.scores.row.touch": "行を長押しすると、その曲をセットに追加できます。",
