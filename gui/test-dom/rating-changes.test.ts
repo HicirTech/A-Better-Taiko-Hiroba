@@ -67,7 +67,7 @@ const radarOf = (before?: readonly RadarFigure[]) =>
   ).container;
 
 describe("a record's charts against the record before", () => {
-  test("are marked before their names as they moved, and not where the move rounds to none", () => {
+  test("are marked left of their figures as they moved, and not where the move rounds to none", () => {
     const charts = ["1", "2", "3", "4", "5"].map((songNo, place) => chartOf(songNo, 10 - place));
     const changes = new Map<string, ChartChange>([
       ["1/4", { kind: "cameIn" }],
