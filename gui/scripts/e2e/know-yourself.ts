@@ -197,11 +197,12 @@ async function knowYourself(ctx: Ctx) {
   await click("#know-full-combo-list li .song-open");
   const opened = await waitFor(
     "the near miss's details",
-    async () => (await exists("#score-details-title")) || undefined,
+    async () => (await exists("#song-details-title")) || undefined,
   );
+  const onTheScores = (await attribute("#song-details-tab-scores", "aria-selected")) === "true";
   await press("Escape");
-  await gone("#score-details");
-  results.nearMissOpensItsScoreDetails = opened === true;
+  await gone("#song-details");
+  results.nearMissOpensItsScoreDetails = opened === true && onTheScores;
 
   // The rating's data comes as the page opens: no visit to Rating comes first.
   const harder = await waitFor("the harder card's sentence", async () => {
@@ -215,18 +216,12 @@ async function knowYourself(ctx: Ctx) {
   await shown(`#${JOY} li`);
   const level = Number(await attribute(`#${JOY} li`, "data-level")) as Level;
   await click(`#${JOY} li .song-open`);
-  const details = await waitFor("the suggested chart's details", async () =>
-    (await exists("#score-details-title"))
-      ? "#score-details"
-      : (await exists("#song-details-charts"))
-        ? "#song-details"
-        : undefined,
-  );
+  await shown("#song-details-charts");
   const onItsChart =
-    details === "#song-details" &&
+    (await attribute("#song-details-tab-song", "aria-selected")) === "true" &&
     (await attribute(`#song-details-chart-${LEVEL_DIFFICULTY[level]}`, "aria-pressed")) === "true";
   await press("Escape");
-  await gone(details);
+  await gone("#song-details");
   results.suggestedChartOpensItsDetails = onItsChart;
 
   // The charts never played come by choice, the tick box on by default.
