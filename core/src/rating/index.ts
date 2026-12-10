@@ -25,6 +25,7 @@ export {
   type RatingHistory,
   type RatingSnapshot,
   readStoredRatingHistory,
+  scoreBefore,
   snapshotOf,
   withSnapshot,
 } from "./rating-history";
