@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import type { PictureLane } from "../pictures/picture-lane";
+import type { TodaysChange } from "../shared/todays-change/todays-change";
 import { i18nOf, type StoryGlobals } from "../story-kit/env";
-import { STORY_PROFILE } from "../story-kit/profile";
+import { STORY_CHANGE, STORY_CHANGE_SINCE, STORY_PROFILE } from "../story-kit/profile";
 import { STORY_LANE, WAITING_LANE } from "../story-kit/story-pictures";
 import { ProfileSnapshot } from "./profile-snapshot";
 
-const snapshot = (lane: PictureLane, globals: StoryGlobals) => (
-  <ProfileSnapshot profile={STORY_PROFILE} lane={lane} i18n={i18nOf(globals)} />
+const snapshot = (lane: PictureLane, globals: StoryGlobals, change: TodaysChange | null = null) => (
+  <ProfileSnapshot profile={STORY_PROFILE} change={change} lane={lane} i18n={i18nOf(globals)} />
 );
 
 const meta = {
@@ -24,4 +25,14 @@ export const Shown: Story = {};
 
 export const PicturesOnTheirWay: Story = {
   render: (_args, { globals }) => snapshot(WAITING_LANE, globals),
+};
+
+/** With what today gained or lost, as the Overview shows it. */
+export const ChangedToday: Story = {
+  render: (_args, { globals }) => snapshot(STORY_LANE, globals, STORY_CHANGE),
+};
+
+/** Counted from a read older than the day before. */
+export const ChangedSinceAnEarlierRead: Story = {
+  render: (_args, { globals }) => snapshot(STORY_LANE, globals, STORY_CHANGE_SINCE),
 };

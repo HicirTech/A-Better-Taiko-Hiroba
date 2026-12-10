@@ -350,6 +350,8 @@ export const en = {
   "tips.overview.songSearch":
     "With the song search open, the same six-second hold reads taiko.wiki's song list again, for a song just added.",
   "tips.overview.share": "This button shares your profile as a picture.",
+  "tips.overview.todaysChange":
+    "At the top right of each score rank and crown figure: what today brought. Settings sets the hour a day starts, or hides it.",
   "tips.scores.readEvery.touch": "Pull down and hold six seconds to read every score again.",
   "tips.scores.readEvery.mouse": "Hold this arrow six seconds to read every score again.",
   "tips.scores.row.touch": "Long-press a row to add its song to a set.",
@@ -403,6 +405,12 @@ export const en = {
   "panel.countOf": "{count} of {total}",
   /** The same count, named. Adds {name}. */
   "panel.countTitle": "{name}: {count} of {total}",
+  /** Beside a block's heading: when its changes count from. Param: {time}, already formatted. */
+  "panel.since": "Since {time}",
+  /** A count's change, for screen readers. Param: {change}, already formatted: "+3", "−1". */
+  "panel.changeToday": "{change} today",
+  /** The same, counted from an earlier read. Adds {time}, already formatted. */
+  "panel.changeSince": "{change} since {time}",
   "know.ladder": "Clear ladder",
   "know.never": "Never played",
   "know.tried": "Played, not cleared",

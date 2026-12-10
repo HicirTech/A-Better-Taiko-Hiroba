@@ -292,6 +292,8 @@ export const zhHant: Messages = {
   "tips.overview.songSearch":
     "找歌打開時，同樣按住 6 秒，重新讀取 taiko.wiki 的歌曲列表，就能找到新加的歌。",
   "tips.overview.share": "這個按鈕把你的資料做成圖片分享。",
+  "tips.overview.todaysChange":
+    "每個成績排名和王冠的數字右上角顯示今日的增減。一天由幾點開始、顯示還是隱藏，都可以在設定裏改。",
   "tips.scores.readEvery.touch": "向下拉並按住 6 秒，重新讀取全部成績。",
   "tips.scores.readEvery.mouse": "按住這個箭頭 6 秒，重新讀取全部成績。",
   "tips.scores.row.touch": "長按一行，把這首歌加入套裝。",
@@ -330,6 +332,9 @@ export const zhHant: Messages = {
   "panel.ranks": "成績排名",
   "panel.countOf": "{count}（共 {total}）",
   "panel.countTitle": "{name}：{count}（共 {total}）",
+  "panel.since": "自 {time} 起",
+  "panel.changeToday": "今日 {change}",
+  "panel.changeSince": "自 {time} 起 {change}",
   "know.ladder": "各星級的通關情況",
   "know.never": "未遊玩",
   "know.tried": "玩過但未通關",

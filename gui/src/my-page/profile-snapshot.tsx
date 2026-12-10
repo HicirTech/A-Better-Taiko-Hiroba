@@ -8,6 +8,7 @@ import { IN_THE_WINDOW, usePicture } from "../pictures/use-picture";
 import { MY_DON, MyDonTile } from "../profile/my-don-portrait";
 import { PLATE_MAX_PX, TitlePlate } from "../profile/title-plate";
 import type { PictureWant, ProfileView } from "../shared/session-port";
+import type { TodaysChange } from "../shared/todays-change/todays-change";
 import { SnapshotFrame } from "../snapshots/snapshot-frame";
 import { PanelCard } from "./panel-card";
 import { ScorePanel, scorePanelWant } from "./score-panel";
@@ -27,10 +28,13 @@ const HEAD = {
 /** The Overview as a picture to share: My Don, the plate and the panel, then the shares. */
 export function ProfileSnapshot({
   profile,
+  change,
   lane,
   i18n,
 }: {
   readonly profile: ProfileView;
+  /** What each count gained or lost today, as the Overview shows it. */
+  readonly change: TodaysChange | null;
   readonly lane: PictureLane;
   readonly i18n: Translator;
 }) {
@@ -75,6 +79,7 @@ export function ProfileSnapshot({
       <PanelCard
         crowns={profile.crowns}
         ranks={profile.panel.ranks}
+        change={change}
         lane={lane}
         toast={undefined}
         i18n={i18n}

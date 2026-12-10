@@ -9,13 +9,16 @@ import { LegendItem } from "./legend-item";
 
 interface Args {
   readonly icon: IconWant | null;
+  /** Today's change shows at the percent's top right. */
+  readonly changed: boolean;
 }
 
 const meta = {
   title: "Stats/LegendItem",
   tags: ["profile"],
-  render: ({ icon }, { globals }) => {
+  render: ({ icon, changed }, { globals }) => {
     const i18n = i18nOf(globals);
+    const change = { shown: "+2", said: i18n.t("panel.changeToday", { change: "+2" }) };
     return (
       <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
         <LegendItem
@@ -25,6 +28,7 @@ const meta = {
           colour={RANK_COLOUR[8]}
           icon={icon}
           count={i18n.t("panel.countOf", { count: "3", total: "240" })}
+          change={changed ? change : undefined}
           order={0}
           place={null}
           lane={STORY_LANE}
@@ -33,7 +37,7 @@ const meta = {
       </Box>
     );
   },
-  args: { icon: { kind: "rankIcon", rank: 8 } },
+  args: { icon: { kind: "rankIcon", rank: 8 }, changed: false },
 } satisfies Meta<Args>;
 
 export default meta;
@@ -44,3 +48,6 @@ export const WithIcon: Story = {};
 
 /** Its coloured dot, where the item has no icon. */
 export const DotOnly: Story = { args: { icon: null } };
+
+/** What it gained today, at its percent's top right. */
+export const ChangedToday: Story = { args: { changed: true } };

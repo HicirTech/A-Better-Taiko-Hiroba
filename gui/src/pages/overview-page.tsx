@@ -42,7 +42,12 @@ export function OverviewPage({ data }: { readonly data: PageData }) {
             lane={lane}
             i18n={i18n}
             snapshot={(snapshotLane) => (
-              <ProfileSnapshot profile={screen.profile} lane={snapshotLane} i18n={i18n} />
+              <ProfileSnapshot
+                profile={screen.profile}
+                change={data.todaysChange}
+                lane={snapshotLane}
+                i18n={i18n}
+              />
             )}
           />
         ) : undefined
@@ -68,6 +73,7 @@ export function OverviewPage({ data }: { readonly data: PageData }) {
               <PanelCard
                 crowns={screen.profile.crowns}
                 ranks={screen.profile.panel.ranks}
+                change={data.todaysChange}
                 lane={lane}
                 toast={touchFirst ? toast : undefined}
                 i18n={i18n}

@@ -82,8 +82,7 @@ export function App({
   const updates = useUpdateReminder(port, APP_VERSION);
   const lane = usePictureLane(port);
   const session = useSession({ port, lane, page, onNavigate });
-  const { startingRating } = choices;
-  const pagesData = usePagesData({ port, lane, page, session, startingRating });
+  const pagesData = usePagesData({ port, lane, page, session, choices });
   const data: PageData = {
     port,
     link,

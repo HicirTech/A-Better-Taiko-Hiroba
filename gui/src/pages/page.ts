@@ -17,6 +17,7 @@ import type { HirobaSessionPort, ReadFailure } from "../shared/session-port";
 import type { FavoriteSets } from "../shared/sets/use-favorite-sets";
 import type { ChartSource } from "../shared/song-catalogue/chart-source";
 import type { ShownDifficulty } from "../shared/song-catalogue/shown-difficulty";
+import type { TodaysChange } from "../shared/todays-change/todays-change";
 import type { TodaysChangeChoice } from "../shared/todays-change/todays-change-choices";
 import type { UpdateReminder } from "../shared/updates/use-update-reminder";
 import type { KeptSearches } from "../song-search/use-kept-searches";
@@ -88,6 +89,8 @@ export interface PageData extends PageState, DeviceChoices {
   readonly gameSettings: GameSettingsEditor;
   readonly keptSets: FavoriteSets;
   readonly keptSearches: KeptSearches;
+  /** What my page shown gained or lost today; none where nothing did, or Settings hides it. */
+  readonly todaysChange: TodaysChange | null;
   /** The song search opened: the song list is read from then on. */
   readonly wantSongs: () => void;
   /** The song search opened or closed. */

@@ -307,6 +307,8 @@ export const ja: Messages = {
   "tips.overview.songSearch":
     "曲検索を開いているときは、同じ6秒の操作で taiko.wiki の曲リストを読み込み直します。追加されたばかりの曲もこれで見つかります。",
   "tips.overview.share": "このボタンで、プロフィールを画像にして共有できます。",
+  "tips.overview.todaysChange":
+    "スコアランクと王冠の数値の右上に、今日の増減を表示します。一日の始まりの時刻と表示するかどうかは設定で変えられます。",
   "tips.scores.readEvery.touch": "下に引いたまま6秒待つと、すべてのスコアを読み込み直します。",
   "tips.scores.readEvery.mouse": "この矢印を6秒長押しすると、すべてのスコアを読み込み直します。",
   "tips.scores.row.touch": "行を長押しすると、その曲をセットに追加できます。",
@@ -352,6 +354,9 @@ export const ja: Messages = {
   "panel.ranks": "スコアランク",
   "panel.countOf": "{count}（全{total}）",
   "panel.countTitle": "{name}：{count}（全{total}）",
+  "panel.since": "{time}から",
+  "panel.changeToday": "今日 {change}",
+  "panel.changeSince": "{time}から {change}",
   "know.ladder": "星ごとのクリア状況",
   "know.never": "未プレイ",
   "know.tried": "プレイ済み・未クリア",

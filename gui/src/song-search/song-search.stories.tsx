@@ -61,7 +61,9 @@ const shareButton = (globals: StoryGlobals) => {
       share={STORY_COPY_OR_SAVE}
       lane={STORY_LANE}
       i18n={i18n}
-      snapshot={(lane) => <ProfileSnapshot profile={STORY_PROFILE} lane={lane} i18n={i18n} />}
+      snapshot={(lane) => (
+        <ProfileSnapshot profile={STORY_PROFILE} change={null} lane={lane} i18n={i18n} />
+      )}
     />
   );
 };
