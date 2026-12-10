@@ -320,6 +320,8 @@ export const ja: Messages = {
   "tips.scores.row.touch": "行を長押しすると、その曲をセットに追加できます。",
   "tips.scores.row.mouse": "行を右クリックすると、その曲をセットに追加できます。",
   "tips.scores.filters": "絞り込みの列は左右にスライドできます。",
+  "tips.scores.details":
+    "譜面の詳細には曲のページもあります。左右にスワイプして、スコアと曲を切り替えます。",
   "tips.rating.system": "ここで OurTaiko V1 と V2 を切り替えます。",
   "tips.rating.share": "このボタンで、レーティングを画像にして共有できます。",
   "tips.rating.records":
@@ -634,11 +636,11 @@ export const ja: Messages = {
   "search.newSongHold":
     "新曲ですか？「{button}」を {seconds} 秒長押しすると、taiko.wiki の曲リストを再読み込みします。",
   "details.charts": "譜面",
-  "details.maxCombo": "最大コンボ数：{count}",
-  "details.branched": "譜面分岐あり",
   "details.song": "曲",
   "details.notPlayed": "この譜面はまだプレイしていません。",
   "details.notListed": "taiko.wiki の曲リストにこの曲はまだありません。",
+  "details.maxCombo": "最大コンボ数：{count}",
+  "details.branched": "譜面分岐あり",
   "details.noPicture": "この譜面の画像はまだありません。",
   "details.density": "密度",
   "details.densityPeak": "最大 {value} 打/秒",
