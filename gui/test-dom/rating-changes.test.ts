@@ -93,7 +93,7 @@ describe("a record's charts against the record before", () => {
     const marks = charts.map(
       ({ songNo }) =>
         container.querySelector(
-          `[data-song-no="${songNo}"] .song-name .rating-change .MuiChip-label`,
+          `[data-song-no="${songNo}"] .rating-lead .rating-change .MuiChip-label`,
         )?.textContent ?? null,
     );
 
