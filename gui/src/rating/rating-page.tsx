@@ -71,7 +71,7 @@ export function RatingPage({
   const { data, system, history } = ratingData;
   // The picked record's time; none follows the newest.
   const [picked, setPicked] = useState<string | null>(null);
-  const details = useSongDetails(catalogue.songs);
+  const details = useSongDetails(catalogue.songs, songDetails.keeping, catalogue.state);
   const removedNote = useRemovedNote("rating-removed-note", i18n);
   const formats = useMemo(() => ratingFormats(locale, system), [locale, system]);
   const rated = useMemo(
@@ -262,6 +262,7 @@ export function RatingPage({
           opened={details.opened}
           song={details.song}
           onClose={details.close}
+          onShown={details.keep}
         />
         {removedNote.note}
       </Stack>

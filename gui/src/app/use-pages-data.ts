@@ -20,6 +20,7 @@ import { useSongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
 import { todaysChangeOf } from "../shared/todays-change/todays-change";
 import { whenIdle } from "../shared/when-idle";
 import { useKeptSearches } from "../song-search/use-kept-searches";
+import { useKeptDetails } from "./use-kept-details";
 import type { Session } from "./use-session";
 
 /** The data the pages draw from, as the window holds it. */
@@ -40,6 +41,7 @@ export type PagesData = Pick<
   | "keptSearches"
   | "todaysChange"
   | "wantSongs"
+  | "detailsKeeping"
   | "songSearchOpen"
   | "onSongSearchOpen"
 >;
@@ -61,6 +63,7 @@ export function usePagesData({
 }): PagesData {
   const { screen, sessionGone, noSession } = session;
   const { startingRating, todaysChangeShown, dayStart } = choices;
+  const detailsKeeping = useKeptDetails({ page, noSession });
   const profileShown = screen.name === "profile";
   const pickable = usePickableSongs(port, sessionGone);
   const { forget: forgetPickable } = pickable;
@@ -167,6 +170,7 @@ export function usePagesData({
     keptSearches,
     todaysChange,
     wantSongs,
+    detailsKeeping,
     songSearchOpen,
     onSongSearchOpen,
   };

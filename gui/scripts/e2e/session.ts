@@ -287,6 +287,7 @@ const reopenKeys = [
   "signedInAfterReopen",
   "overviewDrawnBeforeMyPageAnswers",
   "backgroundReadSaid",
+  "detailsReopenedOnTheSameChartAndTab",
   "scoresDrawnBeforeMyPageAnswers",
   "readsOnReopen",
   "editorNotReadOnReopen",
@@ -328,6 +329,31 @@ async function reopen(ctx: Ctx) {
     ]);
   const platesBeforeReopen = platesSettledBefore.length;
   const thumbsBeforeReopen = thumbs.length;
+  // A song's details left open on its Scores tab and on a chart the player picked.
+  const detailsState = (page: App["page"]) =>
+    page.evaluate<string>(
+      `(document.querySelector("#song-details-charts [aria-pressed=true]")?.id ?? "none") + "/" + document.querySelector("#song-details-tab-scores")?.getAttribute("aria-selected")`,
+    );
+  await running.page.evaluate(
+    `(() => { const input = document.querySelector("#song-search-input"); input.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "signal"); input.dispatchEvent(new Event("input", { bubbles: true })); })()`,
+  );
+  await waitFor(
+    "a song found",
+    async () =>
+      (await pageHelpers(running.page).exists("#song-search-row-1019 button")) || undefined,
+  );
+  await running.click("#song-search-row-1019 button");
+  await waitFor(
+    "its details",
+    async () =>
+      (await pageHelpers(running.page).exists("#song-details-charts [aria-pressed=false]")) ||
+      undefined,
+  );
+  await running.page.evaluate(
+    `document.querySelector("#song-details-charts [aria-pressed=false]").click()`,
+  );
+  await running.click("#song-details-tab-scores");
+  const detailsLeftOpen = await detailsState(running.page);
   await stop(running);
   // My page goes unanswered until the pages have shown they draw what the device kept.
   await fetch(`${HIROBA}${CONTROL.holdRead}?on=1`);
@@ -344,6 +370,15 @@ async function reopen(ctx: Ctx) {
     !(await reopened.exists("#page-skeleton")) &&
     (await reopened.attribute("#page-shut", "inert")) === null &&
     !(await reopened.exists("#medal"));
+  await reopened.shown("#song-details-charts");
+  results.detailsReopenedOnTheSameChartAndTab =
+    detailsLeftOpen.endsWith("/true") &&
+    !detailsLeftOpen.startsWith("none") &&
+    (await detailsState(running.page)) === detailsLeftOpen;
+  await running.click("#song-details-close");
+  await waitFor("the details closed", async () =>
+    (await reopened.exists("#song-details")) ? undefined : true,
+  );
   await running.goTo("scores");
   await reopened.shown("#scores-page");
   results.scoresDrawnBeforeMyPageAnswers =

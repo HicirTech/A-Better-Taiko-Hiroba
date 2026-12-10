@@ -26,6 +26,7 @@ export const songDetailsOf = (data: PageData): SongDetailsSetting => ({
   shownDifficulty: data.shownDifficulty,
   scores: data.scores,
   i18n: data.i18n,
+  keeping: data.detailsKeeping,
 });
 
 // Centred by margins: the skeleton's box is no flex container for alignSelf to centre it in.

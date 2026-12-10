@@ -21,6 +21,7 @@ import type { TodaysChange } from "../shared/todays-change/todays-change";
 import type { TodaysChangeChoice } from "../shared/todays-change/todays-change-choices";
 import type { UpdateReminder } from "../shared/updates/use-update-reminder";
 import type { KeptSearches } from "../song-search/use-kept-searches";
+import type { DetailsKeeping } from "../songs/use-song-details";
 import type { ModalLook } from "../ui/large-modal";
 import type { SkeletonProgress } from "../ui/page-skeleton";
 import type { PageModel, PageState, SessionReads } from "./page-model";
@@ -91,6 +92,8 @@ export interface PageData extends PageState, DeviceChoices {
   readonly keptSearches: KeptSearches;
   /** What my page shown gained or lost today; none where nothing did, or Settings hides it. */
   readonly todaysChange: TodaysChange | null;
+  /** What the device keeps of the song details left open, for the song details a page draws. */
+  readonly detailsKeeping: DetailsKeeping;
   /** The song search opened: the song list is read from then on. */
   readonly wantSongs: () => void;
   /** The song search opened or closed. */
