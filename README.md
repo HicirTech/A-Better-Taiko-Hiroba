@@ -37,7 +37,7 @@ Download the IPA only from this project's Releases page.
 ## What it does
 
 - [x] Sign in with your Bandai Namco ID and stay signed in
-- [x] Show every chart you played, the most recent first: crowns, ranks, scores, hit counts, play options; each opens its scores in full, or adds its song to a set
+- [x] Show every chart you played, the most recent first: crowns, ranks, scores, hit counts, play options; each opens its scores in full beside its song's details, or adds its song to a set
 - [x] Show your profile, My Don, title, dan rank, score counts and favourite songs
 - [x] See what today added to or took from each crown and score rank on your profile, a day starting at the hour you choose
 - [x] Work out your rating and skills from your scores, by OurTaiko's first or second rating, and show the charts it counts
@@ -56,7 +56,7 @@ Download the IPA only from this project's Releases page.
 - [x] Keep sets of favourite songs on your device, and swap the whole folder for one in a single save
 - [x] Give up to four songs as a gift: a picture with a QR code, its songs shown or kept a mystery; scan one from a picture, or with the camera on Android, and accept it into your favourites folder
 - [x] Find songs by genre, difficulty and stars, and by part of a name in Japanese, English or Chinese, with the artists and each chart's star level
-- [x] Look up any song from the Overview, or open one from your favourites: its tempo, each chart's level and max combo, and pictures of its notes that open full screen and zoom
+- [x] Look up any song from the Overview, or open one from your favourites: its tempo, each chart's level and max combo, pictures of its notes that open full screen and zoom, and your scores on it, a tab or a swipe away
 - [x] See how many notes a chart asks for each second, as a line over the song, branch by branch
 - [x] See each chart drawn from its TJA file, every branch at once, drawn ahead on ABTH CDN and compressed for slow networks or drawn on your device, or taiko.wiki's pictures of it, as you choose
 - [x] See what the app is asking each site, and how each request went, on a page of its own
