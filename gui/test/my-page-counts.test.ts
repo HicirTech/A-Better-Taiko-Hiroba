@@ -3,8 +3,10 @@ import { describe, expect, test } from "bun:test";
 import {
   createMyPageCounts,
   KEPT_MY_PAGE_COUNTS,
+  type KeptProfile,
   type KeptStore,
   keptMemoryStore,
+  keptProfileOf,
   readMyPageCounts,
   withMyPageCounts,
 } from "../src/hiroba-session";
@@ -21,6 +23,18 @@ const hoursBefore = (hours: number): MyPageCounts => ({
   panel: { countLevel: 5, ranks: { 2: 4, 3: 9, 4: 18, 5: 31, 6: 25, 7: 12, 8: 3 } },
   fetchedAt: new Date(NEWEST - hours * HOUR_MS).toISOString(),
 });
+/** The profile kept `hours` before the newest read, as the 0.9.0 builds left it. */
+const keptFor = (taikoNo: string, hours: number): KeptProfile =>
+  keptProfileOf({
+    taikoNo,
+    view: viewAt(hours),
+    pictures: {
+      titlePlate: { form: "bare", title: "" },
+      scorePanel: { level: 5 },
+      medalPlate: "notShown",
+      myDon: { v: "1.2" },
+    },
+  });
 const goldOf = (kept: readonly MyPageCounts[]) => kept.map(({ crowns }) => crowns.gold);
 /** My page as read `hours` before the newest read. */
 const viewAt = (hours: number): ProfileView => ({
@@ -77,9 +91,9 @@ describe("createMyPageCounts", () => {
       store: keptMemoryStore(KEPT_MY_PAGE_COUNTS),
       owner: () => owner,
     });
-    await counts.keep(PLAYER, viewAt(5));
-    await counts.keep(PLAYER, viewAt(0));
-    await counts.keep(OTHER, viewAt(0));
+    await counts.keep(PLAYER, viewAt(5), null);
+    await counts.keep(PLAYER, viewAt(0), null);
+    await counts.keep(OTHER, viewAt(0), null);
 
     expect(await counts.myPageCounts()).toEqual([hoursBefore(5), hoursBefore(0)]);
     owner = OTHER;
@@ -95,6 +109,37 @@ describe("createMyPageCounts", () => {
     };
     const counts = createMyPageCounts({ store: refusing, owner: () => PLAYER });
 
-    expect(await counts.keep(PLAYER, viewAt(0))).toBeUndefined();
+    expect(await counts.keep(PLAYER, viewAt(0), null)).toBeUndefined();
+  });
+
+  describe("on the first read after an update", () => {
+    const counted = async (earlier: KeptProfile | null, owner = PLAYER) => {
+      const counts = createMyPageCounts({
+        store: keptMemoryStore(KEPT_MY_PAGE_COUNTS),
+        owner: () => owner,
+      });
+      await counts.keep(PLAYER, viewAt(0), earlier);
+      return goldOf(await counts.myPageCounts());
+    };
+
+    test("takes the kept profile of the player as the read before", async () => {
+      expect(await counted(keptFor(PLAYER, 720))).toEqual([720, 0]);
+    });
+
+    test("takes nothing from no kept profile or the profile of another player", async () => {
+      expect(await counted(null)).toEqual([0]);
+      expect(await counted(keptFor(OTHER, 720))).toEqual([0]);
+    });
+
+    test("takes the kept profile once: later reads leave the kept counts to themselves", async () => {
+      const counts = createMyPageCounts({
+        store: keptMemoryStore(KEPT_MY_PAGE_COUNTS),
+        owner: () => PLAYER,
+      });
+      await counts.keep(PLAYER, viewAt(3), keptFor(PLAYER, 720));
+      await counts.keep(PLAYER, viewAt(0), keptFor(PLAYER, 3));
+
+      expect(goldOf(await counts.myPageCounts())).toEqual([720, 3, 0]);
+    });
   });
 });
