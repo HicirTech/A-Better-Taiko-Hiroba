@@ -8,7 +8,7 @@ import type { PictureLane } from "../pictures/picture-lane";
 import { IN_THE_WINDOW, usePicture } from "../pictures/use-picture";
 import { MY_DON, MyDonTile } from "../profile/my-don-portrait";
 import { PLATE_BAND_MAX_PX, TitlePlate } from "../profile/title-plate";
-import { ratingFormats } from "../shared/rating-data/rating-formats";
+import { changeWords, ratingFormats } from "../shared/rating-data/rating-formats";
 import { RATING_SYSTEM_NAME } from "../shared/rating-data/rating-systems";
 import type { PictureWant, ProfileView, ScoreView } from "../shared/session-port";
 import type { SongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
@@ -17,6 +17,8 @@ import { RATING_SNAPSHOT_WIDTH_PX } from "../snapshots/snapshot-picture";
 import { RatedList } from "./rated-list";
 import { ratingAndSkills } from "./rating-figures";
 import { RatingRadar } from "./rating-radar";
+import type { RecordComparison } from "./rating-records";
+import { TotalChange } from "./total-change";
 
 const PLATE: PictureWant = { kind: "titlePlate" };
 /** As tall as the skills' radar beside it. */
@@ -37,19 +39,23 @@ const CENTRED = { width: 1, display: "flex", justifyContent: "center" } as const
 const LEVEL_WITH_THE_BAND = {
   gridArea: "rating",
   alignSelf: "end",
+  display: "flex",
+  alignItems: "baseline",
+  gap: 3,
   lineHeight: `${PLATE_BAND_MAX_PX}px`,
-  fontWeight: "fontWeightBold",
 } as const;
 
 export interface RatingSnapshotProps {
   readonly profile: ProfileView;
   readonly rated: PlayerRating;
+  /** The record before the one shown, and what moved since; none for a record with none. */
+  readonly comparison: RecordComparison | null;
   /** Each kept score by its chart's key. */
   readonly scoreOf: ReadonlyMap<string, ScoreView>;
   /** taiko.wiki's song list: the names in the player's language. */
   readonly catalogue: SongCatalogue;
   readonly lane: PictureLane;
-  /** When the scores were read. */
+  /** When the rating shown stood: the scores' last read, or an earlier record's time. */
   readonly readAt: Date | number | string;
   readonly i18n: Translator;
 }
@@ -58,6 +64,7 @@ export interface RatingSnapshotProps {
 export function RatingSnapshot({
   profile,
   rated,
+  comparison,
   scoreOf,
   catalogue,
   lane,
@@ -82,6 +89,7 @@ export function RatingSnapshot({
       formats={formats}
       i18n={i18n}
       columns={4}
+      changes={comparison?.changes.charts}
     />
   );
 
@@ -104,21 +112,37 @@ export function RatingSnapshot({
           />
         </Box>
         {total !== null && (
-          <Typography
-            id="rating-snapshot-total"
-            component="p"
-            variant="h2"
-            color="primary"
-            sx={LEVEL_WITH_THE_BAND}
-          >
-            {formats.figure.format(total)}
-          </Typography>
+          <Box sx={LEVEL_WITH_THE_BAND}>
+            <Typography
+              id="rating-snapshot-total"
+              component="p"
+              variant="h2"
+              color="primary"
+              sx={{ lineHeight: "inherit", fontWeight: "fontWeightBold" }}
+            >
+              {formats.figure.format(total)}
+            </Typography>
+            {comparison !== null && (
+              <TotalChange
+                id="rating-snapshot-total-change"
+                comparison={comparison}
+                formats={formats}
+                variant="h6"
+                i18n={i18n}
+              />
+            )}
+          </Box>
         )}
         <Box sx={{ ...HIROBA_BLOCK, gridArea: "portrait", width: MY_DON_PX }}>
           <MyDonTile id="rating-snapshot-my-don" ref={portraitBox} answer={myDon} i18n={i18n} />
         </Box>
         <Box sx={{ ...CENTRED, gridArea: "skills" }}>
-          <RatingRadar figures={skills} format={(value) => formats.figure.format(value)} />
+          <RatingRadar
+            figures={skills}
+            format={(value) => formats.figure.format(value)}
+            before={comparison === null ? undefined : ratingAndSkills(comparison.before, t).skills}
+            change={(by) => changeWords(formats, by)}
+          />
         </Box>
       </Box>
       {list("rating-snapshot-best", "rating.best", rated.charts.slice(0, COUNTED))}

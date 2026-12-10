@@ -126,6 +126,10 @@ export const zhHant: Messages = {
   "rating.system.ourtaikoV2": "OurTaiko V2",
   "rating.systemShort.ourtaikoV1": "V1",
   "rating.systemShort.ourtaikoV2": "V2",
+  "rating.record": "顯示的記錄",
+  "rating.since": "較 {time} {change}",
+  "rating.cameIn": "新上榜",
+  "rating.wentOut": "跌出",
   "snapshot.button": "以圖片分享",
   "snapshot.share": "分享圖片",
   "snapshot.copy": "複製圖片",
@@ -303,6 +307,7 @@ export const zhHant: Messages = {
   "tips.scores.filters": "篩選按鈕這一行可以左右滑。",
   "tips.rating.system": "在這裏切換 OurTaiko V1 和 V2。",
   "tips.rating.share": "這個按鈕把 Rating 做成圖片分享。",
+  "tips.rating.records": "拖動這裏，可以查看以前某次記錄時的 Rating，以及它比前一次的變化。",
   "tips.knowYourself.cards": "打開每張卡，看還未通關的譜面，還可以把歌加入套裝。",
   "tips.knowYourself.suggestions":
     "三張卡片推薦接下來玩的譜面：比你水平稍高的、差一點就能計入 Rating 的，以及你最常玩的速度和烈度的。",

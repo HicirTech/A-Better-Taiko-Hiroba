@@ -1,12 +1,13 @@
-import { type ChartRating, chartKey } from "@abth/core";
+import { type ChartChange, type ChartRating, chartKey } from "@abth/core";
 import type { PlainMessageKey, Translator } from "@abth/i18n";
 import { Box } from "@mui/material";
 
 import type { PictureLane } from "../pictures/picture-lane";
-import type { RatingFormats } from "../shared/rating-data/rating-formats";
+import { changeWords, type RatingFormats } from "../shared/rating-data/rating-formats";
 import { listedOf } from "../shared/scores/score-order";
 import type { ScoreView } from "../shared/session-port";
 import type { SongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
+import { NameMark } from "../songs/name-mark";
 import { PlayRow } from "../songs/play-row";
 import { textSize } from "../theme/app-theme";
 import { SectionTitle } from "../ui/section-title";
@@ -44,6 +45,8 @@ export interface RatedListProps {
   readonly i18n: Translator;
   /** Four side by side, as Rating's snapshot is wide; a page lists one under another. */
   readonly columns?: 1 | 4;
+  /** How each chart moved from the record before, by its key; none for a record with none. */
+  readonly changes?: ReadonlyMap<string, ChartChange> | undefined;
   /** What a press on a chart's row opens; none leaves the rows to be read. */
   readonly onOpen?: ((chart: ChartRating) => void) | undefined;
 }
@@ -59,6 +62,7 @@ export function RatedList({
   formats,
   i18n,
   columns = 1,
+  changes,
   onOpen,
 }: RatedListProps) {
   return (
@@ -76,6 +80,7 @@ export function RatedList({
                   key={chartKey(chart)}
                   chart={chart}
                   score={score}
+                  change={changes?.get(chartKey(chart))}
                   catalogue={catalogue}
                   lane={lane}
                   order={index}
@@ -92,10 +97,26 @@ export function RatedList({
   );
 }
 
+/** The words a chart's move shows as, or none where it did not move. */
+function changeChip(
+  change: ChartChange,
+  formats: RatingFormats,
+  t: Translator["t"],
+): string | null {
+  if (change.kind === "cameIn") {
+    return t("rating.cameIn");
+  }
+  if (change.kind === "wentOut") {
+    return t("rating.wentOut");
+  }
+  return changeWords(formats, change.by);
+}
+
 /** A rated chart: its rating, constant and accuracy, then its row; a press opens its details. */
 function RatedRow({
   chart,
   score,
+  change,
   catalogue,
   lane,
   order,
@@ -105,6 +126,8 @@ function RatedRow({
 }: {
   readonly chart: ChartRating;
   readonly score: ScoreView;
+  /** How it moved from the record before. */
+  readonly change: ChartChange | undefined;
   readonly catalogue: SongCatalogue;
   readonly lane: PictureLane;
   readonly order: number;
@@ -114,6 +137,7 @@ function RatedRow({
 }) {
   const { t, locale } = i18n;
   const listed = listedOf(score, catalogue, locale);
+  const chip = change === undefined ? null : changeChip(change, formats, t);
   return (
     <PlayRow
       play={score}
@@ -123,6 +147,11 @@ function RatedRow({
       lane={lane}
       order={order}
       i18n={i18n}
+      mark={
+        chip === null ? undefined : (
+          <NameMark className="rating-change" label={chip} outline="default" i18n={i18n} />
+        )
+      }
       onOpen={onOpen}
       removed={score.removed}
       data-song-no={score.songNo}
