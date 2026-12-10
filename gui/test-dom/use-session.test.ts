@@ -1,11 +1,11 @@
-import { describe, expect, mock, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { err, ok, type Result } from "@abth/core";
 import { act, renderHook, waitFor } from "@testing-library/react/pure";
 
 import { useSession } from "../src/app/use-session";
 import type { HirobaSessionPort, ProfileView, ReadFailure } from "../src/shared/session-port";
 import { inADocument } from "./document";
-import { portAnswering, writeLane } from "./write-fakes";
+import { answeredByHand, portAnswering, writeLane } from "./write-fakes";
 
 inADocument();
 
@@ -39,6 +39,61 @@ function openedWith(calls: Partial<HirobaSessionPort>) {
   return { result, renewed };
 }
 
+describe("useSession opened again", () => {
+  test("draws my page as kept at once, and reads it once behind it", async () => {
+    const readProfile = answeredByHand<Result<ProfileView, ReadFailure>>();
+    const { result, renewed } = openedWith({
+      readProfile: readProfile.call,
+      keptProfile: async () => KEPT,
+    });
+
+    await waitFor(() => expect(result.current.myPage.phase).toBe("reading"));
+    expect(result.current.screen).toEqual({ name: "profile", profile: KEPT, kept: true });
+    expect(result.current.myPageInTheBackground).toBe(true);
+    expect(result.current.myPageInView).toBe(false);
+
+    await act(async () => readProfile.answer(ok(FRESH)));
+
+    expect(result.current.screen).toEqual({ name: "profile", profile: FRESH, kept: false });
+    expect(result.current.myPageInTheBackground).toBe(false);
+    expect(readProfile.made()).toBe(1);
+    expect(renewed).toContain("myDon");
+  });
+
+  test("reads my page in view, as the page's own read, when nothing is kept", async () => {
+    const readProfile = answeredByHand<Result<ProfileView, ReadFailure>>();
+    const { result } = openedWith({ readProfile: readProfile.call, keptProfile: async () => null });
+
+    await waitFor(() => expect(result.current.myPage.phase).toBe("reading"));
+    expect(result.current.screen).toEqual({ name: "reading" });
+    expect(result.current.myPageInView).toBe(true);
+    expect(result.current.myPageInTheBackground).toBe(false);
+
+    await act(async () => readProfile.answer(ok(FRESH)));
+
+    expect(result.current.screen).toEqual({ name: "profile", profile: FRESH, kept: false });
+  });
+
+  test("reads my page in view when Read again is pressed over the kept one", async () => {
+    const { result } = openedWith({
+      readProfile: async () => UNREACHABLE,
+      keptProfile: async () => KEPT,
+    });
+    await waitFor(() => expect(result.current.myPage.phase).toBe("failed"));
+
+    let read: Promise<boolean> = Promise.resolve(true);
+    act(() => {
+      read = result.current.read(false, true);
+    });
+
+    expect(result.current.myPageInView).toBe(true);
+    expect(result.current.myPageInTheBackground).toBe(false);
+    await act(async () => {
+      await read;
+    });
+  });
+});
+
 describe("useSession with my page kept from an earlier read", () => {
   test("shows it as kept, the failure standing over it, when the first read fails", async () => {
     const { result, renewed } = openedWith({
@@ -62,15 +117,18 @@ describe("useSession with my page kept from an earlier read", () => {
     expect(result.current.screen).toEqual({ name: "readFailed", kind: "unreachable" });
   });
 
-  test("asks for nothing kept when the read finds the session ended", async () => {
-    const keptProfile = mock(async () => KEPT);
+  test("goes to the sign-in when the read behind the kept one finds the session ended", async () => {
     const { result } = openedWith({
       readProfile: async () => err({ kind: "loggedOut" }),
-      keptProfile,
+      keptProfile: async () => KEPT,
     });
 
     await waitFor(() => expect(result.current.screen.name).toBe("signedOut"));
-    expect(keptProfile).not.toHaveBeenCalled();
+    expect(result.current.screen).toEqual({
+      name: "signedOut",
+      notice: { key: "failure.loggedOut" },
+    });
+    expect(result.current.noSession).toBe(true);
   });
 
   test("puts a good read in the kept one's place", async () => {

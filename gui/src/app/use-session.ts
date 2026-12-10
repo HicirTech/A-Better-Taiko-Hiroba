@@ -26,6 +26,9 @@ const SIGN_IN_NOTICE = {
   refuser: "signIn.refuser",
 } as const satisfies Record<Exclude<SignInOutcome["kind"], "signedIn">, MessageKey>;
 
+/** A read of my page: the page's own, behind the page after a write, or behind what was kept. */
+type MyPageRead = "inView" | "behindThePage" | "inTheBackground";
+
 /** The session as the window holds it: what the pages see, and what the window does with it. */
 export interface Session extends SessionView {
   readonly signIn: () => Promise<void>;
@@ -53,24 +56,24 @@ export function useSession({
   readonly onNavigate: (page: Page) => void;
 }): Session {
   const [screen, setScreen] = useState<Screen>({ name: "checking" });
-  // Whether the read of my page running is the page's own: one behind it, after a write, is not.
-  const [readInView, setReadInView] = useState(false);
+  const [readHow, setReadHow] = useState<MyPageRead>("inView");
   const sessionGone = useCallback(
     (notice: PlainMessageKey) => setScreen({ name: "signedOut", notice: { key: notice } }),
     [],
   );
   const [myPage, myPageStatus] = useReadRun<ReadFailure>(hirobaSession(sessionGone));
-  // behindThePage keeps the page mounted, with its outcome notice and focus, and leaves the
-  // portrait alone: a title write does not change the costume.
-  const read = useCallback(
-    async (behindThePage = false, refreshFirst = false): Promise<boolean> => {
+  // Behind the page, the page stays mounted, with its outcome notice and focus, and the portrait
+  // is left alone: a title write does not change the costume.
+  const readAs = useCallback(
+    async (how: MyPageRead, refreshFirst = false): Promise<boolean> => {
       if (myPage.status().phase === "reading") {
         return false;
       }
-      setReadInView(!behindThePage);
-      if (!behindThePage) {
+      setReadHow(how);
+      if (how === "inView") {
         setScreen((now) => (now.name === "profile" ? now : { name: "reading" }));
       }
+      const behindThePage = how === "behindThePage";
       const readProfile = () =>
         behindThePage ? port.readProfile({ renewsPortrait: false }) : port.readProfile();
       const result = await myPage.run(
@@ -107,6 +110,11 @@ export function useSession({
       return result?.ok === true;
     },
     [myPage, port, lane],
+  );
+  const read = useCallback(
+    (behindThePage = false, refreshFirst = false) =>
+      readAs(behindThePage ? "behindThePage" : "inView", refreshFirst),
+    [readAs],
   );
   // A title write that may have moved the title leaves the plate stale: read my page again.
   const readBehindThePage = useCallback(() => void read(true), [read]);
@@ -169,19 +177,28 @@ export function useSession({
       return;
     }
     opened.current = true;
-    void port.isSignedIn().then((signedIn) => {
-      if (signedIn) {
-        void read();
-      } else {
+    void port.isSignedIn().then(async (signedIn) => {
+      if (!signedIn) {
         setScreen({ name: "signedOut", notice: null });
+        return;
       }
+      // Opened again, the page draws at once from what was kept; the read checks the session.
+      const kept = await port.keptProfile();
+      if (kept === null) {
+        void readAs("inView");
+        return;
+      }
+      setScreen({ name: "profile", profile: kept, kept: true });
+      void readAs("inTheBackground");
     });
-  }, [port, read]);
+  }, [port, readAs]);
 
+  const reading = myPageStatus.phase === "reading";
   return {
     screen,
     myPage: myPageStatus,
-    myPageInView: myPageStatus.phase === "reading" && readInView,
+    myPageInView: reading && readHow === "inView",
+    myPageInTheBackground: reading && readHow === "inTheBackground",
     read,
     signIn,
     signOut,

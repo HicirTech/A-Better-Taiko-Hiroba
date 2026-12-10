@@ -48,6 +48,8 @@ export interface SessionReads {
   readonly screen: Screen;
   /** My page is read for the page shown, not behind it after a title write. */
   readonly myPageInView: boolean;
+  /** My page is read behind the profile kept from an earlier launch, which stays drawn. */
+  readonly myPageInTheBackground: boolean;
   /** Reads my page: behind the page after a title write, after Hiroba's refresh for Read again. */
   readonly read: (behindThePage?: boolean, refreshFirst?: boolean) => Promise<boolean>;
 }

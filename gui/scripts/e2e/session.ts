@@ -285,6 +285,9 @@ async function offline(ctx: Ctx) {
 
 const reopenKeys = [
   "signedInAfterReopen",
+  "overviewDrawnBeforeMyPageAnswers",
+  "backgroundReadSaid",
+  "scoresDrawnBeforeMyPageAnswers",
   "readsOnReopen",
   "editorNotReadOnReopen",
   "plateOncePerDevice",
@@ -326,10 +329,28 @@ async function reopen(ctx: Ctx) {
   const platesBeforeReopen = platesSettledBefore.length;
   const thumbsBeforeReopen = thumbs.length;
   await stop(running);
+  // My page goes unanswered until the pages have shown they draw what the device kept.
+  await fetch(`${HIROBA}${CONTROL.holdRead}?on=1`);
   running = await launch({ now: IN_THE_BREAK });
   ctx.app = running;
+  const reopened = pageHelpers(running.page);
   await running.until("サンプルどん");
   results.signedInAfterReopen = true;
+  results.backgroundReadSaid = await reopened.exists("#background-read");
+  await waitFor("my page asked", async () => (await myPageHits()) > readsBeforeReopen || undefined);
+  results.overviewDrawnBeforeMyPageAnswers =
+    (await reopened.exists("#profile")) &&
+    !(await reopened.exists("#profile-kept")) &&
+    !(await reopened.exists("#page-skeleton")) &&
+    (await reopened.attribute("#page-shut", "inert")) === null &&
+    !(await reopened.exists("#medal"));
+  await running.goTo("scores");
+  await reopened.shown("#scores-page");
+  results.scoresDrawnBeforeMyPageAnswers =
+    !(await reopened.exists("#page-skeleton")) && (await myPageHits()) === readsBeforeReopen + 1;
+  await running.goTo("overview");
+  await fetch(`${HIROBA}${CONTROL.holdRead}?on=0`);
+  await reopened.shown("#medal");
   results.readsOnReopen = (await myPageHits()) - readsBeforeReopen;
   await Bun.sleep(1000);
   results.editorNotReadOnReopen = (await editorHits()) === editorReadsBeforeReopen;

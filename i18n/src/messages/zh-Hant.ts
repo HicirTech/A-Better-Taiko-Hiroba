@@ -249,6 +249,7 @@ export const zhHant: Messages = {
   "profile.title": "稱號：{title}",
   "profile.fetchedAt": "最後更新於 {time}",
   "profile.lastRead": "讀不到廣場，這是你上次讀到的資料（{time}）。",
+  "read.inTheBackground": "正在背景重新讀取廣場…",
   "profile.noTitle": "無稱號",
   "profile.dan": "段位：{dan}",
   "profile.danUnreadable": "無法讀取段位。",

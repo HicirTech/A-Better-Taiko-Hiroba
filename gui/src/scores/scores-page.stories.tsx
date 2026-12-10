@@ -1,8 +1,10 @@
 import { err, numberedSong } from "@abth/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { KEPT_PAGE_PROFILE } from "../story-kit/profile";
 import { STORY_SCORES } from "../story-kit/scores";
 import { appOn, readAgain } from "../story-kit/story-app";
+import { neverAnswers } from "../story-kit/story-port";
 
 const meta = {
   title: "Pages/Scores/ScoresPage",
@@ -21,6 +23,14 @@ export const InTheWindow: Story = {};
 export const NothingKept: Story = {
   render: appOn("scores", {
     scores: () => Promise.resolve({ scores: [], unread: 0, songs: [] }),
+  }),
+};
+
+/** Opened again: the scores the device keeps at once, while my page is read behind them. */
+export const OpenedAgain: Story = {
+  render: appOn("scores", {
+    readProfile: neverAnswers,
+    keptProfile: () => Promise.resolve(KEPT_PAGE_PROFILE),
   }),
 };
 
