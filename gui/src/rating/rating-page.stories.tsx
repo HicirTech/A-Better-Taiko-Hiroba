@@ -1,4 +1,12 @@
-import { err, ok, parseRatingData, type RatingSnapshot, ratePlayer, snapshotOf } from "@abth/core";
+import {
+  chartKey,
+  err,
+  ok,
+  parseRatingData,
+  type RatingSnapshot,
+  ratePlayer,
+  snapshotOf,
+} from "@abth/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { keepStartingRating } from "../shared/rating-data/starting-rating";
@@ -37,6 +45,29 @@ export const KeptOverTime: Story = {
               charts,
             };
           });
+    return appOn("rating", {
+      ratingHistory: () => Promise.resolve(kept),
+      keepRating: () => Promise.resolve(kept),
+    })(args, context);
+  },
+};
+
+/** Two kept ratings, the earlier without the two best charts: they come in as New. */
+export const ChartsCameIn: Story = {
+  render: (args, context) => {
+    const data = parseRatingData("ourtaikoV1", JSON.parse(PAGE_RATING_DATA.ourtaikoV1));
+    const best =
+      data === null
+        ? new Set<string>()
+        : new Set(ratePlayer(PAGE_SCORES.scores, data).charts.slice(0, 2).map(chartKey));
+    const at = ["2026-08-15T10:00:00.000Z", "2026-09-15T10:00:00.000Z"];
+    const kept: readonly RatingSnapshot[] =
+      data === null
+        ? []
+        : [
+            PAGE_SCORES.scores.filter((score) => !best.has(chartKey(score))),
+            PAGE_SCORES.scores,
+          ].map((scores, place) => snapshotOf(ratePlayer(scores, data), at[place] ?? ""));
     return appOn("rating", {
       ratingHistory: () => Promise.resolve(kept),
       keepRating: () => Promise.resolve(kept),

@@ -7,9 +7,9 @@ import { changeWords, type RatingFormats } from "../shared/rating-data/rating-fo
 import { listedOf } from "../shared/scores/score-order";
 import type { ScoreView } from "../shared/session-port";
 import type { SongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
-import { NameMark } from "../songs/name-mark";
 import { PlayRow } from "../songs/play-row";
 import { textSize } from "../theme/app-theme";
+import { LabelChip } from "../ui/label-chip";
 import { SectionTitle } from "../ui/section-title";
 
 const LIST = { listStyle: "none", m: 0, p: 0 } as const;
@@ -23,11 +23,18 @@ const FOUR_COLUMNS = {
 // As wide as V2's widest constant line, "Const. 15.50", so a row reads the same in either rating.
 const LEAD = {
   flexShrink: 0,
-  width: 72,
   display: "flex",
-  flexDirection: "column",
-  alignItems: "flex-end",
-  justifyContent: "center",
+  alignItems: "center",
+  gap: 0.5,
+  "& .rating-figures": {
+    width: 72,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-end",
+    justifyContent: "center",
+  },
+  // Every row of a compared list keeps the room, so the figures stay in line; a chip never shrinks.
+  "& .rating-change": { flexShrink: 0, minWidth: 56, display: "flex", justifyContent: "flex-end" },
   "& .rating-value": { typography: "figure" },
   "& .rating-meta": { color: "text.secondary", fontSize: textSize("caption"), lineHeight: 1.35 },
 } as const;
@@ -81,6 +88,7 @@ export function RatedList({
                   chart={chart}
                   score={score}
                   change={changes?.get(chartKey(chart))}
+                  compared={changes !== undefined}
                   catalogue={catalogue}
                   lane={lane}
                   order={index}
@@ -117,6 +125,7 @@ function RatedRow({
   chart,
   score,
   change,
+  compared,
   catalogue,
   lane,
   order,
@@ -128,6 +137,8 @@ function RatedRow({
   readonly score: ScoreView;
   /** How it moved from the record before. */
   readonly change: ChartChange | undefined;
+  /** The list is compared with a record before: each row keeps the room for a chip. */
+  readonly compared: boolean;
   readonly catalogue: SongCatalogue;
   readonly lane: PictureLane;
   readonly order: number;
@@ -147,23 +158,25 @@ function RatedRow({
       lane={lane}
       order={order}
       i18n={i18n}
-      mark={
-        chip === null ? undefined : (
-          <NameMark className="rating-change" label={chip} outline="default" i18n={i18n} />
-        )
-      }
       onOpen={onOpen}
       removed={score.removed}
       data-song-no={score.songNo}
       data-level={score.level}
       lead={
         <Box component="span" className="rating-lead" sx={LEAD}>
-          <span className="rating-value">{formats.figure.format(chart.figures.rating)}</span>
-          <span className="rating-meta">
-            {t("rating.constant", { value: formats.constant.format(chart.constant) })}
-          </span>
-          <span className="rating-meta">
-            {t("rating.accuracy", { value: formats.figure.format(chart.accuracy * 100) })}
+          {compared && (
+            <span className="rating-change" lang={i18n.locale}>
+              {chip !== null && <LabelChip label={chip} outline="default" />}
+            </span>
+          )}
+          <span className="rating-figures">
+            <span className="rating-value">{formats.figure.format(chart.figures.rating)}</span>
+            <span className="rating-meta">
+              {t("rating.constant", { value: formats.constant.format(chart.constant) })}
+            </span>
+            <span className="rating-meta">
+              {t("rating.accuracy", { value: formats.figure.format(chart.accuracy * 100) })}
+            </span>
           </span>
         </Box>
       }

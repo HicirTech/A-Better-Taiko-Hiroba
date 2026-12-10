@@ -14,7 +14,7 @@ import type { ListedChart, PictureWant, ProfileView } from "../shared/session-po
 import type { TodaysChange } from "../shared/todays-change/todays-change";
 import { SnapshotFrame } from "../snapshots/snapshot-frame";
 import { SectionTitle } from "../ui/section-title";
-import { PANEL_COLUMNS, PanelCard } from "./panel-card";
+import { PanelCard } from "./panel-card";
 import { ScorePanel, scorePanelWant } from "./score-panel";
 
 const PLATE: PictureWant = { kind: "titlePlate" };
@@ -97,30 +97,36 @@ export function ProfileSnapshot({
         lane={lane}
         toast={undefined}
         i18n={i18n}
-        beside={overTime}
+        above={
+          overTime
+            ? {
+                ranks: (
+                  <section>
+                    <SectionTitle>{t("know.ranksOverTime")}</SectionTitle>
+                    <RanksOverTimeChart
+                      id="profile-snapshot-ranks-over-time"
+                      points={ranks}
+                      parts={legend}
+                      withLegend={false}
+                    />
+                  </section>
+                ),
+                crowns: (
+                  <section>
+                    <SectionTitle>{t("know.crownsOverTime")}</SectionTitle>
+                    <CrownsOverTimeChart
+                      id="profile-snapshot-crowns-over-time"
+                      points={crowns}
+                      showNever={false}
+                      parts={legend}
+                      withLegend={false}
+                    />
+                  </section>
+                ),
+              }
+            : undefined
+        }
       />
-      {overTime && (
-        // Each chart under its block, in the same two columns.
-        <Box sx={PANEL_COLUMNS}>
-          <Box component="section">
-            <SectionTitle>{t("know.ranksOverTime")}</SectionTitle>
-            <RanksOverTimeChart
-              id="profile-snapshot-ranks-over-time"
-              points={ranks}
-              parts={legend}
-            />
-          </Box>
-          <Box component="section">
-            <SectionTitle>{t("know.crownsOverTime")}</SectionTitle>
-            <CrownsOverTimeChart
-              id="profile-snapshot-crowns-over-time"
-              points={crowns}
-              showNever={false}
-              parts={legend}
-            />
-          </Box>
-        </Box>
-      )}
     </SnapshotFrame>
   );
 }
