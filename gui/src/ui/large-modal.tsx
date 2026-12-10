@@ -5,6 +5,7 @@ import { type ReactNode, type RefObject, useContext } from "react";
 import { OnScreenBackContext, useBackCloses, useBackLeaves } from "./back-closers";
 import { SAFE_TOP } from "./frame-top";
 import { ArrowBackIcon, CloseIcon } from "./icons";
+import { TURNED_PAGES } from "./use-swipe";
 import { VISUALLY_HIDDEN } from "./visually-hidden";
 
 /** How a large modal is drawn here, as the window and the frame say. */
@@ -45,6 +46,7 @@ export function LargeModal({
   flush = false,
   picture = false,
   pageLike = false,
+  turnsPages = false,
   contentRef,
   touchFirst,
   modalLook,
@@ -71,6 +73,8 @@ export function LargeModal({
   readonly picture?: boolean | undefined;
   /** Stands for a page: Back leaves it after the menu, and it steps aside for the pipelines page. */
   readonly pageLike?: boolean | undefined;
+  /** Its own horizontal swipes turn its pages, so the menu's begins only at the screen's edge. */
+  readonly turnsPages?: boolean | undefined;
   /** The part that scrolls, which a pull to read again listens on. */
   readonly contentRef?: RefObject<HTMLDivElement | null> | undefined;
   /** A touch screen: Back closes it, so it draws no close button; an on-screen Back, its arrow. */
@@ -128,6 +132,7 @@ export function LargeModal({
           tabIndex={-1}
           elevation={24}
           square={whole}
+          {...(turnsPages ? TURNED_PAGES : {})}
           sx={{
             display: "flex",
             flexDirection: "column",

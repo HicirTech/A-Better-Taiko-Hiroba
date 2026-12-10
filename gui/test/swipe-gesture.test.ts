@@ -1,8 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import type { TouchPoint } from "../src/ui/pull-gesture";
 import {
+  MENU_EDGE_PX,
   OPENING_AREA_SHARE,
+  type PagesSwipeContext,
   type PipelinesSwipeContext,
+  pagesSwipeStarted,
   pipelinesSwipeStarted,
   SWIPE_DISTANCE_PX,
   SWIPE_STRAIGHTNESS,
@@ -25,8 +28,11 @@ const landed = (at: TouchPoint = START, overrides: Partial<SwipeContext> = {}) =
     menuOpen: false,
     windowWidthPx: WINDOW_WIDTH_PX,
     claimed: false,
+    edgeOnly: false,
     ...overrides,
   });
+const EDGE = { x: MENU_EDGE_PX, y: START.y };
+const PAST_THE_EDGE = { x: MENU_EDGE_PX + 1, y: START.y };
 
 describe("pipelinesSwipeStarted", () => {
   const landedFor = (context: Partial<PipelinesSwipeContext>, at: TouchPoint = START) =>
@@ -95,6 +101,47 @@ describe("swipeStarted", () => {
 
   test("never begins the swipe that closes the menu for two fingers", () => {
     expect(landed(START, { menuOpen: true, fingers: 2 })).toBeNull();
+  });
+
+  test("begins the swipe that opens the menu over pages a swipe turns only at the left edge", () => {
+    expect(landed(EDGE, { edgeOnly: true })).toEqual({ start: EDGE, direction: "right" });
+    expect(landed(PAST_THE_EDGE, { edgeOnly: true })).toBeNull();
+    expect(landed(START, { edgeOnly: true })).toBeNull();
+  });
+
+  test("lets the open menu shut by a swipe anywhere over pages a swipe turns", () => {
+    expect(landed(START, { edgeOnly: true, menuOpen: true })).toEqual({
+      start: START,
+      direction: "left",
+    });
+  });
+});
+
+describe("pagesSwipeStarted", () => {
+  const landedOn = (at: TouchPoint, context: Partial<PagesSwipeContext>) =>
+    pagesSwipeStarted(at, { fingers: 1, onFirstPage: true, claimed: false, ...context });
+
+  test("begins a swipe left to the second page anywhere on the first, the left edge too", () => {
+    expect(landedOn(START, {})).toEqual({ start: START, direction: "left" });
+    expect(landedOn(EDGE, {})).toEqual({ start: EDGE, direction: "left" });
+  });
+
+  test("begins a swipe right back to the first page past the left edge only", () => {
+    expect(landedOn(PAST_THE_EDGE, { onFirstPage: false })).toEqual({
+      start: PAST_THE_EDGE,
+      direction: "right",
+    });
+    expect(landedOn(EDGE, { onFirstPage: false })).toBeNull();
+  });
+
+  type RefusedCase = [label: string, context: Partial<PagesSwipeContext>];
+  test.each<RefusedCase>([
+    ["two fingers on the first page", { fingers: 2 }],
+    ["two fingers on the second page", { fingers: 2, onFirstPage: false }],
+    ["a touch outside the view, or one an overlay has", { claimed: true }],
+    ["such a touch on the second page", { claimed: true, onFirstPage: false }],
+  ])("never begins one for %s", (_label, context) => {
+    expect(landedOn(START, context)).toBeNull();
   });
 });
 
