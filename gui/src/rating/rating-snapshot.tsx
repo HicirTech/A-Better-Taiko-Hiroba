@@ -29,7 +29,6 @@ const HEAD = {
   gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
   gridTemplateAreas: '"plate rating" "portrait skills"',
   columnGap: 4,
-  rowGap: 2,
   alignItems: "center",
   justifyItems: "center",
 } as const;
@@ -39,10 +38,17 @@ const CENTRED = { width: 1, display: "flex", justifyContent: "center" } as const
 const LEVEL_WITH_THE_BAND = {
   gridArea: "rating",
   alignSelf: "end",
-  display: "flex",
-  alignItems: "baseline",
-  gap: 3,
+  // The change stands under the figure and takes no room, so the figure keeps its place.
+  position: "relative",
   lineHeight: `${PLATE_BAND_MAX_PX}px`,
+  "& .rating-total-change": {
+    position: "absolute",
+    top: "100%",
+    left: "50%",
+    transform: "translateX(-50%)",
+    whiteSpace: "nowrap",
+    lineHeight: 1.5,
+  },
 } as const;
 
 export interface RatingSnapshotProps {
@@ -101,7 +107,8 @@ export function RatingSnapshot({
       when={t("profile.fetchedAt", { time: dateTime(readAt) })}
       i18n={i18n}
     >
-      <Box sx={HEAD}>
+      {/* The change stands under the figure, in the room the gap gives it. */}
+      <Box sx={{ ...HEAD, rowGap: comparison === null ? 2 : 5 }}>
         <Box sx={{ ...CENTRED, gridArea: "plate" }}>
           <TitlePlate
             id="rating-snapshot-title-plate"
@@ -125,6 +132,7 @@ export function RatingSnapshot({
             {comparison !== null && (
               <TotalChange
                 id="rating-snapshot-total-change"
+                className="rating-total-change"
                 comparison={comparison}
                 formats={formats}
                 variant="h6"

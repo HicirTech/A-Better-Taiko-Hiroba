@@ -7,12 +7,14 @@ import type { RecordComparison } from "./rating-records";
 /** How far the rating moved since the record it is compared with. */
 export function TotalChange({
   id,
+  className,
   comparison,
   formats,
   variant,
   i18n,
 }: {
   readonly id: string;
+  readonly className?: string;
   readonly comparison: RecordComparison;
   readonly formats: RatingFormats;
   readonly variant: TypographyProps["variant"];
@@ -23,6 +25,7 @@ export function TotalChange({
   return (
     <Typography
       id={id}
+      className={className}
       component="p"
       variant={variant}
       color="textSecondary"
