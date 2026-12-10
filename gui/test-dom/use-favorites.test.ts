@@ -1,8 +1,9 @@
 import { describe, expect, mock, test } from "bun:test";
-import { ok } from "@abth/core";
+import { ok, type Result } from "@abth/core";
 import { act, renderHook } from "@testing-library/react/pure";
 
 import { UNREAD } from "../src/favorites/favorites-state";
+import { KEPT_FAVORITES } from "../src/favorites/kept-favorites";
 import { useFavorites } from "../src/favorites/use-favorites";
 import type {
   FavoriteSongState,
@@ -10,10 +11,11 @@ import type {
   FolderHistoryEntry,
   FolderNames,
   FolderState,
+  ReadFailure,
   WriteOutcomeView,
 } from "../src/shared/session-port";
 import { inADocument } from "./document";
-import { answeredByHand, counted, portAnswering, writeLane } from "./write-fakes";
+import { answeredByHand, counted, portAnswering, SAVE, writeLane } from "./write-fakes";
 
 inADocument();
 
@@ -71,6 +73,53 @@ function favoritesPage() {
     readThenSave,
   };
 }
+
+describe("the favourites kept for the next launch", () => {
+  test("keeps each read and each write's read-back, and forgets them as the session ends", async () => {
+    KEPT_FAVORITES.forget();
+    const page = favoritesPage();
+
+    await page.readThenSave();
+    expect(KEPT_FAVORITES.load()).toEqual(VIEW);
+    await act(async () =>
+      page.changeFavoriteSong.answer({
+        kind: "applied",
+        before: VIEW.song.state,
+        after: PICKED,
+        save: SAVE,
+        cross: "off",
+      }),
+    );
+    expect(KEPT_FAVORITES.load()?.song.state).toEqual(PICKED);
+
+    act(() => page.result.current.forget());
+    expect(KEPT_FAVORITES.load()).toBeNull();
+  });
+
+  test("shows those an earlier launch kept until the first read answers", async () => {
+    const kept: FavoritesView = { ...VIEW, song: { state: PICKED, song: null } };
+    KEPT_FAVORITES.keep(kept);
+    const open = answeredByHand<Result<FavoritesView, ReadFailure>>();
+    const port = portAnswering({ openFavorites: open.call, folderHistory: async () => [] });
+    const { lane } = writeLane();
+    const { result } = renderHook(() =>
+      useFavorites({ port, lane, onSessionGone: () => undefined }),
+    );
+
+    act(() => {
+      void result.current.read();
+    });
+    expect(result.current.kept).toBe(true);
+    expect(result.current.step).toEqual({
+      name: "loading",
+      held: { view: kept, draft: null, kept: true },
+    });
+
+    await act(async () => open.answer(ok(VIEW)));
+    expect(result.current.kept).toBe(false);
+    expect(result.current.step).toMatchObject({ name: "ready", view: VIEW });
+  });
+});
 
 describe("the 大好きな曲's write when the session ends on its way", () => {
   test.each([

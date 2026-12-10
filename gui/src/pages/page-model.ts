@@ -39,6 +39,8 @@ export interface ReadFollowed {
 /** An editor as a page's reads see it: its step, its read and its unsaved edits. */
 export interface EditorReads extends ReadFollowed {
   readonly step: { readonly name: string; readonly held?: unknown };
+  /** What it shows was read in an earlier launch, and kept on the device. */
+  readonly kept: boolean;
   readonly read: (refreshFirst?: boolean) => Promise<void>;
   readonly dropEdits: () => void;
 }
@@ -110,6 +112,8 @@ export interface PageModel {
   waits(state: PageState): boolean;
   /** Its own data is being read: the page is shut, and its skeleton soon stands in for it. */
   reading(state: PageState): boolean;
+  /** Its own data is read behind what the device kept, which stays drawn meanwhile. */
+  readsBehind?(state: PageState): boolean;
   readAgain(state: PageState): Promise<unknown> | undefined;
   follows?(state: PageState): ReadFollowed;
   /** The edits dropped as another page opens; what was read is kept. */

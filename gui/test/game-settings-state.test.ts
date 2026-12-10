@@ -69,12 +69,20 @@ const refused = (settingsNow: GameSettings): Noticed<GameSettings> => ({
 describe("a read of the game settings", () => {
   test("opens them as read, with no draft and no notice", () => {
     const view = viewOf();
-    const step = run(UNREAD, { type: "readStarted" }, { type: "readEnded", result: ok(view) });
+    const step = run(
+      UNREAD,
+      { type: "readStarted", kept: null },
+      { type: "readEnded", result: ok(view) },
+    );
     expect(step).toEqual({ name: "ready", view, draft: null, notice: null });
   });
 
   test("says why it failed, holding nothing the first time", () => {
-    const step = run(UNREAD, { type: "readStarted" }, { type: "readEnded", result: err(FAILURE) });
+    const step = run(
+      UNREAD,
+      { type: "readStarted", kept: null },
+      { type: "readEnded", result: err(FAILURE) },
+    );
     expect(step).toEqual({ name: "loadFailed", failure: FAILURE, held: null });
     expect(shownGameSettingsOf(step)).toBeNull();
     expect(canReadGameSettingsAgain(step)).toBe(true);
@@ -82,24 +90,48 @@ describe("a read of the game settings", () => {
 
   test("again keeps the settings and the draft on screen, and gives them back when it fails", () => {
     const draft = settings({ voice: "1" });
-    const step = run(ready(viewOf(), draft), { type: "readStarted" });
+    const step = run(ready(viewOf(), draft), { type: "readStarted", kept: null });
     expect(shownGameSettingsOf(step)).toMatchObject({ settings: draft, saving: false });
     expect(run(step, { type: "readEnded", result: err(FAILURE) })).toEqual(ready(viewOf(), draft));
   });
 
   test("again keeps the draft while Hiroba holds the settings it was made from, else drops it", () => {
     const draft = settings({ voice: "1" });
-    const same = run(ready(viewOf(), draft), { type: "readStarted" });
+    const same = run(ready(viewOf(), draft), { type: "readStarted", kept: null });
     expect(run(same, { type: "readEnded", result: ok(viewOf()) })).toEqual(ready(viewOf(), draft));
     const moved = viewOf(settings({ region: "TWN" }));
     expect(run(same, { type: "readEnded", result: ok(moved) })).toEqual(ready(moved));
   });
 
+  test("first shows the settings an earlier launch kept, shut to presses, while it reads", () => {
+    const kept = viewOf(settings({ voice: "1" }));
+    const step = run(UNREAD, { type: "readStarted", kept }, pick("speed", "35"));
+    expect(step).toEqual({ name: "loading", held: { view: kept, draft: null, kept: true } });
+    expect(shownGameSettingsOf(step)).toMatchObject({ settings: kept.state, kept: true });
+    expect(run(step, { type: "readEnded", result: ok(viewOf()) })).toEqual(ready());
+  });
+
+  test("keeps showing the kept settings, never to edit, when their read fails", () => {
+    const kept = viewOf(settings({ voice: "1" }));
+    const step = run(
+      UNREAD,
+      { type: "readStarted", kept },
+      { type: "readEnded", result: err(FAILURE) },
+    );
+    expect(step).toEqual({
+      name: "loadFailed",
+      failure: FAILURE,
+      held: { view: kept, draft: null, kept: true },
+    });
+    expect(shownGameSettingsOf(step)).toMatchObject({ view: kept, kept: true, saving: false });
+    expect(run(step, pick("speed", "35"))).toBe(step);
+  });
+
   test("starts no second read while one runs, nor one while a write runs", () => {
-    const loading = run(UNREAD, { type: "readStarted" });
-    expect(run(loading, { type: "readStarted" })).toBe(loading);
+    const loading = run(UNREAD, { type: "readStarted", kept: null });
+    expect(run(loading, { type: "readStarted", kept: null })).toBe(loading);
     const busy = saving(viewOf(), settings({ voice: "1" }));
-    expect(run(busy, { type: "readStarted" })).toBe(busy);
+    expect(run(busy, { type: "readStarted", kept: null })).toBe(busy);
     expect(canReadGameSettingsAgain(busy)).toBe(false);
   });
 });

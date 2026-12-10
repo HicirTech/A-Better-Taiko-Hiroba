@@ -290,9 +290,12 @@ turns off Android backup and device transfer for all of its data, so none of it 
 that way.
 
 **The profile last read.** Each good read of your page is kept beside the session, until the
-session ends, so that a launch that cannot read Hiroba opens on your profile as last read. It is
-`kept-profile.json` in the data folder on the desktop, and `abth.keptProfile` in the page's own
-storage on Android and iOS. It keeps nothing of the どんメダル.
+session ends, so that a launch opens at once on your profile as last read while Hiroba is read again
+in the background, and stays on it when Hiroba cannot be read. It is `kept-profile.json` in the data
+folder on the desktop, and `abth.keptProfile` in the page's own storage on Android and iOS. It keeps
+nothing of the どんメダル. The last reads of the costume editor, the favourites and the game settings
+are kept the same way, in the page's own storage (`abth.keptCostume`, `abth.keptFavorites`,
+`abth.keptGameSettings`), and shown, not edited, until their pages are read again.
 
 ### Pictures
 

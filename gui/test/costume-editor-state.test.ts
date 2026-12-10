@@ -72,20 +72,86 @@ function draftOf(step: EditorStep): CostumeSet {
 
 describe("a read of the editor", () => {
   test("begins from nothing held when the editor has not been read", () => {
-    expect(run(UNREAD, { type: "readStarted" })).toEqual({ name: "loading", held: null });
+    expect(run(UNREAD, { type: "readStarted", kept: null })).toEqual({
+      name: "loading",
+      held: null,
+    });
   });
 
   test("opens the editor on the set as read, with nothing yet changed and no notice", () => {
     const editor = editorOf(set({ colorFace: 9 }));
-    const step = run(UNREAD, { type: "readStarted" }, { type: "readEnded", result: ok(editor) });
+    const step = run(
+      UNREAD,
+      { type: "readStarted", kept: null },
+      { type: "readEnded", result: ok(editor) },
+    );
 
     expect(step).toEqual({ name: "editing", editor, draft: editor.state, notice: null });
   });
 
   test("says why it failed, holding nothing the first time", () => {
-    const step = run(UNREAD, { type: "readStarted" }, { type: "readEnded", result: err(FAILURE) });
+    const step = run(
+      UNREAD,
+      { type: "readStarted", kept: null },
+      { type: "readEnded", result: err(FAILURE) },
+    );
 
     expect(step).toEqual({ name: "loadFailed", failure: FAILURE, held: null });
+  });
+
+  test("first shows the editor an earlier launch kept, unchanged, while it reads", () => {
+    const kept = editorOf(set({ colorFace: 9 }));
+    const step = run(UNREAD, { type: "readStarted", kept });
+
+    expect(step).toEqual({
+      name: "loading",
+      held: { editor: kept, draft: kept.state, kept: true },
+    });
+    expect(shownEditorOf(step)).toEqual({
+      editor: kept,
+      draft: kept.state,
+      kept: true,
+      shut: false,
+    });
+    expect(showsEditor(step)).toBe(false);
+  });
+
+  test("puts the editor read in the kept one's place, to edit", () => {
+    const fresh = editorOf(set());
+    const step = run(
+      UNREAD,
+      { type: "readStarted", kept: editorOf(set({ colorFace: 9 })) },
+      { type: "readEnded", result: ok(fresh) },
+    );
+
+    expect(step).toEqual({ name: "editing", editor: fresh, draft: fresh.state, notice: null });
+  });
+
+  test("keeps showing the kept editor, never to edit, when its read fails", () => {
+    const kept = editorOf(set({ colorFace: 9 }));
+    const step = run(
+      UNREAD,
+      { type: "readStarted", kept },
+      { type: "readEnded", result: err(FAILURE) },
+      { type: "pickedColour", part: "colorFace", id: 3 },
+    );
+
+    expect(step).toEqual({
+      name: "loadFailed",
+      failure: FAILURE,
+      held: { editor: kept, draft: kept.state, kept: true },
+    });
+    expect(shownEditorOf(step)?.editor).toBe(kept);
+    expect(canReadEditorAgain(step)).toBe(true);
+  });
+
+  test("takes no kept editor once one was read", () => {
+    const step = run(editing(), { type: "readStarted", kept: editorOf(set({ colorFace: 9 })) });
+
+    expect(step).toEqual({
+      name: "loading",
+      held: { editor: editorOf(), draft: set(), kept: false },
+    });
   });
 
   test("keeps a draft when the set it was made over is the set read again", () => {
@@ -93,7 +159,7 @@ describe("a read of the editor", () => {
     const fresh = editorOf(set());
     const step = run(
       editing(set(), draft),
-      { type: "readStarted" },
+      { type: "readStarted", kept: null },
       { type: "readEnded", result: ok(fresh) },
     );
 
@@ -104,7 +170,7 @@ describe("a read of the editor", () => {
     const moved = editorOf(set({ colorBody: 40 }));
     const step = run(
       editing(set(), set({ colorFace: 9 })),
-      { type: "readStarted" },
+      { type: "readStarted", kept: null },
       { type: "readEnded", result: ok(moved) },
     );
 
@@ -115,12 +181,12 @@ describe("a read of the editor", () => {
     const draft = set({ colorFace: 9 });
     const failed = run(
       editing(set(), draft),
-      { type: "readStarted" },
+      { type: "readStarted", kept: null },
       { type: "readEnded", result: err(FAILURE) },
     );
     const again = run(
       failed,
-      { type: "readStarted" },
+      { type: "readStarted", kept: null },
       { type: "readEnded", result: ok(editorOf(set())) },
     );
 
@@ -132,7 +198,7 @@ describe("a read of the editor", () => {
     const left = set({ colorFace: 9 });
     const written = run(saving(set(), left), { type: "writeEnded", outcome: applied(set(), left) });
 
-    expect(run(written, { type: "readStarted" })).toMatchObject({
+    expect(run(written, { type: "readStarted", kept: null })).toMatchObject({
       name: "loading",
       held: { draft: left },
     });
@@ -141,11 +207,14 @@ describe("a read of the editor", () => {
   test("drops the notice of the last write, in the read and after it", () => {
     const outcome: Noticed<CostumeSet> = { kind: "interrupted" };
     const fresh = editorOf(set());
-    const loading = run(editing(set(), set({ colorFace: 9 }), outcome), { type: "readStarted" });
+    const loading = run(editing(set(), set({ colorFace: 9 }), outcome), {
+      type: "readStarted",
+      kept: null,
+    });
 
     expect(loading).toEqual({
       name: "loading",
-      held: { editor: editorOf(set()), draft: set({ colorFace: 9 }) },
+      held: { editor: editorOf(set()), draft: set({ colorFace: 9 }), kept: false },
     });
     expect(run(loading, { type: "readEnded", result: ok(fresh) })).toMatchObject({
       name: "editing",
@@ -158,7 +227,7 @@ describe("a read of the editor", () => {
     ["a save", saving()],
     ["another read", { name: "loading", held: null }],
   ])("does not begin inside %s", (_label, step) => {
-    expect(reduceEditor(step, { type: "readStarted" })).toBe(step);
+    expect(reduceEditor(step, { type: "readStarted", kept: null })).toBe(step);
   });
 
   test("is not ended by a result when no read is on its way", () => {
@@ -336,7 +405,7 @@ describe("dropping the edits on leaving the page", () => {
   test.each<[label: string, step: EditorStep]>([
     ["a save", saving(set(), drafted)],
     ["nothing read", UNREAD],
-    ["a read", { name: "loading", held: { editor: editorOf(), draft: drafted } }],
+    ["a read", { name: "loading", held: { editor: editorOf(), draft: drafted, kept: false } }],
   ])("drops nothing in %s", (_label, step) => {
     expect(reduceEditor(step, { type: "editsDropped" })).toBe(step);
   });
@@ -358,7 +427,7 @@ describe("the save", () => {
   test.each<[label: string, step: EditorStep]>([
     ["a save", saving(set(), drafted)],
     ["nothing read", UNREAD],
-    ["a read", { name: "loading", held: { editor: editorOf(), draft: drafted } }],
+    ["a read", { name: "loading", held: { editor: editorOf(), draft: drafted, kept: false } }],
     ["a read that failed", { name: "loadFailed", failure: FAILURE, held: null }],
   ])("starts from no step but editing: not from %s", (_label, step) => {
     expect(reduceEditor(step, { type: "saveStarted" })).toBe(step);
@@ -524,7 +593,10 @@ describe("forgetting the editor", () => {
     ["a draft", editing(set(), set({ colorFace: 9 }))],
     ["a notice", editing(set(), set(), { kind: "interrupted" })],
     ["a save", saving()],
-    ["a read on its way", { name: "loading", held: { editor: editorOf(), draft: set() } }],
+    [
+      "a read on its way",
+      { name: "loading", held: { editor: editorOf(), draft: set(), kept: false } },
+    ],
   ])("drops %s", (_label, step) => {
     expect(reduceEditor(step, { type: "forget" })).toBe(UNREAD);
   });
@@ -532,7 +604,7 @@ describe("forgetting the editor", () => {
 
 describe("what the page asks of a step", () => {
   const drafted = set({ colorFace: 9 });
-  const held = { editor: editorOf(), draft: drafted };
+  const held = { editor: editorOf(), draft: drafted, kept: false };
 
   type PreviewCase = [label: string, step: EditorStep, previewed: CostumeSet | null];
   test.each<PreviewCase>([
@@ -578,9 +650,17 @@ describe("what the page asks of a step", () => {
     ["nothing read", UNREAD, null],
     ["a first read", { name: "loading", held: null }, null],
     ["a read again, open", { name: "loading", held }, { ...held, shut: false }],
-    ["a read that failed", { name: "loadFailed", failure: FAILURE, held }, null],
-    ["a draft, open", editing(set(), drafted), { editor: editorOf(), draft: drafted, shut: false }],
-    ["a save, shut", saving(set(), drafted), { editor: editorOf(), draft: drafted, shut: true }],
+    ["a read that failed", { name: "loadFailed", failure: FAILURE, held: null }, null],
+    [
+      "a draft, open",
+      editing(set(), drafted),
+      { editor: editorOf(), draft: drafted, kept: false, shut: false },
+    ],
+    [
+      "a save, shut",
+      saving(set(), drafted),
+      { editor: editorOf(), draft: drafted, kept: false, shut: true },
+    ],
   ])("keeps the editor on screen for %s", (_label, step, shown) => {
     expect(shownEditorOf(step)).toEqual(shown);
   });

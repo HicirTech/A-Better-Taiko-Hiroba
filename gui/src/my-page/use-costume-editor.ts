@@ -1,11 +1,12 @@
 import { sameCostume } from "@abth/core";
 import type { PlainMessageKey } from "@abth/i18n";
-import { useCallback, useReducer } from "react";
+import { useCallback, useEffect, useReducer } from "react";
 
 import type { PictureLane } from "../pictures/picture-lane";
 import type { ColourPart, SlotPart } from "../shared/costume-parts";
 import { FAILURE_MESSAGE, SESSION_GONE } from "../shared/read-failure-message";
 import { afterRefresh } from "../shared/reads/after-refresh";
+import { showsKept } from "../shared/reads/kept-read";
 import type { ReadStatus } from "../shared/reads/read-run";
 import { useReadRun } from "../shared/reads/use-read-run";
 import {
@@ -28,6 +29,7 @@ import {
 } from "./costume-editor-state";
 import type { PreviewState } from "./costume-preview";
 import { useCostumePreview } from "./costume-preview-box";
+import { KEPT_COSTUME_EDITOR } from "./kept-costume-editor";
 
 export interface CostumeEditorOptions {
   readonly port: HirobaSessionPort;
@@ -47,6 +49,8 @@ export interface CostumeEditor {
   readonly reading: boolean;
   readonly writing: boolean;
   readonly canRead: boolean;
+  /** What it shows is the editor as an earlier launch read it. */
+  readonly kept: boolean;
   /** Reads the editor, after Hiroba's own refresh when `refreshFirst`. */
   read(refreshFirst?: boolean): Promise<void>;
   /** Drops everything of the editor, its picture included, when a session ends or begins. */
@@ -91,17 +95,26 @@ export function useCostumeEditor({
   const forget = useCallback(() => {
     session.bump();
     reads.forget();
+    KEPT_COSTUME_EDITOR.forget();
     dispatch({ type: "forget" });
     clearHistory();
     resetPreview();
   }, [session, reads, clearHistory, resetPreview]);
+  // Each editor Hiroba gives, read or written back, is kept for the next launch to show at once.
+  const lastRead = step.name === "editing" ? step.editor : null;
+  useEffect(() => {
+    if (lastRead !== null) {
+      KEPT_COSTUME_EDITOR.keep(lastRead);
+    }
+  }, [lastRead]);
 
   const dropEdits = useCallback(() => {
     reads.settle();
     dispatch({ type: "editsDropped" });
   }, [reads]);
 
-  const mayRead = step.name === "unread" || canReadEditorAgain(step);
+  const unread = step.name === "unread";
+  const mayRead = unread || canReadEditorAgain(step);
   const read = useCallback(
     async (refreshFirst?: boolean) => {
       // One read at a time, also under StrictMode's double effects, which would ask Hiroba twice.
@@ -111,7 +124,7 @@ export function useCostumeEditor({
 
       // A thumbnail that did not come last time is asked for again once, in this reading.
       lane.forgetFailures("costumeItem");
-      dispatch({ type: "readStarted" });
+      dispatch({ type: "readStarted", kept: unread ? KEPT_COSTUME_EDITOR.load() : null });
       const open = () => port.openCostumeEditor();
       const result = await reads.run(() => (refreshFirst ? afterRefresh(port, open) : open()), {
         keep: (answer) => dispatch({ type: "readEnded", result: answer }),
@@ -120,7 +133,7 @@ export function useCostumeEditor({
         await refreshHistory();
       }
     },
-    [mayRead, session, reads, port, lane, refreshHistory],
+    [unread, mayRead, session, reads, port, lane, refreshHistory],
   );
 
   const writeEnded = (outcome: WriteOutcomeView) => {
@@ -162,6 +175,7 @@ export function useCostumeEditor({
     reading: step.name === "loading",
     writing: isWriting(step),
     canRead: canReadEditorAgain(step),
+    kept: showsKept(step),
     read,
     forget,
     pickColour: (part, id) => dispatch({ type: "pickedColour", part, id }),

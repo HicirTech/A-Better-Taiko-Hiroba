@@ -131,7 +131,10 @@ export function App({
         i18n={i18n}
       />
       <PicturesReadNote lane={lane} i18n={i18n} />
-      <BackgroundReadNote reading={session.myPageInTheBackground} i18n={i18n} />
+      <BackgroundReadNote
+        reading={session.myPageInTheBackground || entry.readsBehind?.(data) === true}
+        i18n={i18n}
+      />
       <TipTour key={page} steps={tips.steps} i18n={i18n} onSeen={tips.onSeen} onScene={onScene} />
       {entry.standsAlone === true ? (
         entry.draw(data)

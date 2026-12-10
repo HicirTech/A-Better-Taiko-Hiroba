@@ -287,7 +287,11 @@ export function FavoritesPage({
         ) : (
           <>
             {failureOf(favorites, i18n)}
-            <Stack spacing={CARD_GAP} inert={shown.shut} sx={shown.shut ? HELD_STILL : undefined}>
+            <Stack
+              spacing={CARD_GAP}
+              inert={shown.shut}
+              sx={shown.saving !== null ? HELD_STILL : undefined}
+            >
               <SongCard
                 shown={shown}
                 look={look}
