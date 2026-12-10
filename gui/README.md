@@ -334,6 +334,7 @@ them by hand, delete the `pictures` folder, or clear the Android app's data.
 | Rating history | `rating-history.json` | `abth-rating-history` |
 | Costume history | `costume-history.json` | `abth-costume-history` |
 | Favourites folder history | `folder-history.json` | `abth-folder-history` |
+| Crowns and score ranks as my page counted them lately | `my-page-counts.json` | `abth-my-page-counts` |
 | What the pipelines did | `pipelines` | `abth-pipelines` |
 | Note densities | `densities` | `abth-densities` |
 | Charts drawn on the device | `drawn-charts` | `abth-drawn-charts` |

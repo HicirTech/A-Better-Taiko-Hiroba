@@ -11,9 +11,10 @@ import {
   type ScoreChangeLog,
 } from "@abth/core";
 
-import type { CostumeHistoryEntry, FolderHistoryEntry } from "../shared/session-port";
+import type { CostumeHistoryEntry, FolderHistoryEntry, MyPageCounts } from "../shared/session-port";
 import { readCostumeHistory } from "./costume-history";
 import { readFolderHistory } from "./folder-history";
+import { readMyPageCounts } from "./my-page-counts";
 
 /** One kind of data kept for each player on the device, as every store of it names and reads it. */
 export interface KeptThing<T, M = T> {
@@ -105,6 +106,16 @@ export const KEPT_FOLDER_HISTORY: KeptThing<readonly FolderHistoryEntry[]> = {
   missing: [],
   dropped: isEmpty,
   read: readFolderHistory,
+};
+
+export const KEPT_MY_PAGE_COUNTS: KeptThing<readonly MyPageCounts[]> = {
+  file: "my-page-counts.json",
+  database: "abth-my-page-counts",
+  table: "counts",
+  field: "counts",
+  missing: [],
+  dropped: isEmpty,
+  read: readMyPageCounts,
 };
 
 export type ScoresStore = KeptStore<ScoreBook>;
