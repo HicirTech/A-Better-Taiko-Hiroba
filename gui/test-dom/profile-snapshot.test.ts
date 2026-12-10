@@ -74,6 +74,12 @@ const pictureOf = (changes: readonly ScoreChange[]) =>
 const headingsIn = (picture: Element) =>
   [...picture.querySelectorAll("section > h2")].map(({ textContent }) => textContent);
 
+const heightOf = (picture: Element, chart: "crowns" | "ranks") =>
+  picture
+    .querySelector(`#profile-snapshot-${chart}-over-time-area`)
+    ?.querySelector("svg")
+    ?.getAttribute("height");
+
 const panelLaidOut = (picture: Element) => {
   const panel = picture.querySelector("#panel");
   const crowns = picture.querySelector("#crowns");
@@ -86,18 +92,18 @@ const panelLaidOut = (picture: Element) => {
 };
 
 describe("the profile's picture", () => {
-  test("draws the score ranks and the crowns over time from two days on, under the blocks beside", () => {
+  test("draws the score ranks and the crowns over time from two days on, over the blocks beside", () => {
     const picture = pictureOf([goldBetween(EARLIER, LATER)]);
 
     expect(headingsIn(picture)).toEqual([
-      EN.t("panel.ranks"),
-      EN.t("crowns.heading"),
       EN.t("know.ranksOverTime"),
+      EN.t("panel.ranks"),
       EN.t("know.crownsOverTime"),
+      EN.t("crowns.heading"),
     ]);
     expect(picture.querySelector("#profile-snapshot-ranks-over-time-area")).not.toBeNull();
     expect(picture.querySelector("#profile-snapshot-crowns-over-time-area")).not.toBeNull();
-    expect(panelLaidOut(picture)).toEqual({ display: "grid", crownsTop: 0 });
+    expect(panelLaidOut(picture)).toEqual({ display: "grid", crownsTop: 24 });
   });
 
   test("stays as it was with reads of one day: no charts, the blocks one above the other", () => {
@@ -125,6 +131,11 @@ describe("the profile's picture", () => {
         "silver",
         "played",
       ]);
+      // The bars' legends name the crowns and ranks, so the charts keep none and stand as tall as each other.
+      expect(picture.querySelector("#profile-snapshot-crowns-over-time-gold")).toBeNull();
+      expect(picture.querySelector("#profile-snapshot-ranks-over-time-gold")).toBeNull();
+      expect(heightOf(picture, "crowns")).toBeTruthy();
+      expect(heightOf(picture, "crowns")).toBe(heightOf(picture, "ranks"));
     } finally {
       if (own === undefined) {
         Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
