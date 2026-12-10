@@ -40,9 +40,14 @@ type Story = StoryObj<typeof meta>;
 /** The Overview as a picture to share, the same in every theme, mode and window. */
 export const Shown: Story = {};
 
-/** Scores read on several days: the crowns and score ranks over time, under the blocks beside. */
+/** Scores read on several days: the crowns and score ranks over time, over the blocks beside. */
 export const OverTime: Story = {
   render: (_args, { globals }) => snapshot(STORY_LANE, globals, CHANGES),
+};
+
+/** The charts over the bars whose legends carry today's change. */
+export const OverTimeChangedToday: Story = {
+  render: (_args, { globals }) => snapshot(STORY_LANE, globals, CHANGES, STORY_CHANGE),
 };
 
 export const PicturesOnTheirWay: Story = {

@@ -8,6 +8,8 @@ import { createElement } from "react";
 import { RECORD } from "../../core/test/score-fixtures";
 import { RatedList } from "../src/rating/rated-list";
 import { type RadarFigure, RatingRadar } from "../src/rating/rating-radar";
+import type { RecordComparison } from "../src/rating/rating-records";
+import { TotalChange } from "../src/rating/total-change";
 import { changeWords, ratingFormats } from "../src/shared/rating-data/rating-formats";
 import type { ScoreView } from "../src/shared/session-port";
 import type { SongCatalogue } from "../src/shared/song-catalogue/use-song-catalogue";
@@ -65,7 +67,7 @@ const radarOf = (before?: readonly RadarFigure[]) =>
   ).container;
 
 describe("a record's charts against the record before", () => {
-  test("are marked before their names as they moved, and not where the move rounds to none", () => {
+  test("are marked left of their figures as they moved, and not where the move rounds to none", () => {
     const charts = ["1", "2", "3", "4", "5"].map((songNo, place) => chartOf(songNo, 10 - place));
     const changes = new Map<string, ChartChange>([
       ["1/4", { kind: "cameIn" }],
@@ -91,7 +93,7 @@ describe("a record's charts against the record before", () => {
     const marks = charts.map(
       ({ songNo }) =>
         container.querySelector(
-          `[data-song-no="${songNo}"] .song-name .rating-change .MuiChip-label`,
+          `[data-song-no="${songNo}"] .rating-lead .rating-change .MuiChip-label`,
         )?.textContent ?? null,
     );
 
@@ -124,5 +126,30 @@ describe("the rating radar", () => {
     expect(radar.querySelector("svg")?.getAttribute("aria-label")).toBe(
       "Power 8.00, Speed 7.00, Accuracy 9.00",
     );
+  });
+});
+
+describe("the rating's change under its total", () => {
+  const totalChange = (by: number) =>
+    render(
+      createElement(TotalChange, {
+        id: "change",
+        comparison: {
+          before: { at: "2026-12-01T10:32:00.000Z", system: "ourtaikoV1", figures: [], charts: [] },
+          changes: { figures: { rating: by }, charts: new Map() },
+        } as unknown as RecordComparison,
+        formats: FORMATS,
+        variant: "body2",
+        i18n: EN,
+      }),
+    ).container.querySelector("#change")?.textContent;
+
+  test("is signed where it moved", () => {
+    expect(totalChange(0.12)).toStartWith("+0.12 since ");
+  });
+
+  test("says it is unchanged where it rounds to none", () => {
+    expect(totalChange(0.001)).toStartWith("Unchanged since ");
+    expect(totalChange(0.001)).not.toContain("0.00");
   });
 });

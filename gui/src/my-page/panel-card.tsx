@@ -1,5 +1,6 @@
 import type { Translator } from "@abth/i18n";
-import { Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
+import type { ReactNode } from "react";
 
 import type { PictureLane } from "../pictures/picture-lane";
 import type { SystemToast } from "../platform";
@@ -17,7 +18,7 @@ import type { TodaysChange } from "../shared/todays-change/todays-change";
 /** The first of the Miyabi ranks, on Hiroba's scale of score ranks. */
 const MIYABI = 5;
 /** The score ranks and the crowns side by side, in two equal columns. */
-export const PANEL_COLUMNS = {
+const PANEL_COLUMNS = {
   display: "grid",
   gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
   columnGap: 4,
@@ -56,7 +57,7 @@ export function PanelCard({
   lane,
   toast,
   i18n,
-  beside = false,
+  above,
 }: {
   crowns: ProfileView["crowns"];
   ranks: ProfileView["panel"]["ranks"];
@@ -65,8 +66,8 @@ export function PanelCard({
   lane: PictureLane;
   toast: SystemToast | undefined;
   i18n: Translator;
-  /** The two blocks in `PANEL_COLUMNS`, not one above the other. */
-  beside?: boolean;
+  /** What stands over each block: the blocks then go in `PANEL_COLUMNS`, not one above the other. */
+  above?: { readonly ranks: ReactNode; readonly crowns: ReactNode } | undefined;
 }) {
   const { t } = i18n;
   const since = change?.since ?? null;
@@ -88,26 +89,46 @@ export function PanelCard({
     icon: { kind: "crownIcon", crown },
     change: change === null ? undefined : itemChange(change.crowns[crown], since, i18n),
   }));
+  const ranksBlock = (
+    <ShareBlock
+      id="ranks"
+      heading={t("panel.ranks")}
+      note={noteOf(since, rankItems, i18n)}
+      items={rankItems}
+      lane={lane}
+      toast={toast}
+      i18n={i18n}
+    />
+  );
+  const crownsBlock = (
+    <ShareBlock
+      id="crowns"
+      heading={t("crowns.heading")}
+      note={noteOf(since, crownItems, i18n)}
+      items={crownItems}
+      lane={lane}
+      toast={toast}
+      i18n={i18n}
+    />
+  );
+  if (above === undefined) {
+    return (
+      <Stack id="panel" spacing={3}>
+        {ranksBlock}
+        {crownsBlock}
+      </Stack>
+    );
+  }
   return (
-    <Stack id="panel" spacing={beside ? 0 : 3} sx={beside ? PANEL_COLUMNS : undefined}>
-      <ShareBlock
-        id="ranks"
-        heading={t("panel.ranks")}
-        note={noteOf(since, rankItems, i18n)}
-        items={rankItems}
-        lane={lane}
-        toast={toast}
-        i18n={i18n}
-      />
-      <ShareBlock
-        id="crowns"
-        heading={t("crowns.heading")}
-        note={noteOf(since, crownItems, i18n)}
-        items={crownItems}
-        lane={lane}
-        toast={toast}
-        i18n={i18n}
-      />
-    </Stack>
+    <Box id="panel" sx={PANEL_COLUMNS}>
+      <Stack spacing={3}>
+        {above.ranks}
+        {ranksBlock}
+      </Stack>
+      <Stack spacing={3}>
+        {above.crowns}
+        {crownsBlock}
+      </Stack>
+    </Box>
   );
 }

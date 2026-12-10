@@ -134,6 +134,7 @@ export const ja: Messages = {
   "rating.systemShort.ourtaikoV2": "V2",
   "rating.record": "表示する記録",
   "rating.since": "{time} から {change}",
+  "rating.unchanged": "{time} から変わらず",
   "rating.cameIn": "新規",
   "rating.wentOut": "対象外",
   "snapshot.button": "画像で共有",

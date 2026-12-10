@@ -34,8 +34,6 @@ export interface PlayRowProps {
   readonly heading?: string;
   /** Shown first in the row, before the genres' bars: what the page rates the chart. */
   readonly lead?: ReactNode;
-  /** The page's mark before the song's name, such as how a rated chart moved. */
-  readonly mark?: ReactNode;
   /** What a press on the row opens: its chart's details. */
   readonly onOpen?: (() => void) | undefined;
   /** Hiroba took the song off its lists: the row is marked, and its press opens no details. */
@@ -59,7 +57,6 @@ export function PlayRow({
   i18n,
   heading,
   lead,
-  mark,
   onOpen,
   removed = false,
   handlers,
@@ -93,16 +90,7 @@ export function PlayRow({
           ? undefined
           : shownGenres.map((genre) => t(GENRE_LABEL[genre])).join(", ")
       }
-      name={
-        mark === undefined ? (
-          marked
-        ) : (
-          <>
-            {mark}
-            {marked}
-          </>
-        )
-      }
+      name={marked}
       lang={name?.lang ?? HIROBA_LANG}
       scrolling={heading !== undefined}
       {...(heading === undefined ? {} : { nameId: heading })}

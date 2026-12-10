@@ -38,12 +38,15 @@ export function CrownsOverTimeChart({
   points,
   showNever,
   parts,
+  withLegend = true,
 }: {
   /** Its card's: the chart is `<id>-area`, each legend item `<id>-<crown>`. */
   readonly id: string;
   readonly points: CrownPoints;
   readonly showNever: boolean;
   readonly parts: LegendParts;
+  /** False where a bar's legend names the same crowns. */
+  readonly withLegend?: boolean;
 }) {
   const { i18n } = parts;
   const { t, number, date } = i18n;
@@ -63,7 +66,7 @@ export function CrownsOverTimeChart({
       counts={points.map(({ value }) => shown.map((crown) => value[crown]))}
       format={number}
       dateOf={date}
-      legend={stackedLegend(stack, points, "count", parts)}
+      legend={withLegend ? stackedLegend(stack, points, "count", parts) : undefined}
     />
   );
 }
@@ -73,11 +76,14 @@ export function RanksOverTimeChart({
   id,
   points,
   parts,
+  withLegend = true,
 }: {
   /** Its card's: the chart is `<id>-area`, each legend item `<id>-<rank>`. */
   readonly id: string;
   readonly points: RankPoints;
   readonly parts: LegendParts;
+  /** False where a bar's legend names the same ranks. */
+  readonly withLegend?: boolean;
 }) {
   const { i18n } = parts;
   const { t, date, locale } = i18n;
@@ -100,7 +106,7 @@ export function RanksOverTimeChart({
       })}
       format={(value) => percent.format(value / 100)}
       dateOf={date}
-      legend={stackedLegend(stack, points, "percent", parts)}
+      legend={withLegend ? stackedLegend(stack, points, "percent", parts) : undefined}
     />
   );
 }

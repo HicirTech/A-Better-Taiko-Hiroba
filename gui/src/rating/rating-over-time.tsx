@@ -1,10 +1,9 @@
 import type { PlayerFigure } from "@abth/core";
 import type { Translator } from "@abth/i18n";
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import type { RatingFormats } from "../shared/rating-data/rating-formats";
 import { SectionTitle } from "../ui/section-title";
 import { LineChart } from "../ui/time-chart";
-import { ratingAndSkills } from "./rating-figures";
 import type { RatingRecord } from "./rating-records";
 
 const totalOf = (figures: readonly PlayerFigure[]) =>
@@ -13,11 +12,16 @@ const totalOf = (figures: readonly PlayerFigure[]) =>
 /** The ratings to look back on as a line; none under two of them. */
 export function RatingOverTime({
   records,
+  place,
+  onPick,
   formats,
   i18n,
 }: {
   /** Oldest first. */
   readonly records: readonly RatingRecord[];
+  /** The picked record's place among them, as the slider has it. */
+  readonly place: number;
+  readonly onPick: (place: number) => void;
   readonly formats: RatingFormats;
   readonly i18n: Translator;
 }) {
@@ -39,19 +43,9 @@ export function RatingOverTime({
         }))}
         format={format}
         dateOf={date}
-        readout={(place) => {
-          const point = records[place];
-          return point === undefined ? null : (
-            <>
-              <Typography>{format(totalOf(point.figures))}</Typography>
-              <Typography variant="body2" color="textSecondary">
-                {ratingAndSkills(point, t)
-                  .skills.map(({ name, value }) => `${name} ${format(value)}`)
-                  .join(" · ")}
-              </Typography>
-            </>
-          );
-        }}
+        chosen={place}
+        onChoose={onPick}
+        figureAtChosen
       />
     </Box>
   );
