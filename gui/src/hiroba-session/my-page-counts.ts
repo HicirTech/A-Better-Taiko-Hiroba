@@ -1,7 +1,7 @@
 import { isRecord } from "@abth/core";
 
 import type { HirobaSessionPort, MyPageCounts, ProfileView } from "../shared/session-port";
-import { crownsIn, isMoment, panelIn } from "./kept-profile";
+import { crownsIn, isMoment, type KeptProfile, panelIn } from "./kept-profile";
 import type { KeptStore } from "./kept-things";
 
 // Room for a day's first read whatever hour starts the day, a clock change or a new time zone.
@@ -41,8 +41,8 @@ function countsIn(value: unknown): MyPageCounts[] {
 
 /** The port's verb on the kept counts, and the keeping of each read's. Asks no site anything. */
 export interface MyPageCountsKept extends Pick<HirobaSessionPort, "myPageCounts"> {
-  /** Keeps the counts of a read of the player's my page. */
-  keep(taikoNo: string, view: ProfileView): Promise<void>;
+  /** Keeps the counts of a read of the player's my page; `earlier` is the profile kept before it. */
+  keep(taikoNo: string, view: ProfileView, earlier: KeptProfile | null): Promise<void>;
 }
 
 export function createMyPageCounts({
@@ -57,9 +57,20 @@ export function createMyPageCounts({
       const taikoNo = owner();
       return taikoNo === null ? [] : store.load(taikoNo);
     },
-    async keep(taikoNo, { crowns, panel, fetchedAt }) {
+    async keep(taikoNo, { crowns, panel, fetchedAt }, earlier) {
       try {
-        const kept = await store.load(taikoNo);
+        const loaded = await store.load(taikoNo);
+        // The first read after an update has no kept counts: the profile kept before it is the read before.
+        const kept =
+          loaded.length === 0 && earlier?.taikoNo === taikoNo
+            ? [
+                {
+                  crowns: earlier.view.crowns,
+                  panel: earlier.view.panel,
+                  fetchedAt: earlier.view.fetchedAt,
+                },
+              ]
+            : loaded;
         await store.save(taikoNo, withMyPageCounts(kept, { crowns, panel, fetchedAt }));
       } catch {
         // The day's change is a convenience: the read of my page stands without it.
