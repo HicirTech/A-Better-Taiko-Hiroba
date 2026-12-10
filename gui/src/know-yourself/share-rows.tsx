@@ -3,9 +3,9 @@ import { Box, ButtonBase, Typography } from "@mui/material";
 import { Fragment, type ReactNode } from "react";
 import type { PictureLane } from "../pictures/picture-lane";
 import type { SystemToast } from "../platform";
+import type { Segment } from "../profile/segments";
 import { ShareBar, ShareLegend } from "../profile/share-block";
 import { ArrowDropDownIcon } from "../ui/icons";
-import type { Segment } from "./segments";
 
 /** A row of share bars: a star level or a band, its count in each segment, and what it opens. */
 export interface ShareRow {

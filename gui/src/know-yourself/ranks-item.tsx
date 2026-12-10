@@ -1,10 +1,10 @@
 import { useMemo } from "react";
+import { rankSegments } from "../profile/segments";
 import { FoldCard } from "../ui/fold-card";
 import { byStars, groupId } from "./groups";
 import { isTried, type KnownChart } from "./known-charts";
 import { middleRank, rankCounts } from "./ladder";
 import type { PageParts } from "./page-parts";
-import { rankSegments } from "./segments";
 import { ShareRows } from "./share-rows";
 
 /** Each star level's score ranks over the tried charts, and the rank half of them reach. */

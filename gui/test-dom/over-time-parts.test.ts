@@ -5,8 +5,8 @@ import { createElement, isValidElement } from "react";
 
 import { OverTimeCard } from "../src/know-yourself/over-time-card";
 import type { PageParts } from "../src/know-yourself/page-parts";
-import { type Stack, stackedBands, stackedLegend } from "../src/know-yourself/stacked-legend";
 import { ShareLegend } from "../src/profile/share-block";
+import { type Stack, stackedBands, stackedLegend } from "../src/profile/stacked-legend";
 import { inADocument } from "./document";
 import { writeLane } from "./write-fakes";
 
