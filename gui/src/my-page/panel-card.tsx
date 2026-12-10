@@ -16,6 +16,12 @@ import type { TodaysChange } from "../shared/todays-change/todays-change";
 
 /** The first of the Miyabi ranks, on Hiroba's scale of score ranks. */
 const MIYABI = 5;
+/** The score ranks and the crowns side by side, in two equal columns. */
+export const PANEL_COLUMNS = {
+  display: "grid",
+  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+  columnGap: 4,
+} as const;
 
 /** A count's change as its legend item shows and says it; none for no change. */
 function itemChange(
@@ -50,6 +56,7 @@ export function PanelCard({
   lane,
   toast,
   i18n,
+  beside = false,
 }: {
   crowns: ProfileView["crowns"];
   ranks: ProfileView["panel"]["ranks"];
@@ -58,6 +65,8 @@ export function PanelCard({
   lane: PictureLane;
   toast: SystemToast | undefined;
   i18n: Translator;
+  /** The two blocks in `PANEL_COLUMNS`, not one above the other. */
+  beside?: boolean;
 }) {
   const { t } = i18n;
   const since = change?.since ?? null;
@@ -80,7 +89,7 @@ export function PanelCard({
     change: change === null ? undefined : itemChange(change.crowns[crown], since, i18n),
   }));
   return (
-    <Stack id="panel" spacing={3}>
+    <Stack id="panel" spacing={beside ? 0 : 3} sx={beside ? PANEL_COLUMNS : undefined}>
       <ShareBlock
         id="ranks"
         heading={t("panel.ranks")}

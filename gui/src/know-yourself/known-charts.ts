@@ -69,6 +69,13 @@ export function knownCharts(
 export const shownAt = (charts: readonly KnownChart[], shown: ShownDifficulty) =>
   charts.filter(({ difficulty }) => shownFor(difficulty) === shown);
 
+/** The kept charts of the difficulty Know yourself opens on, double-play songs aside. */
+export const chartsShown = (
+  listed: ListedChartsView,
+  songs: ReadonlyMap<string, CatalogueSong>,
+  shown: ShownDifficulty,
+) => shownAt(knownCharts(listed, songs), shown);
+
 export const isTried = ({ crown }: KnownChart): boolean => crown !== "none";
 
 export const isCleared = ({ crown }: KnownChart): boolean =>

@@ -1,5 +1,6 @@
 import { Stack } from "@mui/material";
 
+import { chartsShown } from "../know-yourself/known-charts";
 import { MedalCard } from "../my-page/medal-card";
 import { OverviewHeader } from "../my-page/overview-header";
 import { PanelCard } from "../my-page/panel-card";
@@ -19,7 +20,7 @@ const HIDDEN = { display: "none" } as const;
 /** My page under the song search, which asks Hiroba nothing, so it stays when my page fails. */
 export function OverviewPage({ data }: { readonly data: PageData }) {
   const { screen } = data.session;
-  const { catalogue, lane, i18n, touchFirst, toast, navigate } = data;
+  const { catalogue, lane, i18n, touchFirst, toast, navigate, listed, scores } = data;
   const portrait: OpenAction = { open: () => navigate("costume"), byLongPress: touchFirst };
   const namePlate: OpenAction = { open: () => navigate("nameTitle"), byLongPress: touchFirst };
   return (
@@ -45,6 +46,10 @@ export function OverviewPage({ data }: { readonly data: PageData }) {
               <ProfileSnapshot
                 profile={screen.profile}
                 change={data.todaysChange}
+                charts={
+                  listed === null ? [] : chartsShown(listed, catalogue.songs, data.shownDifficulty)
+                }
+                changes={(scores.view?.scores ?? []).flatMap((score) => score.changes)}
                 lane={snapshotLane}
                 i18n={i18n}
               />

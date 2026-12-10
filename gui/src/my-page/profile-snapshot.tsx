@@ -1,16 +1,20 @@
+import { crownsOverTime, ranksOverTime, type ScoreChange } from "@abth/core";
 import type { Translator } from "@abth/i18n";
 import { Box, Stack } from "@mui/material";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 
 import { HIROBA_BLOCK } from "../pictures/hiroba-px";
 import type { PictureLane } from "../pictures/picture-lane";
 import { IN_THE_WINDOW, usePicture } from "../pictures/use-picture";
 import { MY_DON, MyDonTile } from "../profile/my-don-portrait";
+import { CrownsOverTimeChart, DAYS_TO_DRAW, RanksOverTimeChart } from "../profile/over-time-charts";
 import { PLATE_MAX_PX, TitlePlate } from "../profile/title-plate";
-import type { PictureWant, ProfileView } from "../shared/session-port";
+import { localDayOf } from "../shared/local-day";
+import type { ListedChart, PictureWant, ProfileView } from "../shared/session-port";
 import type { TodaysChange } from "../shared/todays-change/todays-change";
 import { SnapshotFrame } from "../snapshots/snapshot-frame";
-import { PanelCard } from "./panel-card";
+import { SectionTitle } from "../ui/section-title";
+import { PANEL_COLUMNS, PanelCard } from "./panel-card";
 import { ScorePanel, scorePanelWant } from "./score-panel";
 
 const PLATE: PictureWant = { kind: "titlePlate" };
@@ -25,16 +29,22 @@ const HEAD = {
   justifyContent: "center",
 } as const;
 
-/** The Overview as a picture to share: My Don, the plate and the panel, then the shares. */
+/** The Overview as a picture to share; from two days on, its crowns and score ranks over time. */
 export function ProfileSnapshot({
   profile,
   change,
+  charts,
+  changes,
   lane,
   i18n,
 }: {
   readonly profile: ProfileView;
   /** What each count gained or lost today, as the Overview shows it. */
   readonly change: TodaysChange | null;
+  /** The kept charts of the difficulty Know yourself shows, each with its crown and score rank now. */
+  readonly charts: readonly ListedChart[];
+  /** Their log, undone day by day for the charts over time. */
+  readonly changes: readonly ScoreChange[];
   readonly lane: PictureLane;
   readonly i18n: Translator;
 }) {
@@ -48,6 +58,10 @@ export function ProfileSnapshot({
     ...IN_THE_WINDOW,
     order: 2,
   });
+  const crowns = useMemo(() => crownsOverTime(charts, changes, localDayOf), [charts, changes]);
+  const ranks = useMemo(() => ranksOverTime(charts, changes, localDayOf), [charts, changes]);
+  const overTime = crowns.length >= DAYS_TO_DRAW && ranks.length >= DAYS_TO_DRAW;
+  const legend = { i18n, lane, toast: undefined };
   return (
     <SnapshotFrame
       id="profile-snapshot"
@@ -83,7 +97,30 @@ export function ProfileSnapshot({
         lane={lane}
         toast={undefined}
         i18n={i18n}
+        beside={overTime}
       />
+      {overTime && (
+        // Each chart under its block, in the same two columns.
+        <Box sx={PANEL_COLUMNS}>
+          <Box component="section">
+            <SectionTitle>{t("know.ranksOverTime")}</SectionTitle>
+            <RanksOverTimeChart
+              id="profile-snapshot-ranks-over-time"
+              points={ranks}
+              parts={legend}
+            />
+          </Box>
+          <Box component="section">
+            <SectionTitle>{t("know.crownsOverTime")}</SectionTitle>
+            <CrownsOverTimeChart
+              id="profile-snapshot-crowns-over-time"
+              points={crowns}
+              showNever={false}
+              parts={legend}
+            />
+          </Box>
+        </Box>
+      )}
     </SnapshotFrame>
   );
 }

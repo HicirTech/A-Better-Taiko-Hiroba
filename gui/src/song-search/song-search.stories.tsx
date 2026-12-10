@@ -62,7 +62,14 @@ const shareButton = (globals: StoryGlobals) => {
       lane={STORY_LANE}
       i18n={i18n}
       snapshot={(lane) => (
-        <ProfileSnapshot profile={STORY_PROFILE} change={null} lane={lane} i18n={i18n} />
+        <ProfileSnapshot
+          profile={STORY_PROFILE}
+          change={null}
+          charts={[]}
+          changes={[]}
+          lane={lane}
+          i18n={i18n}
+        />
       )}
     />
   );

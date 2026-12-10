@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import type { CatalogueSong } from "@abth/core";
 import { chart, song } from "../../core/test/song-fixtures";
-import { isCleared, isTried, knownCharts, shownAt } from "../src/know-yourself/known-charts";
+import {
+  chartsShown,
+  isCleared,
+  isTried,
+  knownCharts,
+  shownAt,
+} from "../src/know-yourself/known-charts";
 import type { ListedChart, ListedChartsView } from "../src/shared/session-port";
 import { known } from "./known-fixtures";
 
@@ -88,6 +94,21 @@ describe("shownAt", () => {
 
     expect(shownAt(charts, "oni").map((one) => one.level)).toEqual([4, 5]);
     expect(shownAt(charts, "hard").map((one) => one.level)).toEqual([3]);
+  });
+});
+
+describe("chartsShown", () => {
+  const levels: ListedChart["level"][] = [3, 4, 5];
+  const listed = viewOf(
+    levels.flatMap((level) => [listedChart("1001", level), listedChart("1002", level)]),
+    { 1001: "曲", 1002: "【双打】曲" },
+  );
+  const at = (shown: "hard" | "oni") =>
+    chartsShown(listed, new Map(), shown).map(({ songNo, level }) => `${songNo}/${level}`);
+
+  test("keeps the charts of the difficulty shown, double-play songs aside", () => {
+    expect(at("oni")).toEqual(["1001/4", "1001/5"]);
+    expect(at("hard")).toEqual(["1001/3"]);
   });
 });
 

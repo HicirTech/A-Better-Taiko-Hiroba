@@ -9,10 +9,14 @@ import {
   STORY_SHEET,
   type StoryGlobals,
 } from "../story-kit/env";
+import { STORY_KNOWN } from "../story-kit/know";
 import { STORY_PROFILE } from "../story-kit/profile";
+import { STORY_SCORES } from "../story-kit/scores";
 import { press } from "../story-kit/steps";
 import { STORY_LANE } from "../story-kit/story-pictures";
 import { SnapshotButton } from "./snapshot-button";
+
+const CHANGES = STORY_SCORES.scores.flatMap(({ changes }) => changes);
 
 /** The desktop's ways, which both fail as the picture is handed over. */
 const FAILING: SystemShare = {
@@ -30,7 +34,14 @@ const button = (share: SystemShare, globals: StoryGlobals) => {
       lane={STORY_LANE}
       i18n={i18n}
       snapshot={(lane) => (
-        <ProfileSnapshot profile={STORY_PROFILE} change={null} lane={lane} i18n={i18n} />
+        <ProfileSnapshot
+          profile={STORY_PROFILE}
+          change={null}
+          charts={STORY_KNOWN}
+          changes={CHANGES}
+          lane={lane}
+          i18n={i18n}
+        />
       )}
     />
   );
