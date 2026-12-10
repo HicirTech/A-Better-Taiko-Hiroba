@@ -3,8 +3,9 @@ import { Box, Divider, IconButton, Modal, Paper, Slide, Typography, useTheme } f
 import { type ReactNode, type RefObject, useContext } from "react";
 
 import { OnScreenBackContext, useBackCloses, useBackLeaves } from "./back-closers";
-import { SAFE_TOP } from "./frame-top";
+import { SAFE_BOTTOM, SAFE_TOP } from "./frame-top";
 import { ArrowBackIcon, CloseIcon } from "./icons";
+import { ScrollingText } from "./scrolling-text";
 import { TURNED_PAGES } from "./use-swipe";
 import { VISUALLY_HIDDEN } from "./visually-hidden";
 
@@ -42,6 +43,7 @@ export function LargeModal({
   titleLang,
   actions,
   head,
+  foot,
   fills = false,
   flush = false,
   picture = false,
@@ -59,12 +61,14 @@ export function LargeModal({
   readonly open: boolean;
   /** What names it: words, or a node holding the element with the id `<id>-title`. */
   readonly title: ReactNode;
-  /** The title's language, where it is a song's name. */
+  /** The title's language, where it is a song's name: one line, scrolling when it does not fit. */
   readonly titleLang?: string | undefined;
   /** Buttons beside the close button; a touch screen draws neither, as its gestures stand in. */
   readonly actions?: ReactNode;
   /** Under the title and above what scrolls, such as a search and its filters. */
   readonly head?: ReactNode;
+  /** Under what scrolls, such as the tabs that turn its pages. */
+  readonly foot?: ReactNode;
   /** As tall as the window on a computer too, so a list does not jump as it narrows. */
   readonly fills?: boolean | undefined;
   /** What scrolls runs to the panel's edges, as a list does. */
@@ -173,7 +177,7 @@ export function LargeModal({
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   {typeof title === "string" ? (
                     <Typography id={titleId} component="h2" variant="h6" lang={titleLang}>
-                      {title}
+                      {titleLang === undefined ? title : <ScrollingText>{title}</ScrollingText>}
                     </Typography>
                   ) : (
                     title
@@ -207,6 +211,9 @@ export function LargeModal({
           >
             {children}
           </Box>
+          {foot !== undefined && !picture && (
+            <Box sx={phone ? { pb: SAFE_BOTTOM } : undefined}>{foot}</Box>
+          )}
           {picture && close}
         </Paper>
       </Slide>

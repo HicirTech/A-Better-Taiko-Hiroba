@@ -8,7 +8,7 @@ import { SectionTitleSkeleton } from "../ui/section-title";
 import { readScores, scoresRead } from "./model-parts";
 import type { PageEntry, SkeletonProps } from "./page";
 import type { PageModel } from "./page-model";
-import { scoresProgress } from "./page-parts";
+import { scoresProgress, songDetailsOf } from "./page-parts";
 
 /** Rating's V1 | V2 switch, as its band draws it. */
 const RATING_SWITCH = { width: 84, height: 38 } as const;
@@ -83,9 +83,9 @@ export const RATING_PAGE: PageEntry = {
       lane={data.lane}
       profile={data.session.screen.name === "profile" ? data.session.screen.profile : null}
       share={data.share}
+      songDetails={songDetailsOf(data)}
       wide={data.wide}
       touchFirst={data.touchFirst}
-      modalLook={data.modalLook}
       i18n={data.i18n}
     />
   ),

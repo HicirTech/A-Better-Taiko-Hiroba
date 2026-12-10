@@ -110,7 +110,7 @@ export function SongSearch({
   const listRead = useOperationNote(catalogue.wholeRead);
   const open = (songNo: string) => {
     keptSearches.remember(query);
-    details.open(songNo);
+    details.open(songNo, null, "song");
   };
 
   const entries = useMemo<readonly PickerEntry[]>(
@@ -226,7 +226,12 @@ export function SongSearch({
           </Box>
         ))}
       {children(active)}
-      <SongDetails {...songDetails} song={details.song} onClose={details.close} />
+      <SongDetails
+        {...songDetails}
+        opened={details.opened}
+        song={details.song}
+        onClose={details.close}
+      />
       {listRead.said !== null && (
         <OperationSnackbar
           id="song-search-list-read"

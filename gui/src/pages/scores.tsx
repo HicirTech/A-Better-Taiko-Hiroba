@@ -7,7 +7,7 @@ import { EmojiEventsIcon } from "../ui/icons";
 import { readScores, scoresRead } from "./model-parts";
 import type { PageEntry, SkeletonProps } from "./page";
 import type { EveryRead, PageModel } from "./page-model";
-import { SearchBand, scoresProgress } from "./page-parts";
+import { SearchBand, scoresProgress, songDetailsOf } from "./page-parts";
 
 /** Scores' chips as a visit opens: the difficulty's icons, the stars, the sort's words, genre. */
 const SCORE_CHIPS_PX = [89, 58, 140, 73];
@@ -74,6 +74,7 @@ export const SCORES_PAGE: PageEntry = {
       keptSets={data.keptSets}
       shownDifficulty={data.shownDifficulty}
       startingSort={data.startingSort}
+      songDetails={songDetailsOf(data)}
       touchFirst={data.touchFirst}
       wide={data.wide}
       modalLook={data.modalLook}

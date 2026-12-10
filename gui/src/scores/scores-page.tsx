@@ -27,9 +27,10 @@ import type { ShownDifficulty } from "../shared/song-catalogue/shown-difficulty"
 import type { SongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
 import { PLAY_ROW_PX, PlayRow } from "../songs/play-row";
 import { useRemovedNote } from "../songs/removed-song";
-import { ScoreDetails } from "../songs/score-details";
 import { SetNameDialog } from "../songs/set-name-dialog";
+import { SongDetails, type SongDetailsSetting } from "../songs/song-details";
 import { useAddToSet } from "../songs/use-add-to-set";
+import { useSongDetails } from "../songs/use-song-details";
 import { FrameTop, PAGE_HEIGHT } from "../ui/frame-top";
 import type { ItemAction, Point } from "../ui/item-actions";
 import { ItemMenu, useItemMenu, useItemPress } from "../ui/item-menu";
@@ -52,6 +53,7 @@ export function ScoresPage({
   keptSets,
   shownDifficulty,
   startingSort,
+  songDetails,
   touchFirst,
   wide,
   modalLook,
@@ -60,6 +62,8 @@ export function ScoresPage({
   readonly scores: ScoresState;
   /** taiko.wiki's song list: the names in the player's language, and each chart's stars. */
   readonly catalogue: SongCatalogue;
+  /** How a chart opens its song's details, on its scores. */
+  readonly songDetails: SongDetailsSetting;
   readonly lane: PictureLane;
   /** The sets kept on this device, which a chart's song can go into. */
   readonly keptSets: FavoriteSets;
@@ -75,12 +79,12 @@ export function ScoresPage({
   readonly i18n: Translator;
 }) {
   const { t, number, locale } = i18n;
-  const { view, reading, song, failure, readSong } = scores;
+  const { view, reading, failure } = scores;
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query);
   const [filter, setFilter] = useState<ScoreFilter>(() => startingFilter(shownDifficulty));
   const [sort, setSort] = useState<ScoreSort | null>(() => sortOf(startingSort));
-  const [opened, setOpened] = useState<string | null>(null);
+  const details = useSongDetails(catalogue.songs);
   const toSet = useAddToSet<ListedScore>(keptSets, i18n);
   const { adding } = toSet;
   const rowActions = (one: ListedScore): readonly ItemAction[] => [
@@ -105,7 +109,6 @@ export function ScoresPage({
       ),
     [listed, filter, folded, sort, names],
   );
-  const openedScore = listed.find((one) => listedChart(one) === opened) ?? null;
   const settled = view !== null && !reading && failure === null;
   return (
     <>
@@ -167,22 +170,22 @@ export function ScoresPage({
               place={place}
               touchFirst={touchFirst}
               i18n={i18n}
-              onOpen={one.score.removed ? removedNote.tell : () => setOpened(listedChart(one))}
+              onOpen={
+                one.score.removed
+                  ? removedNote.tell
+                  : () =>
+                      details.open(one.score.songNo, LEVEL_DIFFICULTY[one.score.level], "scores")
+              }
               onMenu={(at) => menu.open(one, at)}
             />
           )}
         </RowList>
         {removedNote.note}
-        <ScoreDetails
-          listed={openedScore}
-          lane={lane}
-          reading={reading}
-          readingSong={song !== null && song.songNo === openedScore?.score.songNo}
-          touchFirst={touchFirst}
-          modalLook={modalLook}
-          i18n={i18n}
-          onReadSong={(score) => void readSong(score)}
-          onClose={() => setOpened(null)}
+        <SongDetails
+          {...songDetails}
+          opened={details.opened}
+          song={details.song}
+          onClose={details.close}
         />
         <ItemMenu
           id="scores-row-menu"

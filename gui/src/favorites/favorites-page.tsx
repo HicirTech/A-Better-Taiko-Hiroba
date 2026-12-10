@@ -140,7 +140,8 @@ export function FavoritesPage({
     [catalogue.songs, remembered, locale],
   );
   const openDetails = useCallback<DetailsOpener>(
-    (songNo) => (catalogue.songs.has(songNo) ? () => details.open(songNo) : undefined),
+    (songNo) =>
+      catalogue.songs.has(songNo) ? () => details.open(songNo, null, "song") : undefined,
     [catalogue.songs, details.open],
   );
   const named = (name: string) => {
@@ -415,7 +416,12 @@ export function FavoritesPage({
           onSave={named}
         />
       )}
-      <SongDetails {...songDetails} song={details.song} onClose={details.close} />
+      <SongDetails
+        {...songDetails}
+        opened={details.opened}
+        song={details.song}
+        onClose={details.close}
+      />
     </Box>
   );
 }

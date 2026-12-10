@@ -767,6 +767,12 @@ export const en = {
   /** Param: {count}, the chart's most notes in a row. */
   "details.maxCombo": "Max combo: {count}",
   "details.branched": "Branched chart",
+  /** The tab of a song's details that shows the song; its other tab says nav.scores. */
+  "details.song": "Song",
+  /** A song's details on their scores page, for a chart the player has not played. */
+  "details.notPlayed": "You have not played this chart yet.",
+  /** A song's details on their song page, for a song taiko.wiki's song list lacks. */
+  "details.notListed": "taiko.wiki's song list does not have this song yet.",
   "details.noPicture": "No picture of this chart yet.",
   /** Notes hit in each second over a song: 烈度 in Chinese, 密度 in Japanese. */
   "details.density": "Note density",

@@ -1,42 +1,31 @@
-import {
-  DIFFICULTIES,
-  type Difficulty,
-  HIROBA_LANG,
-  nameLanguage,
-  type Result,
-  shownName,
-} from "@abth/core";
+import { type Difficulty, HIROBA_LANG, nameLanguage, numberedSong, shownName } from "@abth/core";
 import type { Translator } from "@abth/i18n";
-import { Box, Stack, ToggleButton, Typography } from "@mui/material";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { keyframes } from "@emotion/react";
+import { Box, Tab, Tabs, type Theme, ToggleButton } from "@mui/material";
+import { useMemo, useRef, useState } from "react";
 import type { PictureLane } from "../pictures/picture-lane";
+import type { ScoresState } from "../shared/scores/use-scores";
 import type { ChartSource } from "../shared/song-catalogue/chart-source";
 import {
   DIFFICULTY_COLOUR,
   DIFFICULTY_LABEL,
   DIFFICULTY_TEXT,
-  GENRE_COLOUR,
-  GENRE_LABEL,
+  LEVEL_DIFFICULTY,
 } from "../shared/song-catalogue/genre-look";
 import type { ShownDifficulty } from "../shared/song-catalogue/shown-difficulty";
-import type { ChartFileFailure } from "../shared/song-catalogue/types";
 import type { ListedSong } from "../shared/song-catalogue/use-song-catalogue";
-import { LabelChip } from "../ui/label-chip";
 import { LargeModal, type ModalLook } from "../ui/large-modal";
 import { PullToRead } from "../ui/pull-to-read";
 import { ReadAgainButton } from "../ui/read-again-button";
 import { StatusNote } from "../ui/status-note";
-import { ChartDensitySection, type DensityState, masterOf } from "./chart-density";
-import { ChartPictures } from "./chart-pictures";
+import { usePagesSwipe } from "../ui/use-pages-swipe";
 import type { ChartPort } from "./chart-port";
-import { ChartViewer, type ShownChart } from "./chart-viewer";
 import { CourseIcon } from "./course-icon";
-import { drawChart } from "./draw-chart";
-import { reloadCharts } from "./find-chart-picture";
-import { bpmText, openingChart } from "./song-facts";
-
-/** One empty list for a chart with no facts, so its pictures are not asked for at every render. */
-const NO_IMAGES: readonly string[] = [];
+import { ScoreDetails } from "./score-details";
+import { offeredCharts, openingChart } from "./song-facts";
+import { SongPanel } from "./song-panel";
+import type { DetailsPage, OpenedSong } from "./use-song-details";
+import { useSongReads } from "./use-song-reads";
 
 // color-mix, as a chart's colour can be a light-dark() pair, which MUI's alpha() cannot read.
 const chartButton = (difficulty: Difficulty) => {
@@ -56,63 +45,56 @@ const chartButton = (difficulty: Difficulty) => {
   } as const;
 };
 
+const FROM_THE_RIGHT = keyframes`from { transform: translateX(100%); }`;
+const FROM_THE_LEFT = keyframes`from { transform: translateX(-100%); }`;
+// Clipped at the panel's edges, so a page that comes in slides under them.
+const PAGES = { overflowX: "clip", mx: -3, px: 3 } as const;
+
+/** What the scores page reads of the window's scores, and the read of one song it asks for. */
+export type SongScores = Pick<ScoresState, "view" | "reading" | "song" | "failure" | "readSong">;
+
 /** What a song's details draw with, the same on every page that opens them. */
 export interface SongDetailsSetting {
   readonly port: ChartPort;
   /** Where the charts' difficulty icons, Hiroba's own, are read. */
   readonly lane: PictureLane;
-  /** A touch screen: a pull reads the chart again, where a computer has the button. */
+  /** A touch screen: a pull reads again and a swipe turns pages, where a computer has buttons. */
   readonly touchFirst: boolean;
   readonly modalLook: ModalLook;
   /** Where its chart pictures come from, as Settings chose it when it opened. */
   readonly chartSource: ChartSource;
   /** The difficulty it opens on, where the song has a chart of it. */
   readonly shownDifficulty: ShownDifficulty;
+  readonly scores: SongScores;
   readonly i18n: Translator;
 }
 
 export interface SongDetailsProps extends SongDetailsSetting {
-  /** The song to show; none shuts the dialog. */
+  /** The song opened, with the chart and the page it opens on; none shuts the details. */
+  readonly opened: OpenedSong | null;
+  /** The song list's entry for it; none for a song the list does not hold. */
   readonly song: ListedSong | null;
-  /** The chart it opens on, where the song has it; else as the shown difficulty decides. */
-  readonly difficulty?: Difficulty | null;
   readonly onClose: () => void;
 }
 
-export function SongDetails({
-  song,
-  difficulty = null,
-  port,
-  lane,
-  touchFirst,
-  modalLook,
-  chartSource,
-  shownDifficulty,
-  i18n,
-  onClose,
-}: SongDetailsProps) {
+/** A song's details: the song and the player's scores on it, one chart chosen for both. */
+export function SongDetails({ opened, song, onClose, ...setting }: SongDetailsProps) {
   // Kept while the modal slides away, so it does not go blank on its way, then dropped, so the
   // song opens afresh; stepping aside for the pipelines page keeps it.
-  const [last, setLast] = useState(song === null ? null : { song, difficulty });
-  if (song !== null && (song !== last?.song || difficulty !== last.difficulty)) {
-    setLast({ song, difficulty });
+  const [last, setLast] = useState(opened === null ? null : { opened, song });
+  if (opened !== null && (opened !== last?.opened || song !== last.song)) {
+    setLast({ opened, song });
   }
   return last === null ? null : (
     <DetailsBody
-      key={`${last.song.songNo}/${last.difficulty}`}
-      open={song !== null}
+      key={`${last.opened.songNo}/${last.opened.difficulty}/${last.opened.page}`}
+      {...setting}
+      open={opened !== null}
+      opened={last.opened}
       song={last.song}
-      opening={last.difficulty}
-      port={port}
-      lane={lane}
-      touchFirst={touchFirst}
-      modalLook={modalLook}
-      chartSource={chartSource}
-      shownDifficulty={shownDifficulty}
-      i18n={i18n}
       onClose={onClose}
       onExited={() => {
-        if (song === null) {
+        if (opened === null) {
           setLast(null);
         }
       }}
@@ -120,244 +102,232 @@ export function SongDetails({
   );
 }
 
-function otherNames(song: ListedSong, shown: string): { text: string; lang: string }[] {
-  const names = [song.title, song.titleEn, song.titleZh].filter(
-    (name): name is string => name !== null && name !== shown,
-  );
-  return [...new Set(names)].map((text) => ({ text, lang: nameLanguage(song, text) }));
-}
-
-/** Notes per second as taiko.wiki's own average is shown: two decimals. */
-const averageText = (value: number, locale: Translator["locale"]) =>
-  new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
-    value,
-  );
-
-// Its own component, so each song opens on the chart its levels and the setting choose.
+// Its own component, so each song opens on the chart and the page it was opened for.
 function DetailsBody({
   open,
+  opened,
   song,
-  opening,
   port,
   lane,
   touchFirst,
   modalLook,
   chartSource,
   shownDifficulty,
+  scores,
   i18n,
   onClose,
   onExited,
-}: Omit<SongDetailsProps, "song" | "difficulty"> & {
-  open: boolean;
-  song: ListedSong;
-  opening: Difficulty | null;
-  onExited: () => void;
+}: Omit<SongDetailsProps, "opened" | "song"> & {
+  readonly open: boolean;
+  readonly opened: OpenedSong;
+  readonly song: ListedSong | null;
+  readonly onExited: () => void;
 }) {
   const { t, locale } = i18n;
+  const { songNo } = opened;
   const content = useRef<HTMLDivElement>(null);
-  const [density, setDensity] = useState<DensityState>({
-    reading: true,
-    read: null,
-    failure: null,
-  });
-  const readDensity = useCallback(
-    async (again: boolean) => {
-      setDensity((was) => ({ ...was, reading: true }));
-      const result = await port.readChartDensity(song.songNo, again);
-      setDensity((was) =>
-        result.ok
-          ? { reading: false, read: result.value, failure: null }
-          : { reading: false, read: was.read, failure: result.error.code },
-      );
-    },
-    [port, song.songNo],
+  const played = useMemo(
+    () => (scores.view?.scores ?? []).filter((one) => one.songNo === songNo),
+    [scores.view, songNo],
   );
-  useEffect(() => {
-    void readDensity(false);
-  }, [readDensity]);
-  const [source] = useState(chartSource);
-  // The song's chart file, held for the dialog's life alone: a failed read is not held.
-  const tjaRead = useRef<Promise<Result<string, ChartFileFailure>> | null>(null);
-  const readTja = useCallback(() => {
-    const reading =
-      tjaRead.current ??
-      port.readChartTja(song.songNo).then((result) => {
-        if (!result.ok) {
-          tjaRead.current = null;
-        }
-        return result;
-      });
-    tjaRead.current = reading;
-    return reading;
-  }, [port, song.songNo]);
-  const [generation, setGeneration] = useState(0);
-  const [reloading, setReloading] = useState(false);
-  const busy = density.reading || reloading;
-  const readLabel = t("details.readDensity");
-  const [chart, setChart] = useState(() => openingChart(song.levels, shownDifficulty, opening));
-  const [viewing, setViewing] = useState<ShownChart | null>(null);
-  const name = shownName(song, locale);
-  const charted = DIFFICULTIES.flatMap((difficulty) => {
-    const level = song.levels[difficulty];
-    return level === null ? [] : [{ difficulty, level }];
-  });
-  const facts = chart === null ? null : song.charts[chart];
-  const chartDensity = chart === null ? undefined : density.read?.[chart];
-  const differs =
-    chartDensity !== undefined &&
-    facts !== null &&
-    facts.maxCombo !== null &&
-    masterOf(chartDensity).notes !== facts.maxCombo;
-  const reloadSong = async () => {
-    setReloading(true);
-    tjaRead.current = null;
-    const reread = readDensity(true);
-    await reloadCharts({
-      songNo: song.songNo,
-      charts: charted.map(({ difficulty }) => ({
-        difficulty,
-        images: song.charts[difficulty]?.images ?? [],
-      })),
-      source,
-      port,
-      tja: readTja,
-      draw: drawChart,
-    });
-    await reread;
-    setGeneration((now) => now + 1);
-    setReloading(false);
+  const charts = offeredCharts(
+    song?.levels ?? null,
+    played.map(({ level }) => LEVEL_DIFFICULTY[level]),
+  );
+  const [chart, setChart] = useState(() =>
+    openingChart(
+      charts.map(({ difficulty }) => difficulty),
+      shownDifficulty,
+      opened.difficulty,
+    ),
+  );
+  const [page, setPage] = useState(opened.page);
+  const [seen, setSeen] = useState<ReadonlySet<DetailsPage>>(() => new Set([opened.page]));
+  const [turned, setTurned] = useState(false);
+  const onSong = page === "song";
+  const turn = (next: DetailsPage) => {
+    if (next === page) {
+      return;
+    }
+    setPage(next);
+    setSeen((was) => new Set([...was, next]));
+    setTurned(true);
+    if (content.current !== null) {
+      content.current.scrollTop = 0;
+    }
   };
+  usePagesSwipe({
+    active: touchFirst && open && !modalLook.covered,
+    onFirstPage: onSong,
+    onTurn: () => turn(onSong ? "scores" : "song"),
+  });
+  const reads = useSongReads({
+    port,
+    songNo,
+    song,
+    chartSource,
+    active: seen.has("song") && song !== null,
+  });
+  const [asked, setAsked] = useState(false);
+  const readingSong = scores.song?.songNo === songNo;
+  const songTitle = played[0]?.songTitle ?? song?.title ?? numberedSong(songNo);
+  const readSong = () => {
+    setAsked(true);
+    void scores.readSong({ songNo, songTitle });
+  };
+  const name = song === null ? songTitle : shownName(song, locale);
+  const slideIn = (from: typeof FROM_THE_LEFT) =>
+    turned && !modalLook.reducedMotion
+      ? (theme: Theme) => ({
+          animation: `${from} ${theme.transitions.duration.enteringScreen}ms ${theme.transitions.easing.easeOut}`,
+        })
+      : undefined;
 
   return (
-    <>
-      <LargeModal
-        id="song-details"
-        open={open}
-        title={name}
-        titleLang={nameLanguage(song, name)}
-        actions={
+    <LargeModal
+      id="song-details"
+      open={open}
+      title={name}
+      titleLang={song === null ? HIROBA_LANG : nameLanguage(song, name)}
+      actions={
+        onSong ? (
+          song !== null && (
+            <ReadAgainButton
+              id="song-details-read-chart"
+              label={t("details.readDensity")}
+              canRead={!reads.busy}
+              reading={reads.busy}
+              onRead={() => void reads.readDensity(true)}
+              onHeld={() => void reads.reloadSong()}
+            />
+          )
+        ) : (
           <ReadAgainButton
-            id="song-details-read-chart"
-            label={readLabel}
-            canRead={!busy}
-            reading={busy}
-            onRead={() => void readDensity(true)}
-            onHeld={() => void reloadSong()}
+            id="score-details-read-song"
+            label={t("scores.readSong")}
+            canRead={!scores.reading}
+            reading={readingSong}
+            onRead={readSong}
           />
-        }
-        pageLike
-        contentRef={content}
-        touchFirst={touchFirst}
-        modalLook={modalLook}
-        i18n={i18n}
-        onExited={onExited}
-        onClose={onClose}
-      >
-        <PullToRead
-          active={touchFirst}
-          canRead={!busy}
-          onRead={() => void readDensity(true)}
-          onHeld={() => void reloadSong()}
-          region={content}
-          id="song-details-pull"
-        />
-        <Stack spacing={2}>
-          <Box>
-            {otherNames(song, name).map(({ text, lang }) => (
-              <Typography key={text} lang={lang} variant="body2" color="textSecondary">
-                {text}
-              </Typography>
-            ))}
-            {song.artists.length > 0 && (
-              <Typography id="song-details-artists" lang={HIROBA_LANG} sx={{ mt: 0.5 }}>
-                {song.artists.join(", ")}
-              </Typography>
-            )}
-          </Box>
-          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
-            {song.genres.map((genre) => (
-              <LabelChip key={genre} label={t(GENRE_LABEL[genre])} fill={GENRE_COLOUR[genre]} />
-            ))}
-            {song.bpm !== null && (
-              <Typography
-                id="song-details-bpm"
-                variant="body2"
-                sx={{ fontWeight: "fontWeightBold" }}
-              >
-                {t("song.bpm", { bpm: bpmText(song.bpm) })}
-              </Typography>
-            )}
-          </Box>
+        )
+      }
+      head={
+        charts.length === 0 ? undefined : (
           <Box
             id="song-details-charts"
             role="group"
             aria-label={t("details.charts")}
             sx={{ display: "flex", flexWrap: "wrap", gap: 0.375 }}
           >
-            {charted.map(({ difficulty, level }, index) => (
-              <ToggleButton
-                key={difficulty}
-                id={`song-details-chart-${difficulty}`}
-                value={difficulty}
-                selected={difficulty === chart}
-                onChange={() => setChart(difficulty)}
-                aria-label={t("song.level", { difficulty: t(DIFFICULTY_LABEL[difficulty]), level })}
-                sx={chartButton(difficulty)}
-              >
-                <CourseIcon difficulty={difficulty} lane={lane} order={index} />
-                {t("picker.level", { level })}
-              </ToggleButton>
-            ))}
+            {charts.map(({ difficulty, stars }, index) => {
+              const label = t(DIFFICULTY_LABEL[difficulty]);
+              return (
+                <ToggleButton
+                  key={difficulty}
+                  id={`song-details-chart-${difficulty}`}
+                  value={difficulty}
+                  selected={difficulty === chart}
+                  onChange={() => setChart(difficulty)}
+                  aria-label={
+                    stars === null ? label : t("song.level", { difficulty: label, level: stars })
+                  }
+                  sx={chartButton(difficulty)}
+                >
+                  <CourseIcon difficulty={difficulty} lane={lane} order={index} />
+                  {stars !== null && t("picker.level", { level: stars })}
+                </ToggleButton>
+              );
+            })}
           </Box>
-          {facts !== null && (
-            <Typography id="song-details-facts" variant="body2" color="textSecondary">
-              {[
-                facts.maxCombo !== null && t("details.maxCombo", { count: facts.maxCombo }),
-                facts.maxCombo !== null &&
-                  facts.playTime !== null &&
-                  t("details.averageDensity", {
-                    value: averageText(facts.maxCombo / facts.playTime, locale),
-                  }),
-                facts.branched && t("details.branched"),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </Typography>
-          )}
-          {chart !== null && (
-            <ChartDensitySection
-              state={density}
-              density={chartDensity}
-              maxCombo={facts?.maxCombo ?? null}
-              i18n={i18n}
-            />
-          )}
-          {chart !== null ? (
-            <ChartPictures
-              key={chart}
-              songNo={song.songNo}
-              difficulty={chart}
-              images={facts?.images ?? NO_IMAGES}
-              source={source}
-              differs={differs}
-              tja={readTja}
-              generation={generation}
-              port={port}
-              i18n={i18n}
-              onOpen={setViewing}
-            />
-          ) : (
-            <StatusNote id="song-details-no-picture">{t("details.noPicture")}</StatusNote>
-          )}
-        </Stack>
-      </LargeModal>
-      <ChartViewer
-        chart={viewing}
-        touchFirst={touchFirst}
-        modalLook={modalLook}
-        i18n={i18n}
-        onClose={() => setViewing(null)}
+        )
+      }
+      foot={
+        <Tabs
+          value={page}
+          onChange={(_event, next: DetailsPage) => turn(next)}
+          variant="fullWidth"
+          slotProps={{ indicator: { sx: { top: 0 } } }}
+          sx={{ borderTop: 1, borderColor: "divider" }}
+        >
+          <Tab
+            id="song-details-tab-song"
+            value="song"
+            label={t("details.song")}
+            aria-controls="song-details-song"
+          />
+          <Tab
+            id="song-details-tab-scores"
+            value="scores"
+            label={t("nav.scores")}
+            aria-controls="song-details-scores"
+          />
+        </Tabs>
+      }
+      pageLike
+      turnsPages
+      contentRef={content}
+      touchFirst={touchFirst}
+      modalLook={modalLook}
+      i18n={i18n}
+      onExited={onExited}
+      onClose={onClose}
+    >
+      <PullToRead
+        active={touchFirst && onSong && song !== null}
+        canRead={!reads.busy}
+        onRead={() => void reads.readDensity(true)}
+        onHeld={() => void reads.reloadSong()}
+        region={content}
+        id="song-details-pull"
       />
-    </>
+      <PullToRead
+        active={touchFirst && !onSong}
+        canRead={!scores.reading}
+        onRead={readSong}
+        region={content}
+        id="score-details-pull"
+      />
+      <Box sx={PAGES}>
+        <Box
+          role="tabpanel"
+          id="song-details-song"
+          aria-labelledby="song-details-tab-song"
+          hidden={!onSong}
+          sx={slideIn(FROM_THE_LEFT)}
+        >
+          {seen.has("song") &&
+            (song === null ? (
+              <StatusNote id="song-details-not-listed">{t("details.notListed")}</StatusNote>
+            ) : (
+              <SongPanel
+                song={song}
+                chart={chart}
+                reads={reads}
+                port={port}
+                touchFirst={touchFirst}
+                modalLook={modalLook}
+                i18n={i18n}
+              />
+            ))}
+        </Box>
+        <Box
+          role="tabpanel"
+          id="song-details-scores"
+          aria-labelledby="song-details-tab-scores"
+          hidden={onSong}
+          sx={slideIn(FROM_THE_RIGHT)}
+        >
+          {seen.has("scores") && (
+            <ScoreDetails
+              score={played.find(({ level }) => LEVEL_DIFFICULTY[level] === chart) ?? null}
+              lane={lane}
+              readingSong={readingSong}
+              failure={asked ? scores.failure : null}
+              i18n={i18n}
+            />
+          )}
+        </Box>
+      </Box>
+    </LargeModal>
   );
 }
