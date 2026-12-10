@@ -154,6 +154,8 @@ export const en = {
   "rating.record": "Record shown",
   /** Params: {change}, the rating's change, signed; {time}, when the record compared with stood. */
   "rating.since": "{change} since {time}",
+  /** Params: {time}, when the record compared with stood; the rating itself did not move. */
+  "rating.unchanged": "Unchanged since {time}",
   /** A chart's chip on Rating: new to its list since the record before. */
   "rating.cameIn": "New",
   /** A chart's chip on Rating: no longer among the charts that count since the record before. */

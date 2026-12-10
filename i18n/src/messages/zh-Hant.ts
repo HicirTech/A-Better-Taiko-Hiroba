@@ -128,6 +128,7 @@ export const zhHant: Messages = {
   "rating.systemShort.ourtaikoV2": "V2",
   "rating.record": "顯示的記錄",
   "rating.since": "較 {time} {change}",
+  "rating.unchanged": "較 {time} 沒變",
   "rating.cameIn": "新上榜",
   "rating.wentOut": "跌出",
   "snapshot.button": "以圖片分享",
