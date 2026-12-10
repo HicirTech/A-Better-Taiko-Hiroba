@@ -203,6 +203,12 @@ export const zhHant: Messages = {
   "settings.startingRating": "預設 Rating",
   "settings.startingRatingHint":
     "打開 Rating 頁時顯示這一版，自我認知的推薦也按它計算；頁面頂部的切換可以改看另一版，離開頁面後恢復。",
+  "settings.overview": "概覽",
+  "settings.todaysChange": "今日增減",
+  "settings.todaysChangeHint":
+    "在概覽和它的分享圖片裏，每個王冠和成績排名顯示由一天開始以來的增減。",
+  "settings.dayStart": "一天的開始",
+  "settings.dayStartHint": "今日增減由這個時間開始計算，按這部裝置的時區。",
   "settings.appearance": "外觀",
   "settings.theme": "主題",
   "settings.theme.default": "預設",

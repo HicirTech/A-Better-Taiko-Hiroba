@@ -203,6 +203,12 @@ export const zhHans: Messages = {
   "settings.startingRating": "默认 Rating",
   "settings.startingRatingHint":
     "打开 Rating 页时显示这一版，自我认知的推荐也按它计算；页面顶部的切换可以改看另一版，离开页面后恢复。",
+  "settings.overview": "概览",
+  "settings.todaysChange": "今日增减",
+  "settings.todaysChangeHint":
+    "在概览和它的分享图片里，每个王冠和成绩排名显示从一天开始以来的增减。",
+  "settings.dayStart": "一天的开始",
+  "settings.dayStartHint": "今日增减从这个时间开始计算，按本设备的时区。",
   "settings.appearance": "外观",
   "settings.theme": "主题",
   "settings.theme.default": "默认",

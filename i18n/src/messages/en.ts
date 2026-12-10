@@ -247,6 +247,12 @@ export const en = {
   "settings.startingRating": "Default rating",
   "settings.startingRatingHint":
     "Rating opens on this one, and Know yourself suggests charts by it; the switch at Rating's top shows the other until you leave it.",
+  "settings.overview": "Overview",
+  "settings.todaysChange": "Today's change",
+  "settings.todaysChangeHint":
+    "What each crown and score rank gained or lost since the day began, on the Overview and in its picture.",
+  "settings.dayStart": "A day starts at",
+  "settings.dayStartHint": "Today's change counts from this hour, in this device's time zone.",
   "settings.appearance": "Appearance",
   "settings.theme": "Theme",
   "settings.theme.default": "Default",

@@ -19,6 +19,7 @@ import * as GroupDetails from "../../pipelines-page/group-details.stories";
 import * as PipelineSection from "../../pipelines-page/pipeline-section.stories";
 import * as AppearanceSection from "../../settings/appearance-section.stories";
 import * as GitHubSection from "../../settings/github-section.stories";
+import * as OverviewSection from "../../settings/overview-section.stories";
 import * as RatingSection from "../../settings/rating-section.stories";
 import * as ScoresSection from "../../settings/scores-section.stories";
 import * as SongDataSection from "../../settings/song-data-section.stories";
@@ -90,6 +91,11 @@ const meta = {
           name: "SongLevelsSection",
           meta: SongLevelsSection.default,
           story: SongLevelsSection.ShownFirst,
+        },
+        {
+          name: "OverviewSection",
+          meta: OverviewSection.default,
+          story: OverviewSection.TodaysChange,
         },
         { name: "ScoresSection", meta: ScoresSection.default, story: ScoresSection.DefaultSort },
         { name: "RatingSection", meta: RatingSection.default, story: RatingSection.DefaultRating },

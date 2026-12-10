@@ -51,6 +51,10 @@ export const SETTINGS_PAGE: PageEntry = {
       onStartingRating={data.onStartingRating}
       chartSource={data.chartSource}
       onChartSource={data.onChartSource}
+      todaysChangeShown={data.todaysChangeShown}
+      onTodaysChangeShown={data.onTodaysChangeShown}
+      dayStart={data.dayStart}
+      onDayStart={data.onDayStart}
       updates={{
         version: data.version,
         check: data.updates.manual,

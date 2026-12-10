@@ -212,6 +212,12 @@ export const ja: Messages = {
   "settings.startingRating": "最初のレーティング",
   "settings.startingRatingHint":
     "レーティングを開いたときの版で、「自分を知る」のおすすめもこの版で選びます。ページ上部の切り替えで、離れるまでもう一方を表示できます。",
+  "settings.overview": "概要",
+  "settings.todaysChange": "今日の増減",
+  "settings.todaysChangeHint":
+    "概要とその画像で、王冠とスコアランクごとに、一日の始まりからの増減を表示します。",
+  "settings.dayStart": "一日の始まり",
+  "settings.dayStartHint": "今日の増減はこの時刻から数えます。時刻はこの端末のタイムゾーンです。",
   "settings.appearance": "外観",
   "settings.theme": "テーマ",
   "settings.theme.default": "標準",
