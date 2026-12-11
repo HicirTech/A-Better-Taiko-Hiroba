@@ -2,6 +2,7 @@ import { type RatingData, type RatingSystem, ratePlayer, snapshotOf } from "@abt
 import { useEffect, useState } from "react";
 import { RATING_SYSTEMS } from "../shared/rating-data/rating-systems";
 import type { HirobaSessionPort, ScoresView } from "../shared/session-port";
+import { timeOf } from "./rating-records";
 
 type HistoryPort = Pick<HirobaSessionPort, "ratingHistory" | "keepRating">;
 type RatingHistoryView = Readonly<
@@ -9,16 +10,6 @@ type RatingHistoryView = Readonly<
 >;
 
 const NONE_KEPT: RatingHistoryView = { ourtaikoV1: [], ourtaikoV2: [] };
-
-/** When a rating stood: its scores' newest read, or now where only the rating's data moved. */
-function timeOf(view: ScoresView, last: string | undefined): string {
-  // ISO times, so the newest is the greatest.
-  const read = view.scores.reduce(
-    (newest, { fetchedAt }) => (fetchedAt > newest ? fetchedAt : newest),
-    "",
-  );
-  return last === undefined || read > last ? read : new Date().toISOString();
-}
 
 async function keptAfter(
   port: HistoryPort,

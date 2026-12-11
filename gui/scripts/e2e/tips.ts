@@ -53,7 +53,7 @@ async function tips(ctx: Ctx) {
   const first = await tipShown();
   const ring = await boxOf("#tip-ring");
   const target = await boxOf("#rating-system-ourtaikoV1");
-  results.tipsShowOnAPageFirstOpened = first === "rating.system" && (await count()) === of(1, 2);
+  results.tipsShowOnAPageFirstOpened = first === "rating.system" && (await count()) === of(1, 3);
   results.tipPointsAtWhatItTells =
     ring.left <= target.left &&
     ring.right >= target.right &&
@@ -67,6 +67,7 @@ async function tips(ctx: Ctx) {
   await click("#tip-skip");
   await tipsGone();
   results.tipSkipEndsThePagesTips = same([...(await seenNow())].sort(), [
+    "rating.records",
     "rating.share",
     "rating.system",
   ]);

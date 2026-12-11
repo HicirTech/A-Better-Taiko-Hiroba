@@ -32,6 +32,8 @@ const DATE_PX = 64;
 /** How wide a figure's mark of the axis is, per character of the caption's size. */
 const AXIS_CHAR_PX = 7;
 const DOT_PX = 3;
+/** How far a written figure needs from the plot's top and ends. */
+const FIGURE_PX = 28;
 const CHOSEN_DOT_PX = 5;
 const DASHED = "4 4";
 /** As the rating radar fills its shape, so the page's charts read alike. */
@@ -81,6 +83,8 @@ function TimeChart({
   rightPx = RIGHT_PX,
   side,
   readout,
+  chosen: chosenPlace,
+  onChoose,
   children,
 }: {
   readonly id: string;
@@ -97,14 +101,21 @@ function TimeChart({
   /** What stands in `LABELS_PX` at the chart's right, over its room there. */
   readonly side?: ((frame: ChartFrame, chosen: number) => ReactNode) | undefined;
   /** What is told of the time at a place, under the chart. */
-  readonly readout?: (place: number) => ReactNode;
+  readonly readout?: ((place: number) => ReactNode) | undefined;
+  /** The page holds which time is chosen, and a pick tells it; the mouse then picks by a click. */
+  readonly chosen?: number | undefined;
+  readonly onChoose?: ((place: number) => void) | undefined;
   readonly children: (frame: ChartFrame, chosen: number) => ReactNode;
 }) {
   const { palette, typography } = useTheme();
   const { box, width } = useWidth();
   const [picked, setPicked] = useState<number | null>(null);
   const last = times.length - 1;
-  const chosen = Math.min(picked ?? last, last);
+  const chosen = Math.min(chosenPlace ?? picked ?? last, last);
+  const choose = (place: number) => {
+    setPicked(place);
+    onChoose?.(place);
+  };
   const left = Math.max(...scale.ticks.map((tick) => format(tick).length)) * AXIS_CHAR_PX + 4;
   const { first, span } = timeSpan(times);
   const across = Math.max(width - left - rightPx, 1);
@@ -118,13 +129,13 @@ function TimeChart({
   };
   const pickAt = (event: MouseEvent<HTMLDivElement>) => {
     const inside = event.clientX - event.currentTarget.getBoundingClientRect().left - left;
-    setPicked(nearestPlace(times, first + (inside / across) * span));
+    choose(nearestPlace(times, first + (inside / across) * span));
   };
   const pickByKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (step !== undefined) {
       event.preventDefault();
-      setPicked(Math.min(Math.max(chosen + step, 0), last));
+      choose(Math.min(Math.max(chosen + step, 0), last));
     }
   };
   const axisWords = { fontSize: typography.caption.fontSize, fill: palette.text.secondary };
@@ -141,7 +152,7 @@ function TimeChart({
         tabIndex={0}
         onClick={pickAt}
         // A press picks on a touch screen: the mouse picks as it moves, a finger may be swiping.
-        onMouseMove={pickAt}
+        onMouseMove={onChoose === undefined ? pickAt : undefined}
         onKeyDown={pickByKey}
         sx={{
           // Tall from the start: a fold opening measures it before its width is known.
@@ -233,6 +244,9 @@ export function LineChart({
   format,
   dateOf,
   readout,
+  chosen,
+  onChoose,
+  figureAtChosen = false,
 }: {
   readonly id: string;
   readonly label: string;
@@ -240,9 +254,13 @@ export function LineChart({
   readonly points: readonly LinePoint[];
   readonly format: (value: number) => string;
   readonly dateOf: (at: number) => string;
-  readonly readout: (place: number) => ReactNode;
+  readonly readout?: ((place: number) => ReactNode) | undefined;
+  readonly chosen?: number | undefined;
+  readonly onChoose?: ((place: number) => void) | undefined;
+  /** The chosen point's value is written beside its dot, in place of a readout under the chart. */
+  readonly figureAtChosen?: boolean;
 }) {
-  const { palette } = useTheme();
+  const { palette, typography } = useTheme();
   const values = points.map(({ value }) => value);
   return (
     <TimeChart
@@ -253,42 +271,77 @@ export function LineChart({
       format={format}
       dateOf={dateOf}
       readout={readout}
+      chosen={chosen}
+      onChoose={onChoose}
     >
-      {({ x, y, top, bottom }, chosen) => (
-        <>
-          {points.slice(1).map((point, place) => {
-            const before = points[place] ?? point;
-            return (
-              <line
-                key={point.at}
-                x1={x(before.at)}
-                y1={y(before.value)}
-                x2={x(point.at)}
-                y2={y(point.value)}
-                stroke={palette.primary.main}
-                strokeWidth={2}
-                {...(before.estimated === true && { strokeDasharray: DASHED })}
-              />
-            );
-          })}
-          <line
-            x1={x(points[chosen]?.at ?? 0)}
-            x2={x(points[chosen]?.at ?? 0)}
-            y1={top}
-            y2={bottom}
-            stroke={palette.text.disabled}
-          />
-          {points.map((point, place) => (
-            <circle
-              key={point.at}
-              cx={x(point.at)}
-              cy={y(point.value)}
-              r={place === chosen ? CHOSEN_DOT_PX : DOT_PX}
-              fill={palette.primary.main}
+      {({ x, y, top, bottom }, chosen) => {
+        const now = points[chosen];
+        // Over the dot, or under it where the dot is too high to leave room.
+        const figureY =
+          now === undefined
+            ? 0
+            : y(now.value) < top + FIGURE_PX
+              ? y(now.value) + 18
+              : y(now.value) - 10;
+        const nowX = x(now?.at ?? 0);
+        const anchor =
+          nowX - x(points[0]?.at ?? 0) < FIGURE_PX
+            ? "start"
+            : x(points[points.length - 1]?.at ?? 0) - nowX < FIGURE_PX
+              ? "end"
+              : "middle";
+        return (
+          <>
+            {points.slice(1).map((point, place) => {
+              const before = points[place] ?? point;
+              return (
+                <line
+                  key={point.at}
+                  x1={x(before.at)}
+                  y1={y(before.value)}
+                  x2={x(point.at)}
+                  y2={y(point.value)}
+                  stroke={palette.primary.main}
+                  strokeWidth={2}
+                  {...(before.estimated === true && { strokeDasharray: DASHED })}
+                />
+              );
+            })}
+            <line
+              x1={x(points[chosen]?.at ?? 0)}
+              x2={x(points[chosen]?.at ?? 0)}
+              y1={top}
+              y2={bottom}
+              stroke={palette.text.disabled}
             />
-          ))}
-        </>
-      )}
+            {points.map((point, place) => (
+              <circle
+                key={point.at}
+                cx={x(point.at)}
+                cy={y(point.value)}
+                r={place === chosen ? CHOSEN_DOT_PX : DOT_PX}
+                fill={palette.primary.main}
+              />
+            ))}
+            {figureAtChosen && now !== undefined && (
+              <text
+                className="time-chart-figure"
+                x={nowX}
+                y={figureY}
+                textAnchor={anchor}
+                fontSize={typography.body2.fontSize}
+                fontWeight={typography.fontWeightBold}
+                fill={palette.text.primary}
+                stroke={palette.background.paper}
+                strokeWidth={3}
+                paintOrder="stroke"
+              >
+                {format(now.value)}
+              </text>
+            )}
+          </>
+        );
+      }}
     </TimeChart>
   );
 }

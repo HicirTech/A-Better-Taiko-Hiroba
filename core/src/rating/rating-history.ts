@@ -41,11 +41,11 @@ const whatItSays = ({ figures, charts }: RatingSnapshot): string =>
   ]);
 
 /** The snapshots with a new one, unless the rating has not moved; the oldest past `max` go. */
-export function withSnapshot(
-  kept: readonly RatingSnapshot[],
-  snapshot: RatingSnapshot,
+export function withSnapshot<Kept extends RatingSnapshot>(
+  kept: readonly Kept[],
+  snapshot: Kept,
   max = MAX_RATING_SNAPSHOTS,
-): readonly RatingSnapshot[] {
+): readonly Kept[] {
   const last = kept.at(-1);
   return last !== undefined && whatItSays(last) === whatItSays(snapshot)
     ? kept
@@ -76,6 +76,11 @@ function undone(score: RatedScore, { from }: ScoreChange): RatedScore {
       donderfulComboCount: from.donderfulComboCount,
     },
   };
+}
+
+/** A score as it stood before the changes given, the newest undone first. */
+export function scoreBefore(score: RatedScore, changes: readonly ScoreChange[]): RatedScore {
+  return [...changes].reverse().reduce(undone, score);
 }
 
 /** The rating on each day of the log before `before`'s, stepping back from today's scores. */

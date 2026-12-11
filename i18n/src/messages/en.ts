@@ -150,6 +150,16 @@ export const en = {
   "rating.system.ourtaikoV2": "OurTaiko V2",
   "rating.systemShort.ourtaikoV1": "V1",
   "rating.systemShort.ourtaikoV2": "V2",
+  /** Rating's slider along the ratings kept, as screen readers name it. */
+  "rating.record": "Record shown",
+  /** Params: {change}, the rating's change, signed; {time}, when the record compared with stood. */
+  "rating.since": "{change} since {time}",
+  /** Params: {time}, when the record compared with stood; the rating itself did not move. */
+  "rating.unchanged": "Unchanged since {time}",
+  /** A chart's chip on Rating: new to its list since the record before. */
+  "rating.cameIn": "New",
+  /** A chart's chip on Rating: no longer among the charts that count since the record before. */
+  "rating.wentOut": "Out",
   /** The Overview's and Rating's button that makes the page a picture to share. */
   "snapshot.button": "Share as a picture",
   /** The picture's ways out, as its menu lists them: the system's share sheet, a copy, a file. */
@@ -361,6 +371,8 @@ export const en = {
   "tips.scores.filters": "This row of filters slides sideways for the rest.",
   "tips.rating.system": "Switch between OurTaiko V1 and V2 here.",
   "tips.rating.share": "This button shares your rating as a picture.",
+  "tips.rating.records":
+    "Slide here to see your rating as it stood at an earlier record, and what changed since the one before.",
   "tips.knowYourself.cards":
     "Open a card for the charts you have not cleared yet, and add their songs to a set.",
   /** Points at "A little harder", first of Know yourself's three cards of charts to play next. */

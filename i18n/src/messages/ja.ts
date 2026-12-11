@@ -132,6 +132,11 @@ export const ja: Messages = {
   "rating.system.ourtaikoV2": "OurTaiko V2",
   "rating.systemShort.ourtaikoV1": "V1",
   "rating.systemShort.ourtaikoV2": "V2",
+  "rating.record": "表示する記録",
+  "rating.since": "{time} から {change}",
+  "rating.unchanged": "{time} から変わらず",
+  "rating.cameIn": "新規",
+  "rating.wentOut": "対象外",
   "snapshot.button": "画像で共有",
   "snapshot.share": "画像を共有",
   "snapshot.copy": "画像をコピー",
@@ -318,6 +323,8 @@ export const ja: Messages = {
   "tips.scores.filters": "絞り込みの列は左右にスライドできます。",
   "tips.rating.system": "ここで OurTaiko V1 と V2 を切り替えます。",
   "tips.rating.share": "このボタンで、レーティングを画像にして共有できます。",
+  "tips.rating.records":
+    "ここをスライドすると、以前の記録のレーティングと、その一つ前からの変化を見られます。",
   "tips.knowYourself.cards":
     "カードを開くと、まだクリアしていない譜面が並びます。その曲をセットに追加することもできます。",
   "tips.knowYourself.suggestions":

@@ -78,6 +78,7 @@ export function PlayRow({
   ];
   const line = (parts: readonly (string | null)[]) =>
     parts.filter((part) => part !== null).join(" · ");
+  const marked = withRemovedMark(name?.text ?? play.songTitle, removed, i18n);
   return (
     <SongRow
       component={heading === undefined ? "li" : "div"}
@@ -89,7 +90,7 @@ export function PlayRow({
           ? undefined
           : shownGenres.map((genre) => t(GENRE_LABEL[genre])).join(", ")
       }
-      name={withRemovedMark(name?.text ?? play.songTitle, removed, i18n)}
+      name={marked}
       lang={name?.lang ?? HIROBA_LANG}
       scrolling={heading !== undefined}
       {...(heading === undefined ? {} : { nameId: heading })}

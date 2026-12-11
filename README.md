@@ -45,6 +45,7 @@ Download the IPA only from this project's Releases page.
 - [x] See where you stand: clears by star level, by hits per second and by BPM, and the charts closest to their next crown; add the charts to work on to a set
 - [x] Get charts to play next three ways, from your rating and the tempo and density you play most: a little harder, scores in comfort, and for the joy of it
 - [x] See how things change as you read your scores: a chart's high score, your plays, crowns and score ranks, and your rating by both versions
+- [x] Look back on your rating at any record kept, against the record before it: the total, each skill, and the charts that came in, went out, rose or fell, on the page and in its picture
 - [x] Change your title
 - [ ] Build your title part by part
 - [x] Change your nickname

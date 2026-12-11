@@ -66,10 +66,11 @@ async function rating(ctx: Ctx) {
     page.evaluate<number[]>(
       `[...document.querySelectorAll("#${list} .rating-value")].map((cell) => Number(cell.textContent))`,
     );
+  // Each skill reads as its name, its value, and its change since the record before where it moved.
   const radarNames = async () =>
     ((await attribute("#rating-radar", "aria-label")) ?? "")
       .split(", ")
-      .map((part) => part.replace(/ [\d.]+$/, ""));
+      .map((part) => part.replace(/ [\d.]+( [+-][\d.]+)?$/, ""));
   const shows = async (system: string) =>
     (await attribute(`#rating-system-${system}`, "aria-pressed")) === "true";
   const totalShown = () =>
