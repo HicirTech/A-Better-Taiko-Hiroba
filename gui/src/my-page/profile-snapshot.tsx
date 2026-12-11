@@ -8,6 +8,7 @@ import type { PictureLane } from "../pictures/picture-lane";
 import { IN_THE_WINDOW, usePicture } from "../pictures/use-picture";
 import { MY_DON, MyDonTile } from "../profile/my-don-portrait";
 import { CrownsOverTimeChart, DAYS_TO_DRAW, RanksOverTimeChart } from "../profile/over-time-charts";
+import { RANK_SEGMENTS } from "../profile/segments";
 import { PLATE_MAX_PX, TitlePlate } from "../profile/title-plate";
 import { localDayOf } from "../shared/local-day";
 import type { ListedChart, PictureWant, ProfileView } from "../shared/session-port";
@@ -107,7 +108,7 @@ export function ProfileSnapshot({
                       id="profile-snapshot-ranks-over-time"
                       points={ranks}
                       parts={legend}
-                      withLegend={false}
+                      legend="figures"
                     />
                   </section>
                 ),
@@ -118,8 +119,9 @@ export function ProfileSnapshot({
                       id="profile-snapshot-crowns-over-time"
                       points={crowns}
                       showNever={false}
+                      rows={RANK_SEGMENTS.length}
                       parts={legend}
-                      withLegend={false}
+                      legend="figures"
                     />
                   </section>
                 ),
