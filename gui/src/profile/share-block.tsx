@@ -1,5 +1,6 @@
 import type { Translator } from "@abth/i18n";
 import { Box, Skeleton, Typography } from "@mui/material";
+import type { ReactNode } from "react";
 
 import type { PictureLane } from "../pictures/picture-lane";
 import type { SystemToast } from "../platform";
@@ -115,7 +116,6 @@ export function ShareLegend({
   items,
   shows = "percent",
   tops,
-  figuresOnly = false,
   lane,
   toast,
   i18n,
@@ -125,8 +125,6 @@ export function ShareLegend({
   shows?: "percent" | "count";
   /** Each item centred at its height, in a column as tall as its parent, beside a chart. */
   tops?: readonly number[];
-  /** Each item's figure alone, without its icon. */
-  figuresOnly?: boolean;
   lane: PictureLane;
   toast: SystemToast | undefined;
   i18n: Translator;
@@ -161,7 +159,6 @@ export function ShareLegend({
           order={order}
           place={places[order] ?? null}
           {...(tops?.[order] !== undefined && { top: tops[order] })}
-          figureOnly={figuresOnly}
           lane={lane}
           toast={toast}
         />
@@ -176,6 +173,7 @@ export function ShareBlock({
   heading,
   note,
   items,
+  picture,
   lane,
   toast,
   i18n,
@@ -185,6 +183,8 @@ export function ShareBlock({
   /** Words at the end of the heading's row, such as when its changes count from. */
   note?: string | undefined;
   items: readonly ShareItem[];
+  /** In a picture to share: the counts in the legend, under a chart or none, and no bar. */
+  picture?: { readonly chart: ReactNode } | undefined;
   lane: PictureLane;
   toast: SystemToast | undefined;
   i18n: Translator;
@@ -202,8 +202,18 @@ export function ShareBlock({
       >
         {heading}
       </SectionTitle>
-      <ShareBar id={`${id}-bar`} items={items} i18n={i18n} />
-      <ShareLegend items={items} lane={lane} toast={toast} i18n={i18n} />
+      {picture === undefined ? (
+        <ShareBar id={`${id}-bar`} items={items} i18n={i18n} />
+      ) : (
+        picture.chart
+      )}
+      <ShareLegend
+        items={items}
+        shows={picture === undefined ? "percent" : "count"}
+        lane={lane}
+        toast={toast}
+        i18n={i18n}
+      />
     </Box>
   );
 }

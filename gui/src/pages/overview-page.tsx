@@ -1,6 +1,6 @@
 import { Stack } from "@mui/material";
 
-import { chartsShown } from "../know-yourself/known-charts";
+import { panelCharts } from "../know-yourself/known-charts";
 import { MedalCard } from "../my-page/medal-card";
 import { OverviewHeader } from "../my-page/overview-header";
 import { PanelCard } from "../my-page/panel-card";
@@ -47,7 +47,9 @@ export function OverviewPage({ data }: { readonly data: PageData }) {
                 profile={screen.profile}
                 change={data.todaysChange}
                 charts={
-                  listed === null ? [] : chartsShown(listed, catalogue.songs, data.shownDifficulty)
+                  listed === null
+                    ? []
+                    : panelCharts(listed, catalogue.songs, screen.profile.panel.countLevel)
                 }
                 changes={(scores.view?.scores ?? []).flatMap((score) => score.changes)}
                 lane={snapshotLane}

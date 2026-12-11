@@ -6,6 +6,7 @@ import { createElement } from "react";
 
 import { ProfileSnapshot } from "../src/my-page/profile-snapshot";
 import type { ProfileView } from "../src/shared/session-port";
+import type { TodaysChange } from "../src/shared/todays-change/todays-change";
 import { known } from "../test/known-fixtures";
 import { inADocument } from "./document";
 import { writeLane } from "./write-fakes";
@@ -59,11 +60,11 @@ const goldBetween = (from: string, to: string): ScoreChange => ({
   to: reading("gold", 6, to),
 });
 
-const pictureOf = (changes: readonly ScoreChange[]) =>
+const pictureOf = (changes: readonly ScoreChange[], change: TodaysChange | null = null) =>
   render(
     createElement(ProfileSnapshot, {
       profile: PROFILE,
-      change: null,
+      change,
       charts: CHARTS,
       changes,
       lane: writeLane().lane,
@@ -74,47 +75,66 @@ const pictureOf = (changes: readonly ScoreChange[]) =>
 const headingsIn = (picture: Element) =>
   [...picture.querySelectorAll("section > h2")].map(({ textContent }) => textContent);
 
+const textOf = (picture: Element, id: string) => picture.querySelector(`#${id}`)?.textContent;
+
 const heightOf = (picture: Element, chart: "crowns" | "ranks") =>
   picture
     .querySelector(`#profile-snapshot-${chart}-over-time-area`)
     ?.querySelector("svg")
     ?.getAttribute("height");
 
-const panelLaidOut = (picture: Element) => {
+const panelDisplay = (picture: Element) => {
   const panel = picture.querySelector("#panel");
-  const crowns = picture.querySelector("#crowns");
-  return panel === null || crowns === null
-    ? null
-    : {
-        display: getComputedStyle(panel).display,
-        crownsTop: Number.parseFloat(getComputedStyle(crowns).marginTop) || 0,
-      };
+  return panel === null ? null : getComputedStyle(panel).display;
 };
 
 describe("the profile's picture", () => {
-  test("draws the score ranks and the crowns over time from two days on, over the blocks beside", () => {
+  test("holds the score ranks and the crowns side by side from two days on, each with its chart", () => {
     const picture = pictureOf([goldBetween(EARLIER, LATER)]);
 
-    expect(headingsIn(picture)).toEqual([
-      EN.t("know.ranksOverTime"),
-      EN.t("panel.ranks"),
-      EN.t("know.crownsOverTime"),
-      EN.t("crowns.heading"),
-    ]);
-    expect(picture.querySelector("#profile-snapshot-ranks-over-time-area")).not.toBeNull();
-    expect(picture.querySelector("#profile-snapshot-crowns-over-time-area")).not.toBeNull();
-    expect(panelLaidOut(picture)).toEqual({ display: "grid", crownsTop: 24 });
+    expect(headingsIn(picture)).toEqual([EN.t("panel.ranks"), EN.t("crowns.heading")]);
+    expect(picture.querySelector("#ranks #profile-snapshot-ranks-over-time-area")).not.toBeNull();
+    expect(picture.querySelector("#crowns #profile-snapshot-crowns-over-time-area")).not.toBeNull();
+    expect(panelDisplay(picture)).toBe("grid");
   });
 
-  test("stays as it was with reads of one day: no charts, the blocks one above the other", () => {
+  test("draws no share bar and no percent: each legend item shows Hiroba's count", () => {
+    const picture = pictureOf([goldBetween(EARLIER, LATER)]);
+
+    expect(picture.querySelector("#ranks-bar, #crowns-bar")).toBeNull();
+    expect(textOf(picture, "crowns-silver-percent")).toBe("11");
+    expect(textOf(picture, "rank-8-percent")).toBe("7");
+  });
+
+  test("gives no figures at the charts' right edge: one legend a block", () => {
+    const picture = pictureOf([goldBetween(EARLIER, LATER)]);
+
+    expect(picture.querySelectorAll("#ranks li")).toHaveLength(7);
+    expect(picture.querySelectorAll("#crowns li")).toHaveLength(3);
+  });
+
+  test("stays one above the other with reads of one day: legends only, no charts or bars", () => {
     const picture = pictureOf([goldBetween(LATER, LATER_THAT_DAY)]);
 
     expect(headingsIn(picture)).toEqual([EN.t("panel.ranks"), EN.t("crowns.heading")]);
     expect(picture.querySelector('[id$="-over-time-area"]')).toBeNull();
-    expect(panelLaidOut(picture)).toEqual({ display: "flex", crownsTop: 24 });
+    expect(picture.querySelector("#ranks-bar, #crowns-bar")).toBeNull();
+    expect(panelDisplay(picture)).toBe("flex");
+    expect(textOf(picture, "crowns-gold-percent")).toBe("2");
   });
 
-  test("stacks the crowns over time from the best, leaving the charts never played out", () => {
+  test("keeps the legend's change at the count's top right", () => {
+    const picture = pictureOf([goldBetween(EARLIER, LATER)], {
+      crowns: { silver: -1, gold: 2, donderful: 0 },
+      ranks: { 2: 0, 3: 0, 4: 0, 5: 0, 6: 3, 7: 0, 8: 0 },
+      since: null,
+    });
+
+    expect(textOf(picture, "crowns-gold-change")).toBe("+2");
+    expect(textOf(picture, "rank-6-change")).toBe("+3");
+  });
+
+  test("stacks the counts from the best, with the crowns three and the ranks seven, as tall as each other", () => {
     const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
     // A document with no layout measures every box 0 wide, and a chart draws only once measured.
     Object.defineProperty(HTMLElement.prototype, "clientWidth", {
@@ -123,22 +143,13 @@ describe("the profile's picture", () => {
     });
     try {
       const picture = pictureOf([goldBetween(EARLIER, LATER)]);
-      const bands = picture.querySelectorAll("#profile-snapshot-crowns-over-time-area polygon");
+      const bandsOf = (chart: "crowns" | "ranks") =>
+        [...picture.querySelectorAll(`#profile-snapshot-${chart}-over-time-area polygon`)].map(
+          (band) => band.getAttribute("data-band"),
+        );
 
-      expect([...bands].map((band) => band.getAttribute("data-band"))).toEqual([
-        "donderful",
-        "gold",
-        "silver",
-        "played",
-      ]);
-      // The bars' legends name the crowns and ranks: the charts keep their figures only, and stand as tall as each other.
-      expect(
-        picture.querySelector("#profile-snapshot-crowns-over-time-gold-percent"),
-      ).not.toBeNull();
-      expect(picture.querySelectorAll("#profile-snapshot-ranks-over-time-area li")).toHaveLength(8);
-      expect(
-        picture.querySelectorAll("#profile-snapshot-ranks-over-time-area li img"),
-      ).toHaveLength(0);
+      expect(bandsOf("crowns")).toEqual(["donderful", "gold", "silver"]);
+      expect(bandsOf("ranks")).toEqual(["8", "7", "6", "5", "4", "3", "2"]);
       expect(heightOf(picture, "crowns")).toBeTruthy();
       expect(heightOf(picture, "crowns")).toBe(heightOf(picture, "ranks"));
     } finally {

@@ -27,6 +27,26 @@ export function chartReadings(changes: readonly ScoreChange[]): readonly DatedRe
   return first === undefined ? [] : [first.from, ...changes.map(({ to }) => to)].filter(isDated);
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The points of the last `days` days, oldest first, led by where the first of those days began. */
+export function lastDays<Value>(
+  points: readonly DayPoint<Value>[],
+  days: number,
+): readonly DayPoint<Value>[] {
+  const newest = points.at(-1);
+  if (newest === undefined) {
+    return points;
+  }
+  const from = Date.parse(newest.at) - days * DAY_MS;
+  const within = points.filter(({ at }) => Date.parse(at) >= from);
+  const cut = points.length - within.length;
+  const before = cut > 0 ? points[cut - 1] : undefined;
+  return before === undefined
+    ? within
+    : [{ at: new Date(from).toISOString(), value: before.value }, ...within];
+}
+
 /** What `value` gives at the end of each day of the log, oldest day first; `undo` steps back. */
 export function pastDays<Value>(
   changes: readonly ScoreChange[],
@@ -164,5 +184,80 @@ export function crownsOverTime(
       counts[was] += 1;
       crowns.set(key, was);
     },
+  );
+}
+
+/** A crown Hiroba's score panel counts. */
+export type PanelCrown = Exclude<CrownState, "none" | "played">;
+
+const PANEL_CROWNS: readonly CrownState[] = ["silver", "gold", "donderful"];
+
+const panelCrown = (crown: CrownState): PanelCrown | null =>
+  PANEL_CROWNS.includes(crown) ? (crown as PanelCrown) : null;
+
+/** The counts as they stand, none below zero where a log reads past what Hiroba counted. */
+const floored = <Held extends string | number>(counts: Record<Held, number>) =>
+  Object.fromEntries(
+    Object.entries<number>(counts).map(([held, count]) => [held, Math.max(0, count)]),
+  ) as Record<Held, number>;
+
+/** Counts worked back day by day from `counts`, which the last day holds as they are. */
+function backFromCounts<Held extends string | number>(
+  counts: Record<Held, number>,
+  charts: readonly Chart[],
+  changes: readonly ScoreChange[],
+  dayOf: DayOf,
+  heldBefore: (change: ScoreChange) => Held | null,
+  heldAfter: (change: ScoreChange) => Held | null,
+): readonly DayPoint<Readonly<Record<Held, number>>>[] {
+  const counted = new Set(charts.map(chartKey));
+  return pastDays(
+    changes.filter((change) => counted.has(chartKey(change))),
+    dayOf,
+    () => floored(counts),
+    (change) => {
+      const now = heldAfter(change);
+      const was = heldBefore(change);
+      if (now !== null) {
+        counts[now] -= 1;
+      }
+      if (was !== null) {
+        counts[was] += 1;
+      }
+    },
+  );
+}
+
+/** Hiroba's crown counts back through the log, for the charts its score panel counts. */
+export function panelCrownsOverTime(
+  now: Readonly<Record<PanelCrown, number>>,
+  charts: readonly Chart[],
+  changes: readonly ScoreChange[],
+  dayOf: DayOf,
+): readonly DayPoint<Readonly<Record<PanelCrown, number>>>[] {
+  return backFromCounts(
+    { ...now },
+    charts,
+    changes,
+    dayOf,
+    (change) => panelCrown(crownBefore(change)),
+    ({ to }) => panelCrown(to.crown),
+  );
+}
+
+/** Hiroba's score rank counts back through the log, for the charts its score panel counts. */
+export function panelRanksOverTime(
+  now: Readonly<Record<ScoreRank, number>>,
+  charts: readonly Chart[],
+  changes: readonly ScoreChange[],
+  dayOf: DayOf,
+): readonly DayPoint<Readonly<Record<ScoreRank, number>>>[] {
+  return backFromCounts(
+    { ...now },
+    charts,
+    changes,
+    dayOf,
+    ({ from }) => (from.highScore === null ? null : from.scoreRank),
+    ({ to }) => to.scoreRank,
   );
 }

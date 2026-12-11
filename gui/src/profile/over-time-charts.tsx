@@ -1,4 +1,5 @@
-import type { CrownState, DayPoint } from "@abth/core";
+import type { CrownState, DayPoint, PanelCrown, ScoreRank } from "@abth/core";
+import type { Translator } from "@abth/i18n";
 
 import { AreaChart } from "../ui/time-chart";
 import { clearSegments, RANK_SEGMENTS, type RankSegment, rankSegments } from "./segments";
@@ -38,18 +39,12 @@ export function CrownsOverTimeChart({
   points,
   showNever,
   parts,
-  legend = "named",
-  rows,
 }: {
   /** Its card's: the chart is `<id>-area`, each legend item `<id>-<crown>`. */
   readonly id: string;
   readonly points: CrownPoints;
   readonly showNever: boolean;
   readonly parts: LegendParts;
-  /** "figures" where a bar's legend names the same crowns: the counts alone. */
-  readonly legend?: "named" | "figures";
-  /** Label rows to make room for, to stand as tall as a chart with more bands. */
-  readonly rows?: number;
 }) {
   const { i18n } = parts;
   const { t, number, date } = i18n;
@@ -69,8 +64,7 @@ export function CrownsOverTimeChart({
       counts={points.map(({ value }) => shown.map((crown) => value[crown]))}
       format={number}
       dateOf={date}
-      {...(rows !== undefined && { rows })}
-      legend={stackedLegend(stack, points, "count", legend === "figures", parts)}
+      legend={stackedLegend(stack, points, "count", parts)}
     />
   );
 }
@@ -80,17 +74,11 @@ export function RanksOverTimeChart({
   id,
   points,
   parts,
-  legend = "named",
-  rows,
 }: {
   /** Its card's: the chart is `<id>-area`, each legend item `<id>-<rank>`. */
   readonly id: string;
   readonly points: RankPoints;
   readonly parts: LegendParts;
-  /** "figures" where a bar's legend names the same ranks: the percents alone. */
-  readonly legend?: "named" | "figures";
-  /** Label rows to make room for, to stand as tall as a chart with more bands. */
-  readonly rows?: number;
 }) {
   const { i18n } = parts;
   const { t, date, locale } = i18n;
@@ -113,8 +101,73 @@ export function RanksOverTimeChart({
       })}
       format={(value) => percent.format(value / 100)}
       dateOf={date}
-      {...(rows !== undefined && { rows })}
-      legend={stackedLegend(stack, points, "percent", legend === "figures", parts)}
+      legend={stackedLegend(stack, points, "percent", parts)}
+    />
+  );
+}
+
+/** The crowns Hiroba's score panel counts, from the best up. */
+const PANEL_CROWNS_BEST_FIRST: readonly PanelCrown[] = ["donderful", "gold", "silver"];
+
+/** Hiroba's crown counts over time, stacked, with no figures at the chart's right. */
+export function PanelCrownsChart({
+  id,
+  points,
+  i18n,
+}: {
+  /** The chart is `<id>-area`. */
+  readonly id: string;
+  readonly points: readonly DayPoint<Readonly<Record<PanelCrown, number>>>[];
+  readonly i18n: Translator;
+}) {
+  const { t, number, date } = i18n;
+  const segments = clearSegments(i18n);
+  const stack: Stack<PanelCrown> = {
+    id,
+    layers: PANEL_CROWNS_BEST_FIRST,
+    segmentOf: (crown) => segments.find((segment) => segment.id === crown),
+  };
+  return (
+    <AreaChart
+      id={`${id}-area`}
+      label={t("know.crownsOverTime")}
+      times={points.map(({ at }) => Date.parse(at))}
+      bands={stackedBands(stack)}
+      counts={points.map(({ value }) => PANEL_CROWNS_BEST_FIRST.map((crown) => value[crown]))}
+      format={number}
+      dateOf={date}
+    />
+  );
+}
+
+/** Hiroba's score rank counts over time, stacked, with no figures at the chart's right. */
+export function PanelRanksChart({
+  id,
+  points,
+  i18n,
+}: {
+  /** The chart is `<id>-area`. */
+  readonly id: string;
+  readonly points: readonly DayPoint<Readonly<Record<ScoreRank, number>>>[];
+  readonly i18n: Translator;
+}) {
+  const { t, number, date } = i18n;
+  const segments = rankSegments(i18n);
+  const layers = STACKED_RANKS.filter((rank): rank is ScoreRank => rank !== "none");
+  const stack: Stack<ScoreRank> = {
+    id,
+    layers,
+    segmentOf: (rank) => segments[RANK_SEGMENTS.indexOf(rank)],
+  };
+  return (
+    <AreaChart
+      id={`${id}-area`}
+      label={t("know.ranksOverTime")}
+      times={points.map(({ at }) => Date.parse(at))}
+      bands={stackedBands(stack)}
+      counts={points.map(({ value }) => layers.map((rank) => value[rank]))}
+      format={number}
+      dateOf={date}
     />
   );
 }
