@@ -4,6 +4,7 @@ import { type HirobaSessionPort, settledPort } from "../shared/session-port";
 import { desktopLink } from "./desktop-link";
 import { type DesktopPictures, desktopShare } from "./desktop-share";
 import type { SystemBack } from "./system-back";
+import type { SystemBarIcons } from "./system-bars";
 import type { SystemCamera } from "./system-camera";
 import type { SystemLaunch } from "./system-launch";
 import type { SystemLink } from "./system-link";
@@ -11,6 +12,7 @@ import type { SystemShare } from "./system-share";
 import type { SystemToast } from "./system-toast";
 
 export type { SystemBack } from "./system-back";
+export type { SystemBarIcons } from "./system-bars";
 export type { SystemCamera } from "./system-camera";
 export type { SystemLaunch } from "./system-launch";
 export type { SystemLink } from "./system-link";
@@ -26,9 +28,6 @@ declare global {
   }
 }
 
-const IOS_VIEWPORT =
-  "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
-
 /** What the shell gives: port, link, share, and Capacitor's Back, Toast, camera and launch. */
 export interface Platform {
   readonly port: HirobaSessionPort;
@@ -36,6 +35,7 @@ export interface Platform {
   readonly share: SystemShare;
   readonly back?: SystemBack;
   readonly toast?: SystemToast;
+  readonly bars?: SystemBarIcons;
   readonly camera?: SystemCamera;
   readonly launch?: SystemLaunch;
 }
@@ -57,14 +57,11 @@ export async function connectPlatform({
     };
   }
   const os = Capacitor.getPlatform();
-  if (os === "ios") {
-    // iOS draws under its notch and home bar only when told to, and only then says their insets.
-    document.querySelector('meta[name="viewport"]')?.setAttribute("content", IOS_VIEWPORT);
-  }
   if (os === "android" || os === "ios") {
     const [
       { createCapacitorPort },
       { capacitorBack, onScreenBack },
+      { capacitorBars },
       { capacitorCamera },
       { capacitorLaunch },
       { capacitorLink },
@@ -73,6 +70,7 @@ export async function connectPlatform({
     ] = await Promise.all([
       import("./capacitor"),
       import("./capacitor-back"),
+      import("./capacitor-bars"),
       import("./capacitor-camera"),
       import("./capacitor-launch"),
       import("./capacitor-link"),
@@ -88,6 +86,8 @@ export async function connectPlatform({
       toast: capacitorToast,
       camera: capacitorCamera,
       launch: capacitorLaunch,
+      // Only Android is told the icons: iOS stays as it is.
+      ...(os === "android" ? { bars: capacitorBars } : {}),
     };
   }
   return null;

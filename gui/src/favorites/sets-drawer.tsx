@@ -13,6 +13,7 @@ import { useState } from "react";
 import { type FavoriteSet, sameSongs } from "../shared/sets/favorite-sets";
 import { SetNameDialog } from "../songs/set-name-dialog";
 import { useBackCloses } from "../ui/back-closers";
+import { SAFE_BOTTOM, SAFE_TOP } from "../ui/frame-top";
 import { AddIcon, CheckIcon } from "../ui/icons";
 import { type ItemAction, pointerOf } from "../ui/item-actions";
 import { ItemMenu, useItemMenu } from "../ui/item-menu";
@@ -75,7 +76,12 @@ export function SetsDrawer({
       variant="temporary"
       open={open}
       onClose={onClose}
-      slotProps={{ paper: { id: "favorites-drawer", sx: { width: DRAWER_WIDTH_PX } } }}
+      slotProps={{
+        paper: {
+          id: "favorites-drawer",
+          sx: { width: DRAWER_WIDTH_PX, pt: SAFE_TOP, pb: SAFE_BOTTOM },
+        },
+      }}
     >
       <Box component="nav" aria-label={t("favorites.sets")}>
         <Typography

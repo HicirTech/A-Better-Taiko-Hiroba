@@ -11,6 +11,8 @@ const config: CapacitorConfig = {
     CapacitorHttp: { enabled: false },
     // Held until the app draws its own cover, or for this long if the app never says so.
     SplashScreen: { launchShowDuration: 3_000 },
+    // The page draws under the bars, as its meta says; saying so early spares a layout shift.
+    SystemBars: { initialViewportFitValueHint: "cover" },
   },
 };
 

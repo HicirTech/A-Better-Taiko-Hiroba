@@ -6,11 +6,14 @@ import { OnScreenBackContext } from "./back-closers";
 export const MENU_INSET_PX = 8;
 // The band the floating buttons sit in; fixed so every page starts at the same height.
 export const TOP_BAND_PX = 64;
-export const PAGE_BOTTOM_PX = 32;
+const PAGE_BOTTOM_PX = 32;
 export const SAFE_TOP = "env(safe-area-inset-top, 0px)";
+export const SAFE_BOTTOM = "env(safe-area-inset-bottom, 0px)";
 export const BELOW_TOP_BAND = `calc(${TOP_BAND_PX}px + ${SAFE_TOP})`;
+/** The frame's room under the page's last row, clear of the system's bottom bar. */
+export const PAGE_BOTTOM = `calc(${PAGE_BOTTOM_PX}px + ${SAFE_BOTTOM})`;
 /** The window's room for a page: below the top band and above the frame's bottom room. */
-export const PAGE_HEIGHT = `calc(100vh - ${TOP_BAND_PX + PAGE_BOTTOM_PX}px)`;
+export const PAGE_HEIGHT = `calc(100vh - ${BELOW_TOP_BAND} - ${PAGE_BOTTOM})`;
 // MUI's sm width: a narrow window's column need not stretch across it.
 export const COLUMN_MAX_WIDTH_PX = 600;
 
