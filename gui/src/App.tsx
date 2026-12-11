@@ -18,6 +18,7 @@ import type { Page } from "./navigation/pages";
 import type { PageData } from "./pages/page";
 import { PAGE_REGISTRY } from "./pages/registry";
 import type { SystemCamera, SystemLink, SystemShare, SystemToast } from "./platform";
+import { BackgroundReadNote } from "./read-again/background-read-note";
 import { PicturesReadNote } from "./read-again/pictures-read-note";
 import type { HirobaSessionPort } from "./shared/session-port";
 import { APP_VERSION } from "./shared/updates/app-version";
@@ -130,6 +131,10 @@ export function App({
         i18n={i18n}
       />
       <PicturesReadNote lane={lane} i18n={i18n} />
+      <BackgroundReadNote
+        reading={session.myPageInTheBackground || entry.readsBehind?.(data) === true}
+        i18n={i18n}
+      />
       <TipTour key={page} steps={tips.steps} i18n={i18n} onSeen={tips.onSeen} onScene={onScene} />
       {entry.standsAlone === true ? (
         entry.draw(data)

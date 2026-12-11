@@ -13,6 +13,8 @@ export type SettingsDraft = GameSettings | null;
 export interface HeldGameSettings {
   readonly view: GameSettingsView;
   readonly draft: SettingsDraft;
+  /** Read in an earlier launch and kept on the device: shown until a read comes, never edited. */
+  readonly kept: boolean;
 }
 
 export type GameSettingsStep =
@@ -37,7 +39,8 @@ type SavingStep = Extract<GameSettingsStep, { readonly name: "saving" }>;
 
 export type GameSettingsAction =
   | { readonly type: "forget" }
-  | { readonly type: "readStarted" }
+  /** `kept`: the page as an earlier launch read it, shown while a first read runs. */
+  | { readonly type: "readStarted"; readonly kept: GameSettingsView | null }
   | { readonly type: "readEnded"; readonly result: Result<GameSettingsView, ReadFailure> }
   | { readonly type: "picked"; readonly key: GameSettingKey; readonly value: string }
   | { readonly type: "draftDropped" }
@@ -56,7 +59,7 @@ export function reduceGameSettings(
     case "forget":
       return UNREAD;
     case "readStarted":
-      return readStarted(step);
+      return readStarted(step, action.kept);
     case "readEnded":
       return step.name === "loading" ? readEnded(step.held, action.result) : step;
     case "picked":
@@ -90,12 +93,15 @@ function withDraft(step: ReadyStep, draft: SettingsDraft): ReadyStep {
     : { ...step, draft, notice: null };
 }
 
-function readStarted(step: GameSettingsStep): GameSettingsStep {
+function readStarted(step: GameSettingsStep, kept: GameSettingsView | null): GameSettingsStep {
   switch (step.name) {
     case "unread":
-      return { name: "loading", held: null };
+      return {
+        name: "loading",
+        held: kept === null ? null : { view: kept, draft: null, kept: true },
+      };
     case "ready":
-      return { name: "loading", held: { view: step.view, draft: step.draft } };
+      return { name: "loading", held: { view: step.view, draft: step.draft, kept: false } };
     case "loadFailed":
       return { name: "loading", held: step.held };
     default:
@@ -109,7 +115,8 @@ function readEnded(
 ): GameSettingsStep {
   if (!result.ok) {
     // A read again that failed gives the settings back as held: their read says the failure.
-    return held === null
+    // Those kept from an earlier launch are only shown, the failure over them.
+    return held === null || held.kept
       ? { name: "loadFailed", failure: result.error, held }
       : { name: "ready", view: held.view, draft: held.draft, notice: null };
   }
@@ -137,12 +144,12 @@ export interface ShownGameSettings extends HeldGameSettings {
 }
 
 const shownOf = (
-  { view, draft }: HeldGameSettings,
+  { view, draft, kept = false }: Omit<HeldGameSettings, "kept"> & { readonly kept?: boolean },
   notice: Noticed<GameSettings> | null,
   saving: boolean,
-): ShownGameSettings => ({ view, draft, settings: draft ?? view.state, notice, saving });
+): ShownGameSettings => ({ view, draft, kept, settings: draft ?? view.state, notice, saving });
 
-/** A read again keeps the settings it holds on screen until the read ends. */
+/** A read again keeps the settings it holds on screen until the read ends, as do kept ones. */
 export function shownGameSettingsOf(step: GameSettingsStep): ShownGameSettings | null {
   switch (step.name) {
     case "ready":
@@ -150,8 +157,8 @@ export function shownGameSettingsOf(step: GameSettingsStep): ShownGameSettings |
     case "saving":
       return shownOf(step, null, true);
     case "loading":
-      return step.held === null ? null : shownOf(step.held, null, false);
     case "loadFailed":
+      return step.held === null ? null : shownOf(step.held, null, false);
     case "unread":
       return null;
   }

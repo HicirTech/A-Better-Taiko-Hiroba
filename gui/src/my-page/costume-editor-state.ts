@@ -11,6 +11,8 @@ import { endsTheEdit, type Noticed, noticeOf, refreshed } from "../shared/writes
 export interface HeldEditor {
   readonly editor: CostumeEditorView;
   readonly draft: CostumeSet;
+  /** Read in an earlier launch and kept on the device: shown until a read comes, never edited. */
+  readonly kept: boolean;
 }
 
 export type EditorStep =
@@ -35,7 +37,8 @@ export type ShownStep = Extract<EditorStep, { readonly name: "editing" | "saving
 
 export type EditorAction =
   | { readonly type: "forget" }
-  | { readonly type: "readStarted" }
+  /** `kept`: the editor as an earlier launch read it, shown while a first read runs. */
+  | { readonly type: "readStarted"; readonly kept: CostumeEditorView | null }
   | { readonly type: "readEnded"; readonly result: Result<CostumeEditorView, ReadFailure> }
   | { readonly type: "pickedColour"; readonly part: ColourPart; readonly id: number }
   | { readonly type: "pickedItem"; readonly part: SlotPart; readonly id: number }
@@ -54,7 +57,7 @@ export function reduceEditor(step: EditorStep, action: EditorAction): EditorStep
     case "forget":
       return UNREAD;
     case "readStarted":
-      return readStarted(step);
+      return readStarted(step, action.kept);
     case "readEnded":
       return step.name === "loading" ? readEnded(step.held, action.result) : step;
     case "pickedColour":
@@ -87,12 +90,15 @@ function withDraft(step: EditingStep, draft: CostumeSet): EditingStep {
     : { ...step, draft, notice: null };
 }
 
-function readStarted(step: EditorStep): EditorStep {
+function readStarted(step: EditorStep, kept: CostumeEditorView | null): EditorStep {
   switch (step.name) {
     case "unread":
-      return { name: "loading", held: null };
+      return {
+        name: "loading",
+        held: kept === null ? null : { editor: kept, draft: kept.state, kept: true },
+      };
     case "editing":
-      return { name: "loading", held: { editor: step.editor, draft: step.draft } };
+      return { name: "loading", held: { editor: step.editor, draft: step.draft, kept: false } };
     case "loadFailed":
       return { name: "loading", held: step.held };
     default:
@@ -106,7 +112,8 @@ function readEnded(
 ): EditorStep {
   if (!result.ok) {
     // A read again that failed gives the editor back as it held it: its read says the failure.
-    return held === null
+    // One kept from an earlier launch is only shown, the failure over it.
+    return held === null || held.kept
       ? { name: "loadFailed", failure: result.error, held }
       : { name: "editing", editor: held.editor, draft: held.draft, notice: null };
   }
@@ -153,16 +160,16 @@ export interface ShownEditor extends HeldEditor {
   readonly shut: boolean;
 }
 
-/** A read again keeps the editor it holds on screen until the read ends. */
+/** A read again keeps the editor it holds on screen until the read ends, as does a kept one. */
 export function shownEditorOf(step: EditorStep): ShownEditor | null {
   switch (step.name) {
     case "editing":
-      return { editor: step.editor, draft: step.draft, shut: false };
+      return { editor: step.editor, draft: step.draft, kept: false, shut: false };
     case "saving":
-      return { editor: step.editor, draft: step.draft, shut: true };
+      return { editor: step.editor, draft: step.draft, kept: false, shut: true };
     case "loading":
-      return step.held === null ? null : { ...step.held, shut: false };
     case "loadFailed":
+      return step.held === null ? null : { ...step.held, shut: false };
     case "unread":
       return null;
   }

@@ -395,6 +395,7 @@ const TRADITIONAL: ReadonlySet<string> = new Set(
     "修己演台灣韓西亞香港澳門坡洲蘭越印尼泰菲律賓柬埔寨汶萊斯緬甸北美象友雙參賽挑戰書規優",
     "今減",
     "榜跌某",
+    "背景",
   ].join(""),
 );
 

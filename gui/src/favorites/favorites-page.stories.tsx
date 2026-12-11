@@ -1,10 +1,12 @@
 import { err } from "@abth/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { keepSets } from "../shared/sets/favorite-sets";
+import { storyFavorites } from "../story-kit/favorites";
 import { STORY_SETS } from "../story-kit/sets";
 import { found, press } from "../story-kit/steps";
 import { appOn } from "../story-kit/story-app";
 import { neverAnswers } from "../story-kit/story-port";
+import { KEPT_FAVORITES } from "./kept-favorites";
 
 const meta = {
   title: "Pages/Favourites/FavoritesPage",
@@ -42,6 +44,12 @@ export const MakingAGift: Story = {
 };
 
 export const Reading: Story = { render: appOn("favorites", { openFavorites: neverAnswers }) };
+
+/** Opened again: the favourites as an earlier launch read them, shut while they are read again. */
+export const OpenedAgain: Story = {
+  beforeEach: () => KEPT_FAVORITES.keep(storyFavorites()),
+  render: appOn("favorites", { openFavorites: neverAnswers }),
+};
 
 export const ReadFailed: Story = {
   render: appOn("favorites", {

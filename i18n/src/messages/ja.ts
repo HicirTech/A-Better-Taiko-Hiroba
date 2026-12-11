@@ -260,6 +260,7 @@ export const ja: Messages = {
   "profile.title": "称号：{title}",
   "profile.fetchedAt": "最終更新：{time}",
   "profile.lastRead": "ひろばを読み込めませんでした。前回読み込んだプロフィールです（{time}）。",
+  "read.inTheBackground": "バックグラウンドでひろばを読み込み直しています…",
   "profile.noTitle": "称号なし",
   "profile.dan": "段位：{dan}",
   "profile.danUnreadable": "段位を読み取れませんでした。",

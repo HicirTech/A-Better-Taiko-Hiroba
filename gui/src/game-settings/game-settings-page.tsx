@@ -112,7 +112,11 @@ export function GameSettingsPage({ settings, busy, i18n }: GameSettingsPageProps
           <LoadFailed id="game-settings-load-failed" failure={failure} i18n={i18n} />
         )}
         {shown !== null && (
-          <Stack spacing={CARD_GAP} inert={shown.saving} sx={shown.saving ? HELD_STILL : undefined}>
+          <Stack
+            spacing={CARD_GAP}
+            inert={shown.saving || shown.kept}
+            sx={shown.saving ? HELD_STILL : undefined}
+          >
             {CARDS.map((card) => (
               <GameSettingsCard
                 key={card.id}

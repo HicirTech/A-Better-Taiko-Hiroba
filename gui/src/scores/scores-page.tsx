@@ -84,7 +84,7 @@ export function ScoresPage({
   const deferred = useDeferredValue(query);
   const [filter, setFilter] = useState<ScoreFilter>(() => startingFilter(shownDifficulty));
   const [sort, setSort] = useState<ScoreSort | null>(() => sortOf(startingSort));
-  const details = useSongDetails(catalogue.songs);
+  const details = useSongDetails(catalogue.songs, songDetails.keeping, catalogue.state);
   const toSet = useAddToSet<ListedScore>(keptSets, i18n);
   const { adding } = toSet;
   const rowActions = (one: ListedScore): readonly ItemAction[] => [
@@ -186,6 +186,7 @@ export function ScoresPage({
           opened={details.opened}
           song={details.song}
           onClose={details.close}
+          onShown={details.keep}
         />
         <ItemMenu
           id="scores-row-menu"

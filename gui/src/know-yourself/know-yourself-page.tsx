@@ -92,7 +92,7 @@ export function KnowYourselfPage({
   const { view, reading, failure } = scores;
   const [shown, setShown] = useState(shownDifficulty);
   const [opened, setOpened] = useState<string | null>(null);
-  const details = useSongDetails(catalogue.songs);
+  const details = useSongDetails(catalogue.songs, songDetails.keeping, catalogue.state);
   const toSet = useAddToSet<readonly string[]>(keptSets, i18n);
   const { adding } = toSet;
   const removedNote = useRemovedNote("know-removed-note", i18n);
@@ -263,6 +263,7 @@ export function KnowYourselfPage({
         opened={details.opened}
         song={details.song}
         onClose={details.close}
+        onShown={details.keep}
       />
       {removedNote.note}
       {adding !== null && (

@@ -1,6 +1,6 @@
 import { CostumePage, CostumePageSkeleton } from "../my-page/costume-page";
 import { CheckroomIcon } from "../ui/icons";
-import { dueFirst, picturesOf, readsFirst } from "./model-parts";
+import { dueFirst, picturesOf, readsBehindKept, readsFirst, readsShut } from "./model-parts";
 import type { PageEntry } from "./page";
 import type { PageModel } from "./page-model";
 import { askPictures } from "./page-parts";
@@ -14,7 +14,8 @@ export const COSTUME_MODEL: PageModel = {
   needsSongs: false,
   firstRead: ({ editor, writing }) => dueFirst(editor, writing),
   waits: ({ editor }) => readsFirst(editor),
-  reading: ({ editor }) => editor.reading,
+  reading: ({ editor }) => readsShut(editor),
+  readsBehind: ({ editor }) => readsBehindKept(editor),
   readAgain: ({ editor }) => editor.read(true),
   follows: ({ editor }) => editor,
   leaves: ({ editor }) => [editor.dropEdits],

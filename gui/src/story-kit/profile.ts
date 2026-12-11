@@ -53,3 +53,10 @@ const packProfile = packData("profile");
 /** The player a whole page reads: the pack's, with the made-up dan, else the made-up one. */
 export const PAGE_PROFILE: ProfileView =
   packProfile === null ? STORY_PROFILE : { ...packProfile, dan: STORY_PROFILE.dan };
+
+/** That player's my page as an earlier read kept it on the device, with no どんメダル. */
+export const KEPT_PAGE_PROFILE: ProfileView = {
+  ...PAGE_PROFILE,
+  medal: null,
+  fetchedAt: "2026-11-19T05:30:00.000Z",
+};

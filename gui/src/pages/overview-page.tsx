@@ -65,7 +65,7 @@ export function OverviewPage({ data }: { readonly data: PageData }) {
           {screen.name === "profile" ? (
             <>
               <MyPageFailure data={data} />
-              {screen.kept && (
+              {screen.kept && !data.session.myPageInTheBackground && (
                 <StatusNote id="profile-kept">
                   {i18n.t("profile.lastRead", { time: i18n.dateTime(screen.profile.fetchedAt) })}
                 </StatusNote>

@@ -14,6 +14,8 @@ export type SongDraft = FavoriteSongState | null;
 export interface HeldFavorites {
   readonly view: FavoritesView;
   readonly draft: SongDraft;
+  /** Read in an earlier launch and kept on the device: shown until a read comes, never edited. */
+  readonly kept: boolean;
 }
 
 export type SavingWrite = "favoriteSong" | "folder";
@@ -49,7 +51,8 @@ type SavingStep = Extract<FavoritesStep, { readonly name: "saving" }>;
 
 export type FavoritesAction =
   | { readonly type: "forget" }
-  | { readonly type: "readStarted" }
+  /** `kept`: the favourites as an earlier launch read them, shown while a first read runs. */
+  | { readonly type: "readStarted"; readonly kept: FavoritesView | null }
   | { readonly type: "readEnded"; readonly result: Result<FavoritesView, ReadFailure> }
   | { readonly type: "songPicked"; readonly song: FavoriteSongState }
   | { readonly type: "draftDropped" }
@@ -66,7 +69,7 @@ export function reduceFavorites(step: FavoritesStep, action: FavoritesAction): F
     case "forget":
       return UNREAD;
     case "readStarted":
-      return readStarted(step);
+      return readStarted(step, action.kept);
     case "readEnded":
       return step.name === "loading" ? readEnded(step.held, action.result) : step;
     case "songPicked":
@@ -103,12 +106,15 @@ function withDraft(step: ReadyStep, draft: SongDraft): ReadyStep {
     : { ...step, draft, notice: null };
 }
 
-function readStarted(step: FavoritesStep): FavoritesStep {
+function readStarted(step: FavoritesStep, kept: FavoritesView | null): FavoritesStep {
   switch (step.name) {
     case "unread":
-      return { name: "loading", held: null };
+      return {
+        name: "loading",
+        held: kept === null ? null : { view: kept, draft: null, kept: true },
+      };
     case "ready":
-      return { name: "loading", held: { view: step.view, draft: step.draft } };
+      return { name: "loading", held: { view: step.view, draft: step.draft, kept: false } };
     case "loadFailed":
       return { name: "loading", held: step.held };
     default:
@@ -122,7 +128,8 @@ function readEnded(
 ): FavoritesStep {
   if (!result.ok) {
     // A read again that failed gives the favourites back as held: their read says the failure.
-    return held === null
+    // Those kept from an earlier launch are only shown, the failure over them.
+    return held === null || held.kept
       ? { name: "loadFailed", failure: result.error, held }
       : { name: "ready", view: held.view, draft: held.draft, notice: null };
   }
@@ -172,16 +179,32 @@ export interface ShownFavorites extends HeldFavorites {
   readonly saving: SavingWrite | null;
 }
 
-/** A read again keeps the favourites it holds on screen until the read ends. */
+/** A read again keeps the favourites it holds on screen until the read ends, as do kept ones. */
 export function shownFavoritesOf(step: FavoritesStep): ShownFavorites | null {
   switch (step.name) {
     case "ready":
-      return { view: step.view, draft: step.draft, notice: step.notice, shut: false, saving: null };
+      return {
+        view: step.view,
+        draft: step.draft,
+        kept: false,
+        notice: step.notice,
+        shut: false,
+        saving: null,
+      };
     case "saving":
-      return { view: step.view, draft: step.draft, notice: null, shut: true, saving: step.write };
+      return {
+        view: step.view,
+        draft: step.draft,
+        kept: false,
+        notice: null,
+        shut: true,
+        saving: step.write,
+      };
     case "loading":
-      return step.held === null ? null : { ...step.held, notice: null, shut: false, saving: null };
     case "loadFailed":
+      return step.held === null
+        ? null
+        : { ...step.held, notice: null, shut: step.held.kept, saving: null };
     case "unread":
       return null;
   }

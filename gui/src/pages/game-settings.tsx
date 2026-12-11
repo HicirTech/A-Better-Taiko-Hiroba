@@ -5,7 +5,7 @@ import { TuneIcon } from "../ui/icons";
 import { CARD_GAP, SectionCard } from "../ui/section-card";
 import { SectionTitleSkeleton } from "../ui/section-title";
 import { SYNC_BAR_PAGE, SyncBarSkeleton } from "../ui/sync-bar";
-import { dueFirst, readsFirst } from "./model-parts";
+import { dueFirst, readsBehindKept, readsFirst, readsShut } from "./model-parts";
 import type { PageEntry } from "./page";
 import type { PageModel } from "./page-model";
 import { COLUMN } from "./page-parts";
@@ -17,7 +17,8 @@ export const GAME_SETTINGS_MODEL: PageModel = {
   needsSongs: false,
   firstRead: ({ gameSettings, writing }) => dueFirst(gameSettings, writing),
   waits: ({ gameSettings }) => readsFirst(gameSettings),
-  reading: ({ gameSettings }) => gameSettings.reading,
+  reading: ({ gameSettings }) => readsShut(gameSettings),
+  readsBehind: ({ gameSettings }) => readsBehindKept(gameSettings),
   readAgain: ({ gameSettings }) => gameSettings.read(true),
   follows: ({ gameSettings }) => gameSettings,
   leaves: ({ gameSettings }) => [gameSettings.dropEdits],

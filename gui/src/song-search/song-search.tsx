@@ -85,7 +85,14 @@ export function SongSearch({
   const { shown: backShown } = useContext(OnScreenBackContext);
   const [query, setQuery] = useState("");
   const recent = keptSearches.searches;
-  const details = useSongDetails(catalogue.songs);
+  const details = useSongDetails(catalogue.songs, songDetails.keeping, catalogue.state);
+  // Details left open need the list, which the Overview reads only once the search opens.
+  const { waiting } = details;
+  useEffect(() => {
+    if (waiting) {
+      onOpen();
+    }
+  }, [waiting, onOpen]);
   const input = useRef<HTMLInputElement>(null);
   const deferred = useDeferredValue(query);
 
@@ -231,6 +238,7 @@ export function SongSearch({
         opened={details.opened}
         song={details.song}
         onClose={details.close}
+        onShown={details.keep}
       />
       {listRead.said !== null && (
         <OperationSnackbar

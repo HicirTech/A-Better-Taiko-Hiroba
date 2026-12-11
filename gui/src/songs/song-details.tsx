@@ -2,7 +2,7 @@ import { type Difficulty, HIROBA_LANG, nameLanguage, numberedSong, shownName } f
 import type { Translator } from "@abth/i18n";
 import { keyframes } from "@emotion/react";
 import { Box, Tab, Tabs, type Theme, ToggleButton } from "@mui/material";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PictureLane } from "../pictures/picture-lane";
 import type { ScoresState } from "../shared/scores/use-scores";
 import type { ChartSource } from "../shared/song-catalogue/chart-source";
@@ -24,7 +24,7 @@ import { CourseIcon } from "./course-icon";
 import { ScoreDetails } from "./score-details";
 import { offeredCharts, openingChart } from "./song-facts";
 import { SongPanel } from "./song-panel";
-import type { DetailsPage, OpenedSong } from "./use-song-details";
+import type { DetailsKeeping, DetailsPage, OpenedSong } from "./use-song-details";
 import { useSongReads } from "./use-song-reads";
 
 // color-mix, as a chart's colour can be a light-dark() pair, which MUI's alpha() cannot read.
@@ -67,14 +67,18 @@ export interface SongDetailsSetting {
   readonly shownDifficulty: ShownDifficulty;
   readonly scores: SongScores;
   readonly i18n: Translator;
+  /** What the device keeps of the details left open; a page hands it to its `useSongDetails`. */
+  readonly keeping?: DetailsKeeping | undefined;
 }
 
-export interface SongDetailsProps extends SongDetailsSetting {
+export interface SongDetailsProps extends Omit<SongDetailsSetting, "keeping"> {
   /** The song opened, with the chart and the page it opens on; none shuts the details. */
   readonly opened: OpenedSong | null;
   /** The song list's entry for it; none for a song the list does not hold. */
   readonly song: ListedSong | null;
   readonly onClose: () => void;
+  /** Told the chart and page the details are on, as they open and as either turns. */
+  readonly onShown?: ((now: OpenedSong) => void) | undefined;
 }
 
 /** A song's details: the song and the player's scores on it, one chart chosen for both. */
@@ -116,6 +120,7 @@ function DetailsBody({
   scores,
   i18n,
   onClose,
+  onShown,
   onExited,
 }: Omit<SongDetailsProps, "opened" | "song"> & {
   readonly open: boolean;
@@ -144,6 +149,11 @@ function DetailsBody({
   const [page, setPage] = useState(opened.page);
   const [seen, setSeen] = useState<ReadonlySet<DetailsPage>>(() => new Set([opened.page]));
   const [turned, setTurned] = useState(false);
+  useEffect(() => {
+    if (open) {
+      onShown?.({ songNo, difficulty: chart, page });
+    }
+  }, [open, songNo, chart, page, onShown]);
   const onSong = page === "song";
   const turn = (next: DetailsPage) => {
     if (next === page) {

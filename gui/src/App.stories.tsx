@@ -5,7 +5,7 @@ import { dayStartOf } from "./shared/local-day";
 import type { MyPageCounts } from "./shared/session-port";
 import { DEFAULT_DAY_START } from "./shared/todays-change/todays-change-choices";
 import { onDevice, touchOf } from "./story-kit/devices";
-import { PAGE_PROFILE } from "./story-kit/profile";
+import { KEPT_PAGE_PROFILE, PAGE_PROFILE } from "./story-kit/profile";
 import { found, press } from "./story-kit/steps";
 import { appOn } from "./story-kit/story-app";
 import { neverAnswers } from "./story-kit/story-port";
@@ -63,8 +63,15 @@ export const HirobaError: Story = {
 export const KeptProfile: Story = {
   render: appOn("overview", {
     readProfile: () => Promise.resolve(err({ kind: "unreachable" })),
-    keptProfile: () =>
-      Promise.resolve({ ...PAGE_PROFILE, medal: null, fetchedAt: "2026-11-19T05:30:00.000Z" }),
+    keptProfile: () => Promise.resolve(KEPT_PAGE_PROFILE),
+  }),
+};
+
+/** Opened again: my page as last read at once, read again behind it as the note at the foot says. */
+export const OpenedAgain: Story = {
+  render: appOn("overview", {
+    readProfile: neverAnswers,
+    keptProfile: () => Promise.resolve(KEPT_PAGE_PROFILE),
   }),
 };
 

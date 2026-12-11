@@ -7,6 +7,7 @@ import { STORY_GAME_SETTINGS } from "../story-kit/game-settings";
 import { found, press } from "../story-kit/steps";
 import { appOn, readAgain } from "../story-kit/story-app";
 import { neverAnswers } from "../story-kit/story-port";
+import { KEPT_GAME_SETTINGS } from "./kept-game-settings";
 
 const meta = {
   title: "Pages/Game settings/GameSettingsPage",
@@ -79,6 +80,12 @@ export const ReadBackDiffered: Story = {
 };
 
 export const Reading: Story = {
+  render: appOn("gameSettings", { openGameSettings: neverAnswers }),
+};
+
+/** Opened again: the settings as an earlier launch read them, shut while they are read again. */
+export const OpenedAgain: Story = {
+  beforeEach: () => KEPT_GAME_SETTINGS.keep(STORY_GAME_SETTINGS),
   render: appOn("gameSettings", { openGameSettings: neverAnswers }),
 };
 
