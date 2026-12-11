@@ -29,11 +29,20 @@ import { RatedList } from "./rated-list";
 import { RATING_SYSTEM_SHORT, ratingAndSkills } from "./rating-figures";
 import { RatingOverTime } from "./rating-over-time";
 import { RatingRadar } from "./rating-radar";
-import { playsAt, type RecordComparison, ratingRecords } from "./rating-records";
+import { playsAt, type RatingRecord, type RecordComparison, ratingRecords } from "./rating-records";
 import { RatingSnapshot } from "./rating-snapshot";
 import { RecordPicker } from "./record-picker";
 import { TotalChange } from "./total-change";
 import type { RatingDataState } from "./use-rating-data";
+
+/** A record against the one before it; none for the first. */
+function comparisonAt(records: readonly RatingRecord[], at: number): RecordComparison | null {
+  const record = records[at];
+  const before = records[at - 1];
+  return record === undefined || before === undefined
+    ? null
+    : { before, changes: ratingChanges(before, record) };
+}
 
 const AT_THE_END = { display: "flex", justifyContent: "flex-end" } as const;
 
@@ -98,19 +107,17 @@ export function RatingPage({
   const shownPlace = Math.min(deferredPlace, records.length - 1);
   const isNewest = shownPlace === records.length - 1;
   const record = records[shownPlace];
-  const before = records[shownPlace - 1];
   const shown: PlayerRating | null =
     isNewest || record === undefined ? rated : { system, ...record };
   const shownScores = useMemo(
     () => (isNewest || record === undefined ? scoreOf : playsAt(record, scoreOf)),
     [isNewest, record, scoreOf],
   );
-  const comparison = useMemo(
-    (): RecordComparison | null =>
-      record === undefined || before === undefined
-        ? null
-        : { before, changes: ratingChanges(before, record) },
-    [record, before],
+  const comparison = useMemo(() => comparisonAt(records, shownPlace), [records, shownPlace]);
+  // The picture is always the newest record, whichever the slider has picked.
+  const newestComparison = useMemo(
+    () => (isNewest ? comparison : comparisonAt(records, records.length - 1)),
+    [isNewest, comparison, records],
   );
 
   const { total, skills } = ratingAndSkills(shown, t);
@@ -121,7 +128,6 @@ export function RatingPage({
     (newest, score) => (score.fetchedAt > newest ? score.fetchedAt : newest),
     "",
   );
-  const shownAt = isNewest || record === undefined ? readAt : record.at;
   const list = (id: string, heading: PlainMessageKey, listed: readonly ChartRating[]) => (
     <RatedList
       id={id}
@@ -149,7 +155,7 @@ export function RatingPage({
         stays={false}
         // The share's room stays while there is nothing to share, so the switch keeps its place.
         end={
-          shown !== null && profile !== null && charts.length > 0 ? (
+          rated !== null && profile !== null && rated.charts.length > 0 ? (
             <SnapshotButton
               id="rating-share"
               shows="abth-rating"
@@ -159,12 +165,12 @@ export function RatingPage({
               snapshot={(snapshotLane) => (
                 <RatingSnapshot
                   profile={profile}
-                  rated={shown}
-                  comparison={comparison}
-                  scoreOf={shownScores}
+                  rated={rated}
+                  comparison={newestComparison}
+                  scoreOf={scoreOf}
                   catalogue={catalogue}
                   lane={snapshotLane}
-                  readAt={shownAt}
+                  readAt={readAt}
                   i18n={i18n}
                 />
               )}
@@ -210,14 +216,6 @@ export function RatingPage({
             {t(NONE_RATED[system])}
           </StatusNote>
         )}
-        {records.length > 1 && (
-          <RecordPicker
-            times={records.map(({ at }) => at)}
-            place={place}
-            onPick={pick}
-            i18n={i18n}
-          />
-        )}
         {total !== null && charts.length > 0 && (
           <Stack
             id="rating-summary"
@@ -261,6 +259,14 @@ export function RatingPage({
           formats={formats}
           i18n={i18n}
         />
+        {records.length > 1 && (
+          <RecordPicker
+            times={records.map(({ at }) => at)}
+            place={place}
+            onPick={pick}
+            i18n={i18n}
+          />
+        )}
         {list("rating-best", "rating.best", charts.slice(0, COUNTED))}
         {list("rating-next", "rating.next", charts.slice(COUNTED, COUNTED * 2))}
         <SongDetails
