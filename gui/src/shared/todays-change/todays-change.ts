@@ -23,7 +23,7 @@ function changeOf<Kind extends string | number>(
   return Object.fromEntries(changes) as Record<Kind, number>;
 }
 
-/** The counts shown against the last read before the day's first; null where nothing changed. */
+/** The counts shown against the last read before the day's first, else the first; null where nothing changed. */
 export function todaysChangeOf(
   shown: MyPageCounts,
   /** The kept reads, oldest first. */
@@ -32,8 +32,14 @@ export function todaysChangeOf(
   startHour: number,
 ): TodaysChange | null {
   const start = dayStartOf(now, startHour).getTime();
-  const before = kept.filter((counts) => timeOf(counts) < start).at(-1);
-  if (before === undefined || timeOf(shown) < start) {
+  if (timeOf(shown) < start) {
+    return null;
+  }
+  // With no read before the day, its first read is where the day's changes start.
+  const before =
+    kept.filter((counts) => timeOf(counts) < start).at(-1) ??
+    kept.find((counts) => timeOf(counts) <= timeOf(shown));
+  if (before === undefined) {
     return null;
   }
 
