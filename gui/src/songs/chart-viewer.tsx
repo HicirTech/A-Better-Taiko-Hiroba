@@ -93,7 +93,11 @@ function ZoomablePicture({
       : waysFor(share.ways, held.format).map((way) => ({
           key: way,
           label: i18n.t(WAY_LABEL[way]),
-          onPick: () => hand(way, held.bytes, pictureFileName(chart.name, held.format)),
+          // The dialog stays only under what an action opens; a save or a share opens nothing.
+          onPick: () => {
+            menu.close();
+            hand(way, held.bytes, pictureFileName(chart.name, held.format));
+          },
         }));
   const menu = useItemMenu<ShownChart>(actions);
   const { handlers: press } = useItemPress(

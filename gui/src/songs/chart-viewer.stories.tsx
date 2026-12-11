@@ -4,7 +4,7 @@ import { chartPicturePng } from "../../scripts/mock-pictures";
 import { modalLookOf, touchOf } from "../story-kit/devices";
 import { i18nOf, storyShareOf } from "../story-kit/env";
 import { pictureOf } from "../story-kit/picture-of";
-import { found, rightClick } from "../story-kit/steps";
+import { found, press, rightClick } from "../story-kit/steps";
 import { touchHold } from "../story-kit/touch";
 import { LONG_PRESS_MS } from "../ui/use-long-press";
 import { ChartViewer } from "./chart-viewer";
@@ -49,5 +49,15 @@ export const SavingThePicture: Story = {
     } else {
       await rightClick(".chart-viewer-frame");
     }
+  },
+};
+
+/** Once a way is done, the menu or the dialog is gone and the foot says how it ended. */
+export const SavedThePicture: Story = {
+  play: async (context) => {
+    await SavingThePicture.play?.(context);
+    await press(
+      touchOf(context.globals) ? "#chart-viewer-actions-save" : "#chart-viewer-menu-save",
+    );
   },
 };

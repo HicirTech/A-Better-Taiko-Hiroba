@@ -152,3 +152,55 @@ describe("the chart viewer's menu", () => {
     expect(idsIn("chart-viewer-actions")).toEqual([]);
   });
 });
+
+const SHUT_MS = 600;
+const stillOpen = (id: string) => document.getElementById(id) !== null;
+const onTheBackdrop = (modalId: string, selector: string) => {
+  const target = document.querySelector(`#${modalId} ${selector}`);
+  if (!(target instanceof HTMLElement)) {
+    throw new Error(`${modalId} has no ${selector}`);
+  }
+  act(() => {
+    target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+};
+
+describe("the chart viewer's menu closing", () => {
+  test("closes the touch screen's dialog once a way is done", async () => {
+    const handed = viewer(["share", "save"], true);
+    await touch({ ms: LONG_PRESS_MS + 100, moved: 0 });
+    await act(async () => document.getElementById("chart-viewer-actions-save")?.click());
+    await wait(SHUT_MS);
+
+    expect(handed.map((one) => one.way)).toEqual(["save"]);
+    expect(stillOpen("chart-viewer-actions")).toBe(false);
+  });
+
+  test("closes the touch screen's dialog at a tap outside it", async () => {
+    viewer(["share", "save"], true);
+    await touch({ ms: LONG_PRESS_MS + 100, moved: 0 });
+    onTheBackdrop("chart-viewer-actions", ".MuiDialog-container");
+    await wait(SHUT_MS);
+
+    expect(stillOpen("chart-viewer-actions")).toBe(false);
+  });
+
+  test("closes the computer's menu once a way is done", async () => {
+    viewer(["copy", "save"], false);
+    rightClick();
+    await act(async () => document.getElementById("chart-viewer-menu-save")?.click());
+    await wait(SHUT_MS);
+
+    expect(stillOpen("chart-viewer-menu")).toBe(false);
+  });
+
+  test("closes the computer's menu at a click outside it", async () => {
+    viewer(["copy", "save"], false);
+    rightClick();
+    onTheBackdrop("chart-viewer-menu", ".MuiBackdrop-root");
+    await wait(SHUT_MS);
+
+    expect(stillOpen("chart-viewer-menu")).toBe(false);
+  });
+});
