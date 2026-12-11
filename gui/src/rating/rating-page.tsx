@@ -113,6 +113,11 @@ export function RatingPage({
     [isNewest, record, scoreOf],
   );
   const comparison = useMemo(() => comparisonAt(records, shownPlace), [records, shownPlace]);
+  // The picture is always the newest record, whichever the slider has picked.
+  const newestComparison = useMemo(
+    () => (isNewest ? comparison : comparisonAt(records, records.length - 1)),
+    [isNewest, comparison, records],
+  );
 
   const { total, skills } = ratingAndSkills(shown, t);
   const charts = shown?.charts ?? [];
@@ -123,7 +128,6 @@ export function RatingPage({
     (newest, score) => (score.fetchedAt > newest ? score.fetchedAt : newest),
     "",
   );
-  const shownAt = isNewest || record === undefined ? readAt : record.at;
   const list = (id: string, heading: PlainMessageKey, listed: readonly ChartRating[]) => (
     <RatedList
       id={id}
@@ -151,7 +155,7 @@ export function RatingPage({
         stays={false}
         // The share's room stays while there is nothing to share, so the switch keeps its place.
         end={
-          shown !== null && profile !== null && charts.length > 0 ? (
+          rated !== null && profile !== null && rated.charts.length > 0 ? (
             <SnapshotButton
               id="rating-share"
               shows="abth-rating"
@@ -161,12 +165,12 @@ export function RatingPage({
               snapshot={(snapshotLane) => (
                 <RatingSnapshot
                   profile={profile}
-                  rated={shown}
-                  comparison={comparison}
-                  scoreOf={shownScores}
+                  rated={rated}
+                  comparison={newestComparison}
+                  scoreOf={scoreOf}
                   catalogue={catalogue}
                   lane={snapshotLane}
-                  readAt={shownAt}
+                  readAt={readAt}
                   i18n={i18n}
                 />
               )}
