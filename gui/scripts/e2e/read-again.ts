@@ -284,6 +284,7 @@ const profileVariantsKeys = [
   "namedRankReadOffItsLabel",
   "unknownLabelReadOffThePlates",
   "panelZerosShown",
+  "panelChangeShown",
 ] as const;
 
 async function profileVariants(ctx: Ctx) {
@@ -387,16 +388,27 @@ async function profileVariants(ctx: Ctx) {
       `getComputedStyle(document.querySelector(${JSON.stringify(bar)})).backgroundColor`,
     );
   const NO_TRACK = "rgba(0, 0, 0, 0)";
+  // The day's change marks stand in the legend's items; the shares are read without them.
+  const sharesOf = (items: string) =>
+    page.evaluate<string[]>(
+      `[...document.querySelectorAll(${JSON.stringify(items)})].map((item) => {
+        const copy = item.cloneNode(true);
+        copy.querySelectorAll("[id$='-change']").forEach((mark) => mark.remove());
+        return copy.textContent;
+      })`,
+    );
   results.panelZerosShown =
-    same(await allOf("#ranks li", "textContent"), legendOf(ZERO_RANK_SHARES, 99)) &&
+    same(await sharesOf("#ranks li"), legendOf(ZERO_RANK_SHARES, 99)) &&
     same(await allOf("#ranks-bar > *", "title"), barOf(ZERO_RANK_SHARES.slice(0, -1), 99)) &&
-    same(await allOf("#crowns li", "textContent"), legendOf(ZERO_CROWN_SHARES, 0)) &&
+    same(await sharesOf("#crowns li"), legendOf(ZERO_CROWN_SHARES, 0)) &&
     (await allOf("#crowns-bar > *", "title")).length === 0 &&
     (await trackOf("#crowns-bar")) !== NO_TRACK &&
     (await trackOf("#ranks-bar")) === NO_TRACK &&
     (await textOf("#score-panel-rank-8")) === "0" &&
     same(await allOf("#score-panel [id^='score-panel-crowns-']", "textContent"), ["0", "0", "0"]) &&
     (await textOf("#score-panel-rank-5")) === "31";
+  // The crowns fell to none since the day's first read, so their legend says so.
+  results.panelChangeShown = (await allOf("#crowns [id$='-change']", "textContent")).length > 0;
   await fetch(`${HIROBA}${CONTROL.variant}?panel=counts`);
 }
 
