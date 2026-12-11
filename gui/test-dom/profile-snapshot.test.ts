@@ -131,9 +131,14 @@ describe("the profile's picture", () => {
         "silver",
         "played",
       ]);
-      // The bars' legends name the crowns and ranks, so the charts keep none and stand as tall as each other.
-      expect(picture.querySelector("#profile-snapshot-crowns-over-time-gold")).toBeNull();
-      expect(picture.querySelector("#profile-snapshot-ranks-over-time-gold")).toBeNull();
+      // The bars' legends name the crowns and ranks: the charts keep their figures only, and stand as tall as each other.
+      expect(
+        picture.querySelector("#profile-snapshot-crowns-over-time-gold-percent"),
+      ).not.toBeNull();
+      expect(picture.querySelectorAll("#profile-snapshot-ranks-over-time-area li")).toHaveLength(8);
+      expect(
+        picture.querySelectorAll("#profile-snapshot-ranks-over-time-area li img"),
+      ).toHaveLength(0);
       expect(heightOf(picture, "crowns")).toBeTruthy();
       expect(heightOf(picture, "crowns")).toBe(heightOf(picture, "ranks"));
     } finally {

@@ -27,14 +27,15 @@ const LEAD = {
   alignItems: "center",
   gap: 0.5,
   "& .rating-figures": {
-    width: 72,
+    minWidth: 72,
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-end",
     justifyContent: "center",
   },
-  // Every row of a compared list keeps the room, so the figures stay in line; a chip never shrinks.
-  "& .rating-change": { flexShrink: 0, minWidth: 56, display: "flex", justifyContent: "flex-end" },
+  // A chip stands left of the figure in its line and takes room only where a row has one.
+  "& .rating-value-line": { display: "flex", alignItems: "center", gap: 0.5, flexShrink: 0 },
+  "& .rating-change": { display: "inline-flex", flexShrink: 0 },
   "& .rating-value": { typography: "figure" },
   "& .rating-meta": { color: "text.secondary", fontSize: textSize("caption"), lineHeight: 1.35 },
 } as const;
@@ -88,7 +89,6 @@ export function RatedList({
                   chart={chart}
                   score={score}
                   change={changes?.get(chartKey(chart))}
-                  compared={changes !== undefined}
                   catalogue={catalogue}
                   lane={lane}
                   order={index}
@@ -125,7 +125,6 @@ function RatedRow({
   chart,
   score,
   change,
-  compared,
   catalogue,
   lane,
   order,
@@ -137,8 +136,6 @@ function RatedRow({
   readonly score: ScoreView;
   /** How it moved from the record before. */
   readonly change: ChartChange | undefined;
-  /** The list is compared with a record before: each row keeps the room for a chip. */
-  readonly compared: boolean;
   readonly catalogue: SongCatalogue;
   readonly lane: PictureLane;
   readonly order: number;
@@ -164,13 +161,15 @@ function RatedRow({
       data-level={score.level}
       lead={
         <Box component="span" className="rating-lead" sx={LEAD}>
-          {compared && (
-            <span className="rating-change" lang={i18n.locale}>
-              {chip !== null && <LabelChip label={chip} outline="default" />}
-            </span>
-          )}
           <span className="rating-figures">
-            <span className="rating-value">{formats.figure.format(chart.figures.rating)}</span>
+            <span className="rating-value-line">
+              {chip !== null && (
+                <span className="rating-change" lang={i18n.locale}>
+                  <LabelChip label={chip} outline="default" />
+                </span>
+              )}
+              <span className="rating-value">{formats.figure.format(chart.figures.rating)}</span>
+            </span>
             <span className="rating-meta">
               {t("rating.constant", { value: formats.constant.format(chart.constant) })}
             </span>
