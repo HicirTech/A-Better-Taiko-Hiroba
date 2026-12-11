@@ -15,8 +15,15 @@ import { type PictureFormat, sniffPicture } from "../src/shared/song-catalogue/s
 
 /** Far above a snapshot's few hundred kilobytes: more is no picture the page made. */
 const MAX_PICTURE_BYTES = 64 * 1024 * 1024;
-/** A file's name and no folder: letters, digits, `_`, `-` and `.`, ending in `.webp`. */
-const SAVED_NAME = /^[\w.-]{1,96}\.webp$/;
+/** A file's name and no folder: letters, digits, `_`, `-` and `.`, ending in a picture's extension. */
+const SAVED_NAME = /^[\w.-]{1,96}\.(png|jpg|webp|gif)$/;
+const extensionOf = (name: string): string => name.slice(name.lastIndexOf(".") + 1);
+const SAVED_FORMAT: Readonly<Record<string, PictureFormat>> = {
+  png: "png",
+  jpg: "jpeg",
+  webp: "webp",
+  gif: "gif",
+};
 
 /** The page's bytes, once they are a picture in `format` from the app's own page. */
 function pictureFrom(
@@ -53,10 +60,10 @@ export function handlePicturesOut({
     await clipboard.write([new ClipboardItem({ "image/png": picture })]);
   });
   ipcMain.handle(PICTURE_CHANNELS.save, async (event, webp: unknown, name: unknown) => {
-    const bytes = pictureFrom(trusted(event), webp, "webp");
     if (typeof name !== "string" || !SAVED_NAME.test(name)) {
       throw new Error("Refused a picture's name that is no file's");
     }
+    const bytes = pictureFrom(trusted(event), webp, SAVED_FORMAT[extensionOf(name)] ?? "webp");
     const path = folder === undefined ? await askWhere(window, name) : join(folder, name);
     if (path === null) {
       return "cancelled";
@@ -69,7 +76,7 @@ export function handlePicturesOut({
 async function askWhere(window: BrowserWindow, name: string): Promise<string | null> {
   const { canceled, filePath } = await dialog.showSaveDialog(window, {
     defaultPath: join(app.getPath("pictures"), name),
-    filters: [{ name: "WebP", extensions: ["webp"] }],
+    filters: [{ name: "Picture", extensions: [extensionOf(name)] }],
   });
   return canceled || filePath === undefined || filePath === "" ? null : filePath;
 }

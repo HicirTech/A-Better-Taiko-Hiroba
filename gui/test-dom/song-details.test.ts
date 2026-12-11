@@ -63,6 +63,7 @@ function detailsOf(scores: Partial<SongScores> = {}) {
   };
   const setting = {
     port,
+    share: { ways: ["save"], hand: () => Promise.resolve("done") },
     lane: writeLane().lane,
     touchFirst: false,
     modalLook: { phone: true, reducedMotion: true, covered: false },

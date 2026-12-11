@@ -6,7 +6,7 @@ import { type ChartSource, DEFAULT_CHART_SOURCE } from "../shared/song-catalogue
 import { LEVEL_DIFFICULTY } from "../shared/song-catalogue/genre-look";
 import { DEFAULT_SHOWN } from "../shared/song-catalogue/shown-difficulty";
 import { modalLookOf, touchOf } from "../story-kit/devices";
-import { i18nOf } from "../story-kit/env";
+import { i18nOf, storyShareOf } from "../story-kit/env";
 import { STORY_SCORES } from "../story-kit/scores";
 import { storySong } from "../story-kit/songs";
 import { found, press } from "../story-kit/steps";
@@ -66,6 +66,7 @@ const meta = {
       opened={{ songNo: args.songNo, difficulty: args.difficulty ?? null, page: args.page }}
       song={args.unlisted === true ? null : songOf(args)}
       port={STORY_CHART_PORT}
+      share={storyShareOf(touchOf(globals))}
       lane={STORY_LANE}
       touchFirst={touchOf(globals)}
       modalLook={modalLookOf(globals)}
