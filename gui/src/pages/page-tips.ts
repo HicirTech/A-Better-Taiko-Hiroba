@@ -131,6 +131,13 @@ export const TIPS: readonly Tip[] = [
     touch: { at: FIRST_SCORE, words: "tips.scores.details" },
   },
   {
+    id: "scores.chartSave",
+    page: "scores",
+    since: "0.10.0",
+    touch: { at: FIRST_SCORE, words: "tips.scores.chartSave.touch" },
+    mouse: { at: FIRST_SCORE, words: "tips.scores.chartSave.mouse" },
+  },
+  {
     id: "rating.system",
     page: "rating",
     since: "0.7.0",

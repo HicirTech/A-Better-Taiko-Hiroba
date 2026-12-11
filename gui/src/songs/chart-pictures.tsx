@@ -8,6 +8,7 @@ import type { ChartFileFailure } from "../shared/song-catalogue/types";
 import { ReadFailureAlert } from "../ui/read-failure-alert";
 import { StatusNote } from "../ui/status-note";
 import { ChartPicture, PictureButton, PictureLoading } from "./chart-picture";
+import { chartPictureName } from "./chart-picture-out";
 import type { ChartPicturePort } from "./chart-port";
 import type { ShownChart } from "./chart-viewer";
 import { drawChart } from "./draw-chart";
@@ -31,6 +32,8 @@ interface ChartPicturesProps {
   readonly source: ChartSource;
   /** Whether the chart file's notes differ from the game's count. */
   readonly differs: boolean;
+  /** Whether the chart has branches, which its file's name says. */
+  readonly branched: boolean;
   /** The song's chart file, read once for the details. */
   readonly tja: () => Promise<Result<string, ChartFileFailure>>;
   /** Bumped by a reload of the whole song, so the pictures kept are taken anew. */
@@ -42,8 +45,19 @@ interface ChartPicturesProps {
 
 /** A chart's pictures, ABTH CDN's, drawn from its TJA, or taiko.wiki's, as Settings choose. */
 export function ChartPictures(props: ChartPicturesProps) {
-  const { songNo, difficulty, images, source, differs, tja, generation, port, i18n, onOpen } =
-    props;
+  const {
+    songNo,
+    difficulty,
+    images,
+    source,
+    differs,
+    branched,
+    tja,
+    generation,
+    port,
+    i18n,
+    onOpen,
+  } = props;
   const { t } = i18n;
   // Kept while a reload draws anew: the picture shown stays until its successor is ready.
   const [shown, setShown] = useState<ChartShown | null>(source === "wiki" ? WIKI : null);
@@ -84,6 +98,7 @@ export function ChartPictures(props: ChartPicturesProps) {
         <PictureButton
           picture={shown.picture}
           label={t("details.drawnPicture", { difficulty: chartName })}
+          name={chartPictureName({ songNo, difficulty, branched })}
           drawn
           onOpen={onOpen}
         />
@@ -113,6 +128,12 @@ export function ChartPictures(props: ChartPicturesProps) {
                 difficulty: chartName,
                 n: index + 1,
                 count: images.length,
+              })}
+              name={chartPictureName({
+                songNo,
+                difficulty,
+                branched,
+                n: images.length > 1 ? index + 1 : undefined,
               })}
               port={port}
               i18n={i18n}

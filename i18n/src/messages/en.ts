@@ -374,6 +374,11 @@ export const en = {
   /** On a touch screen, at Scores' first row: a chart's details have a page of its song too. */
   "tips.scores.details":
     "A chart's details show its song too: swipe sideways to turn between its scores and the song details.",
+  /** At Scores' first row: the chart picture opened full screen can be saved. */
+  "tips.scores.chartSave.touch":
+    "Open a chart's picture in the details, then long-press it to save or share it.",
+  "tips.scores.chartSave.mouse":
+    "Open a chart's picture in the details, then right-click it to save or copy it.",
   "tips.rating.system": "Switch between OurTaiko V1 and V2 here.",
   "tips.rating.share": "This button shares your rating as a picture.",
   "tips.rating.records":

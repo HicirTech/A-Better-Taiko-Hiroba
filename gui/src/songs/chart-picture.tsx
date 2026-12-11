@@ -16,6 +16,8 @@ const LOADING_HEIGHT_PX = 160;
 interface ChartPictureProps {
   readonly url: string;
   readonly label: string;
+  /** Its file's name where it is saved, as `ShownChart` says. */
+  readonly name: string;
   readonly port: Pick<HirobaSessionPort, "readChartPicture">;
   readonly i18n: Translator;
   /** A tap on the picture: such as opening it on the whole screen. */
@@ -23,7 +25,7 @@ interface ChartPictureProps {
 }
 
 /** One picture of a chart's notes, read through the platform, which keeps it on the device. */
-export function ChartPicture({ url, label, port, i18n, onOpen }: ChartPictureProps) {
+export function ChartPicture({ url, label, name, port, i18n, onOpen }: ChartPictureProps) {
   const [shown, setShown] = useState<Shown>({ kind: "loading" });
 
   useEffect(() => {
@@ -52,7 +54,7 @@ export function ChartPicture({ url, label, port, i18n, onOpen }: ChartPicturePro
     );
   }
 
-  return <PictureButton picture={shown.picture} label={label} onOpen={onOpen} />;
+  return <PictureButton picture={shown.picture} label={label} name={name} onOpen={onOpen} />;
 }
 
 export function PictureLoading({ label }: { readonly label: string }) {
@@ -63,11 +65,13 @@ export function PictureLoading({ label }: { readonly label: string }) {
 export function PictureButton({
   picture,
   label,
+  name,
   drawn = false,
   onOpen,
 }: {
   readonly picture: PictureView;
   readonly label: string;
+  readonly name: string;
   /** Drawn from TJA rather than fetched. */
   readonly drawn?: boolean;
   readonly onOpen: (chart: ShownChart) => void;
@@ -75,7 +79,7 @@ export function PictureButton({
   return (
     <ButtonBase
       className="chart-picture-open"
-      onClick={() => onOpen({ picture, label })}
+      onClick={() => onOpen({ picture, label, name })}
       sx={{ display: "block", width: "100%", borderRadius: 1, overflow: "hidden" }}
     >
       <img

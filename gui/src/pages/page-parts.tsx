@@ -19,6 +19,7 @@ export const askPictures = (
 
 export const songDetailsOf = (data: PageData): SongDetailsSetting => ({
   port: data.port,
+  share: data.share,
   lane: data.lane,
   touchFirst: data.touchFirst,
   modalLook: data.modalLook,

@@ -4,6 +4,7 @@ import { keyframes } from "@emotion/react";
 import { Box, Tab, Tabs, type Theme, ToggleButton } from "@mui/material";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PictureLane } from "../pictures/picture-lane";
+import type { SystemShare } from "../platform";
 import type { ScoresState } from "../shared/scores/use-scores";
 import type { ChartSource } from "../shared/song-catalogue/chart-source";
 import {
@@ -56,6 +57,8 @@ export type SongScores = Pick<ScoresState, "view" | "reading" | "song" | "failur
 /** What a song's details draw with, the same on every page that opens them. */
 export interface SongDetailsSetting {
   readonly port: ChartPort;
+  /** The ways a chart picture opened full screen goes out by. */
+  readonly share: SystemShare;
   /** Where the charts' difficulty icons, Hiroba's own, are read. */
   readonly lane: PictureLane;
   /** A touch screen: a pull reads again and a swipe turns pages, where a computer has buttons. */
@@ -112,6 +115,7 @@ function DetailsBody({
   opened,
   song,
   port,
+  share,
   lane,
   touchFirst,
   modalLook,
@@ -314,6 +318,7 @@ function DetailsBody({
                 chart={chart}
                 reads={reads}
                 port={port}
+                share={share}
                 touchFirst={touchFirst}
                 modalLook={modalLook}
                 i18n={i18n}

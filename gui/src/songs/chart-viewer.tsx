@@ -2,8 +2,13 @@ import type { Translator } from "@abth/i18n";
 import { Box } from "@mui/material";
 import { type PointerEvent, useRef, useState, type WheelEvent } from "react";
 
+import type { SystemShare } from "../platform";
 import type { PictureView } from "../shared/session-port";
+import type { ItemAction } from "../ui/item-actions";
+import { ItemMenu, useItemMenu, useItemPress } from "../ui/item-menu";
 import { LargeModal, type ModalLook } from "../ui/large-modal";
+import { usePictureHand, WAY_LABEL } from "../ui/use-picture-hand";
+import { heldPicture, pictureFileName, waysFor } from "./chart-picture-out";
 import { distanceOf, FITTED, midpointOf, type Point, type ZoomView, zoomedView } from "./zoom";
 
 const DOUBLE_CLICK_ZOOM = 2.5;
@@ -24,17 +29,22 @@ const STAGE = {
 export interface ShownChart {
   readonly picture: PictureView;
   readonly label: string;
+  /** Its file's name where it is saved or shared, before the extension its format gives. */
+  readonly name: string;
 }
 
 /** A chart picture on the whole screen, zoomed by two fingers, the wheel or a double click. */
 export function ChartViewer({
   chart,
+  share,
   touchFirst,
   modalLook,
   i18n,
   onClose,
 }: {
   chart: ShownChart | null;
+  /** Where a long press or a right-click on the picture can send it. */
+  share: SystemShare;
   touchFirst: boolean;
   modalLook: ModalLook;
   i18n: Translator;
@@ -56,13 +66,44 @@ export function ChartViewer({
       i18n={i18n}
       onClose={onClose}
     >
-      {last !== null && <ZoomablePicture chart={last} />}
+      {last !== null && (
+        <ZoomablePicture chart={last} share={share} touchFirst={touchFirst} i18n={i18n} />
+      )}
     </LargeModal>
   );
 }
 
-function ZoomablePicture({ chart }: { chart: ShownChart }) {
+function ZoomablePicture({
+  chart,
+  share,
+  touchFirst,
+  i18n,
+}: {
+  chart: ShownChart;
+  share: SystemShare;
+  touchFirst: boolean;
+  i18n: Translator;
+}) {
   const [view, setView] = useState<ZoomView>(FITTED);
+  const { hand, note } = usePictureHand(share, "chart-viewer", i18n);
+  const held = heldPicture(chart.picture);
+  const actions = (): ItemAction[] =>
+    held === null
+      ? []
+      : waysFor(share.ways, held.format).map((way) => ({
+          key: way,
+          label: i18n.t(WAY_LABEL[way]),
+          // The dialog stays only under what an action opens; a save or a share opens nothing.
+          onPick: () => {
+            menu.close();
+            hand(way, held.bytes, pictureFileName(chart.name, held.format));
+          },
+        }));
+  const menu = useItemMenu<ShownChart>(actions);
+  const { handlers: press } = useItemPress(
+    touchFirst,
+    (at) => held !== null && actions().length > 0 && menu.open(chart, at),
+  );
   const frame = useRef<HTMLDivElement>(null);
   const fingers = useRef(new Map<number, Point>());
   const pinch = useRef<{ view: ZoomView; distance: number; midpoint: Point } | null>(null);
@@ -116,36 +157,49 @@ function ZoomablePicture({ chart }: { chart: ShownChart }) {
   };
 
   return (
-    <Box
-      ref={frame}
-      className="chart-viewer-frame"
-      data-scale={view.scale}
-      sx={FRAME}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
-      onWheel={wheel}
-      onDoubleClick={(event) => {
-        const point = inFrame(event);
-        setView((was) =>
-          was.scale === 1 ? zoomedView(was, DOUBLE_CLICK_ZOOM, point, point) : FITTED,
-        );
-      }}
-    >
+    <>
       <Box
-        sx={STAGE}
-        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
+        ref={frame}
+        className="chart-viewer-frame"
+        data-scale={view.scale}
+        sx={FRAME}
+        {...press}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onWheel={wheel}
+        onDoubleClick={(event) => {
+          const point = inFrame(event);
+          setView((was) =>
+            was.scale === 1 ? zoomedView(was, DOUBLE_CLICK_ZOOM, point, point) : FITTED,
+          );
+        }}
       >
-        <img
-          src={chart.picture.src}
-          width={chart.picture.width}
-          height={chart.picture.height}
-          alt={chart.label}
-          draggable={false}
-          style={{ maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto" }}
-        />
+        <Box
+          sx={STAGE}
+          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
+        >
+          <img
+            src={chart.picture.src}
+            width={chart.picture.width}
+            height={chart.picture.height}
+            alt={chart.label}
+            draggable={false}
+            style={{ maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto" }}
+          />
+        </Box>
       </Box>
-    </Box>
+      <ItemMenu
+        id="chart-viewer-menu"
+        dialogId="chart-viewer-actions"
+        opened={menu.opened}
+        nameOf={(item) => item.label}
+        actionsOf={actions}
+        cancel={i18n.t("favorites.delete.cancel")}
+        onClose={menu.close}
+      />
+      {note}
+    </>
   );
 }

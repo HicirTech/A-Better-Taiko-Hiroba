@@ -324,6 +324,8 @@ export const ja: Messages = {
   "tips.scores.filters": "絞り込みの列は左右にスライドできます。",
   "tips.scores.details":
     "譜面の詳細には曲のページもあります。左右にスワイプして、スコアと曲の詳細を切り替えます。",
+  "tips.scores.chartSave.touch": "詳細で譜面の画像を開き、長押しすると保存や共有ができます。",
+  "tips.scores.chartSave.mouse": "詳細で譜面の画像を開き、右クリックすると保存やコピーができます。",
   "tips.rating.system": "ここで OurTaiko V1 と V2 を切り替えます。",
   "tips.rating.share": "このボタンで、レーティングを画像にして共有できます。",
   "tips.rating.records":

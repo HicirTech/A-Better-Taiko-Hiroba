@@ -23,6 +23,7 @@ const meta = {
           {...args}
           picture={pictureOf(chartPicturePng(2))}
           label={i18n.t("details.drawnPicture", { difficulty: i18n.t("difficulty.hard") })}
+          name="abth-chart-1001-hard"
           drawn
         />
       </Box>

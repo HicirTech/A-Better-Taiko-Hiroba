@@ -26,6 +26,7 @@ const meta = {
         images={storySong(songNo).charts.oni?.images ?? []}
         source={source}
         differs={differs}
+        branched={songNo === "1005"}
         tja={() => STORY_CHART_PORT.readChartTja(songNo)}
         generation={0}
         port={STORY_CHART_PORT}

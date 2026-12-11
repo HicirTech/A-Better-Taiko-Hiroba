@@ -2,6 +2,7 @@ import { type Difficulty, HIROBA_LANG, nameLanguage, shownName } from "@abth/cor
 import type { Translator } from "@abth/i18n";
 import { Box, Stack, Typography } from "@mui/material";
 import { useState } from "react";
+import type { SystemShare } from "../platform";
 import { GENRE_COLOUR, GENRE_LABEL } from "../shared/song-catalogue/genre-look";
 import type { ListedSong } from "../shared/song-catalogue/use-song-catalogue";
 import { LabelChip } from "../ui/label-chip";
@@ -36,6 +37,7 @@ export function SongPanel({
   chart,
   reads,
   port,
+  share,
   touchFirst,
   modalLook,
   i18n,
@@ -44,6 +46,7 @@ export function SongPanel({
   readonly chart: Difficulty | null;
   readonly reads: SongReads;
   readonly port: ChartPort;
+  readonly share: SystemShare;
   readonly touchFirst: boolean;
   readonly modalLook: ModalLook;
   readonly i18n: Translator;
@@ -114,6 +117,7 @@ export function SongPanel({
             images={facts?.images ?? NO_IMAGES}
             source={reads.source}
             differs={differs}
+            branched={facts?.branched ?? false}
             tja={reads.readTja}
             generation={reads.generation}
             port={port}
@@ -126,6 +130,7 @@ export function SongPanel({
       </Stack>
       <ChartViewer
         chart={viewing}
+        share={share}
         touchFirst={touchFirst}
         modalLook={modalLook}
         i18n={i18n}

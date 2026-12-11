@@ -13,7 +13,7 @@ import type { SongCatalogue, WholeRead } from "../shared/song-catalogue/use-song
 import { SnapshotButton } from "../snapshots/snapshot-button";
 import type { SongScores } from "../songs/song-details";
 import { modalLookOf, touchOf, wideOf } from "../story-kit/devices";
-import { i18nOf, STORY_COPY_OR_SAVE, type StoryGlobals } from "../story-kit/env";
+import { i18nOf, STORY_COPY_OR_SAVE, type StoryGlobals, storyShareOf } from "../story-kit/env";
 import { STORY_PROFILE } from "../story-kit/profile";
 import { STORY_SCORES } from "../story-kit/scores";
 import { storyCatalogue } from "../story-kit/songs";
@@ -109,6 +109,7 @@ const search = (
             catalogue={catalogue}
             songDetails={{
               port: STORY_CHART_PORT,
+              share: storyShareOf(touchOf(globals)),
               lane: STORY_LANE,
               touchFirst: touchOf(globals),
               modalLook: modalLookOf(globals),
