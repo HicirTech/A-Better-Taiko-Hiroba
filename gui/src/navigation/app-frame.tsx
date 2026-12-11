@@ -3,7 +3,7 @@ import { createContext, type ReactNode, useState } from "react";
 
 import type { SystemBack } from "../platform";
 import { BackClosersContext, BackModesContext, OnScreenBackContext } from "../ui/back-closers";
-import { BELOW_TOP_BAND, PAGE_BOTTOM_PX, SAFE_TOP } from "../ui/frame-top";
+import { BELOW_TOP_BAND, PAGE_BOTTOM, SAFE_TOP } from "../ui/frame-top";
 import { MenuOpenContext, MenuOpenerContext } from "../ui/menu-open";
 import { PipelinesShownContext } from "../ui/pipelines-shown";
 import type { SwipeDirection } from "../ui/swipe-gesture";
@@ -121,7 +121,7 @@ export function AppFrame({
               <Box component="main" sx={{ flexGrow: 1, minWidth: 0 }}>
                 <Container
                   maxWidth={wider ? "lg" : "md"}
-                  sx={{ pt: BELOW_TOP_BAND, pb: `${PAGE_BOTTOM_PX}px` }}
+                  sx={{ pt: BELOW_TOP_BAND, pb: PAGE_BOTTOM }}
                 >
                   <Typography component="h1" sx={VISUALLY_HIDDEN}>
                     {i18n.t(pipelinesShown ? "nav.pipelines" : pages[page].label)}

@@ -2,7 +2,7 @@ import { Box, Drawer, IconButton, Paper } from "@mui/material";
 import { useId } from "react";
 
 import { NavigationLook } from "../theme/navigation-look";
-import { MENU_INSET_PX, SAFE_TOP } from "../ui/frame-top";
+import { MENU_INSET_PX, SAFE_BOTTOM, SAFE_TOP } from "../ui/frame-top";
 import { MenuIcon } from "../ui/icons";
 import { STILL } from "../ui/window-move";
 import {
@@ -84,7 +84,12 @@ export function MenuDrawer({
           slotProps={{
             paper: {
               id: drawerId,
-              sx: { width: PANEL_WIDTH_PX, pt: SAFE_TOP, viewTransitionName: STILL.nav },
+              sx: {
+                width: PANEL_WIDTH_PX,
+                pt: SAFE_TOP,
+                pb: SAFE_BOTTOM,
+                viewTransitionName: STILL.nav,
+              },
             },
             backdrop: { sx: { viewTransitionName: STILL.scrim } },
           }}
