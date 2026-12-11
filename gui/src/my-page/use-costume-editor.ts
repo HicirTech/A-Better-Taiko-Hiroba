@@ -127,7 +127,14 @@ export function useCostumeEditor({
       dispatch({ type: "readStarted", kept: unread ? KEPT_COSTUME_EDITOR.load() : null });
       const open = () => port.openCostumeEditor();
       const result = await reads.run(() => (refreshFirst ? afterRefresh(port, open) : open()), {
-        keep: (answer) => dispatch({ type: "readEnded", result: answer }),
+        keep: (answer) => {
+          dispatch({ type: "readEnded", result: answer });
+          // Thumbnails asked for while only the kept read was drawn were refused: Hiroba offers
+          // none before this read lands.
+          if (answer.ok) {
+            lane.forgetFailures("costumeItem");
+          }
+        },
       });
       if (result?.ok === true) {
         await refreshHistory();
