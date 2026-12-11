@@ -37,15 +37,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The Overview as a picture to share, the same in every theme, mode and window. */
+/** Scores read on one day or none: the score ranks, then the crowns, with no chart. */
 export const Shown: Story = {};
 
-/** Scores read on several days: the crowns and score ranks over time, over the blocks beside. */
+/** Scores read on several days: the score ranks and the crowns side by side, each with its chart. */
 export const OverTime: Story = {
   render: (_args, { globals }) => snapshot(STORY_LANE, globals, CHANGES),
 };
 
-/** The charts over the bars whose legends carry today's change. */
+/** The same with today's change at each count's top right. */
 export const OverTimeChangedToday: Story = {
   render: (_args, { globals }) => snapshot(STORY_LANE, globals, CHANGES, STORY_CHANGE),
 };

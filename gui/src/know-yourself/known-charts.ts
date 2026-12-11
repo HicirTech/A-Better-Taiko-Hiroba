@@ -69,12 +69,20 @@ export function knownCharts(
 export const shownAt = (charts: readonly KnownChart[], shown: ShownDifficulty) =>
   charts.filter(({ difficulty }) => shownFor(difficulty) === shown);
 
-/** The kept charts of the difficulty Know yourself opens on, double-play songs aside. */
-export const chartsShown = (
+/** The panel's number on Hiroba's score panel image; five, Extreme with inner, is its default. */
+const PANEL_EXTREME_WITH_INNER = 5;
+
+/** The kept charts Hiroba's score panel counts, by the number on its image: the levels it names. */
+export const panelCharts = (
   listed: ListedChartsView,
   songs: ReadonlyMap<string, CatalogueSong>,
-  shown: ShownDifficulty,
-) => shownAt(knownCharts(listed, songs), shown);
+  countLevel: number,
+) =>
+  knownCharts(listed, songs).filter(({ level }) =>
+    countLevel >= 1 && countLevel < PANEL_EXTREME_WITH_INNER
+      ? level === countLevel
+      : level === 4 || level === 5,
+  );
 
 export const isTried = ({ crown }: KnownChart): boolean => crown !== "none";
 
