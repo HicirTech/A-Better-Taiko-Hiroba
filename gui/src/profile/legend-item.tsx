@@ -17,6 +17,12 @@ const NOTHING = () => undefined;
 // The art's proportions, kept until the picture gives its own: a rank's icon is wider than tall.
 const RESERVED_RATIO = { rankIcon: 128 / 96, crownIcon: 52 / 59 } as const;
 
+/** What a count gained or lost today: "+3" at its figure's top right, and the screen readers' words. */
+export interface ItemChange {
+  readonly shown: string;
+  readonly said: string;
+}
+
 export interface LegendItemProps {
   /** The id of its count, the text for screen readers: rank-8, crowns-silver. */
   readonly id: string;
@@ -29,6 +35,8 @@ export interface LegendItemProps {
   readonly icon: IconWant | null;
   /** The count as screen readers get it: "4 of 102". */
   readonly count: string;
+  /** Its change today; none where it neither gained nor lost. */
+  readonly change?: ItemChange | undefined;
   /** Among the legend's items, left to right: the lane asks for the earlier icons first. */
   readonly order: number;
   /** Its line and column where the legend lines its items up; none in a legend of one line. */
@@ -48,6 +56,7 @@ export function LegendItem({
   colour,
   icon,
   count,
+  change,
   order,
   place,
   top,
@@ -62,7 +71,7 @@ export function LegendItem({
     <Box
       component="li"
       tabIndex={0}
-      aria-label={`${name} ${figure}`}
+      aria-label={change === undefined ? `${name} ${figure}` : `${name} ${figure}, ${change.said}`}
       {...(held === null ? {} : longPress)}
       sx={{
         display: "flex",
@@ -130,9 +139,23 @@ export function LegendItem({
           />
         )}
       </Box>
-      <Typography id={`${id}-percent`} component="span" variant="body2">
-        {figure}
-      </Typography>{" "}
+      <Box component="span" sx={{ display: "inline-flex", alignItems: "flex-start", gap: 0.25 }}>
+        <Typography id={`${id}-percent`} component="span" variant="body2">
+          {figure}
+        </Typography>
+        {change !== undefined && (
+          <Typography
+            id={`${id}-change`}
+            component="span"
+            variant="caption"
+            color="textSecondary"
+            aria-hidden
+            sx={{ lineHeight: 1 }}
+          >
+            {change.shown}
+          </Typography>
+        )}
+      </Box>{" "}
       <Box component="span" id={id} sx={VISUALLY_HIDDEN}>
         {count}
       </Box>

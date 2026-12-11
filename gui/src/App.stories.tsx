@@ -1,11 +1,29 @@
 import { err, ok } from "@abth/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { dayStartOf } from "./shared/local-day";
+import type { MyPageCounts } from "./shared/session-port";
+import { DEFAULT_DAY_START } from "./shared/todays-change/todays-change-choices";
 import { onDevice, touchOf } from "./story-kit/devices";
 import { PAGE_PROFILE } from "./story-kit/profile";
 import { found, press } from "./story-kit/steps";
 import { appOn } from "./story-kit/story-app";
 import { neverAnswers } from "./story-kit/story-port";
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/** My page as last read before today began: fewer of the higher crowns and ranks. */
+function readBeforeToday(): MyPageCounts {
+  const { crowns, panel } = PAGE_PROFILE;
+  const { ranks } = panel;
+  return {
+    crowns: { silver: crowns.silver + 1, gold: crowns.gold - 2, donderful: crowns.donderful - 1 },
+    panel: { ...panel, ranks: { ...ranks, 4: ranks[4] + 2, 6: ranks[6] - 3, 8: ranks[8] - 1 } },
+    fetchedAt: new Date(
+      dayStartOf(new Date(), DEFAULT_DAY_START).getTime() - HOUR_MS,
+    ).toISOString(),
+  };
+}
 
 const meta = {
   title: "Pages/Overview/App",
@@ -47,6 +65,15 @@ export const KeptProfile: Story = {
     readProfile: () => Promise.resolve(err({ kind: "unreachable" })),
     keptProfile: () =>
       Promise.resolve({ ...PAGE_PROFILE, medal: null, fetchedAt: "2026-11-19T05:30:00.000Z" }),
+  }),
+};
+
+/** My page read now, against the last read before the day began: what each count gained today. */
+export const TodaysChange: Story = {
+  render: appOn("overview", {
+    readProfile: () =>
+      Promise.resolve(ok({ ...PAGE_PROFILE, fetchedAt: new Date().toISOString() })),
+    myPageCounts: () => Promise.resolve([readBeforeToday()]),
   }),
 };
 

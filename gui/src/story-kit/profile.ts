@@ -1,5 +1,6 @@
 import { danLabelPng } from "../../scripts/mock-dan-label";
 import type { CostumeSet, PictureView, ProfileView } from "../shared/session-port";
+import type { TodaysChange } from "../shared/todays-change/todays-change";
 import { packData, packView } from "./pack";
 import { pictureOf } from "./picture-of";
 
@@ -32,6 +33,19 @@ export const STORY_PROFILE: ProfileView = {
   favoriteSong: "夜明けのスケッチ",
   favoriteFolder: ["夜明けのスケッチ", "約束の向こう側"],
   fetchedAt: "2026-10-17T09:30:12.000Z",
+};
+
+/** What a made-up day at the arcade brought: charts that rose leave a lower crown or rank. */
+export const STORY_CHANGE: TodaysChange = {
+  crowns: { silver: -1, gold: 2, donderful: 1 },
+  ranks: { 2: 0, 3: -1, 4: -2, 5: 1, 6: 3, 7: 0, 8: 1 },
+  since: null,
+};
+
+/** The same, counted from a read some days before. */
+export const STORY_CHANGE_SINCE: TodaysChange = {
+  ...STORY_CHANGE,
+  since: "2026-10-12T21:04:00.000Z",
 };
 
 const packProfile = packData("profile");

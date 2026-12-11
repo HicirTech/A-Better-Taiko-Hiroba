@@ -80,7 +80,7 @@ async function tips(ctx: Ctx) {
   await goTo("overview");
   const navigation = await tipShown();
   results.navigationTipsOnTheOverview =
-    navigation === "app.readAgainKeys" && (await count()) === of(1, 6);
+    navigation === "app.readAgainKeys" && (await count()) === of(1, 7);
   await click("#tip-skip");
   await tipsGone();
 

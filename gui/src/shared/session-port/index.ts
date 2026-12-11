@@ -46,6 +46,7 @@ export type {
   IconWant,
   ListedChart,
   ListedChartsView,
+  MyPageCounts,
   NameChange,
   NameState,
   OptionIconWant,

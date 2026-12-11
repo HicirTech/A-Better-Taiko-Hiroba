@@ -6,10 +6,12 @@ import { type ReactNode, useId } from "react";
 import type { SortChoice } from "../shared/scores/score-order";
 import type { ChartSource } from "../shared/song-catalogue/chart-source";
 import type { ShownDifficulty } from "../shared/song-catalogue/shown-difficulty";
+import type { TodaysChangeChoice } from "../shared/todays-change/todays-change-choices";
 import { AccountCircleIcon } from "../ui/icons";
 import { CARD_GAP } from "../ui/section-card";
 import { SettingsSection } from "../ui/settings-section";
 import { GitHubSection } from "./github-section";
+import { OverviewSection } from "./overview-section";
 import { RatingSection } from "./rating-section";
 import { ScoresSection } from "./scores-section";
 import { SongDataSection } from "./song-data-section";
@@ -47,6 +49,11 @@ export interface SettingsPageProps {
   /** Where a song's details take their chart pictures from. */
   readonly chartSource: ChartSource;
   readonly onChartSource: (next: ChartSource) => void;
+  /** Whether the Overview shows today's change, and the hour a day starts. */
+  readonly todaysChangeShown: TodaysChangeChoice;
+  readonly onTodaysChangeShown: (next: TodaysChangeChoice) => void;
+  readonly dayStart: number;
+  readonly onDayStart: (next: number) => void;
   /** The updates section; left out where there is no port to ask. */
   readonly updates?: Omit<UpdatesSectionProps, "i18n">;
   /** Opens the repository's page; the section is left out where nothing can open it. */
@@ -66,6 +73,10 @@ export function SettingsPage({
   onStartingRating,
   chartSource,
   onChartSource,
+  todaysChangeShown,
+  onTodaysChangeShown,
+  dayStart,
+  onDayStart,
   updates,
   onOpenRepository,
 }: SettingsPageProps) {
@@ -115,6 +126,13 @@ export function SettingsPage({
       </SettingsSection>
       {updates !== undefined && <UpdatesSection i18n={i18n} {...updates} />}
       <SongLevelsSection shown={shownDifficulty} i18n={i18n} onShown={onShownDifficulty} />
+      <OverviewSection
+        todaysChangeShown={todaysChangeShown}
+        dayStart={dayStart}
+        i18n={i18n}
+        onTodaysChangeShown={onTodaysChangeShown}
+        onDayStart={onDayStart}
+      />
       <ScoresSection startingSort={startingSort} i18n={i18n} onStartingSort={onStartingSort} />
       <RatingSection
         startingRating={startingRating}

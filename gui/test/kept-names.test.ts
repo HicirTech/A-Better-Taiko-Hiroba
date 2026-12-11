@@ -15,6 +15,7 @@ import { createPipelineHistoryStore } from "../electron/pipeline-history-store";
 import {
   KEPT_COSTUME_HISTORY,
   KEPT_FOLDER_HISTORY,
+  KEPT_MY_PAGE_COUNTS,
   KEPT_RATING_HISTORY,
   KEPT_RECENT_PLAYS,
   KEPT_SCORE_CHANGES,
@@ -31,7 +32,7 @@ import { createIndexedDbPipelineStores } from "../src/platform/capacitor-pipelin
 import { keptIndexedDbStore } from "../src/platform/kept-indexeddb-store";
 import type { PictureKey } from "../src/shared/picture-store";
 import type { PipelineHistory } from "../src/shared/pipelines";
-import type { FolderHistoryEntry } from "../src/shared/session-port";
+import type { FolderHistoryEntry, MyPageCounts } from "../src/shared/session-port";
 import { entryOf } from "./history-fixtures";
 import { createFakeIndexedDb } from "./indexeddb-fake";
 
@@ -41,6 +42,13 @@ const COSTUMES = [entryOf(1)];
 const FOLDERS: FolderHistoryEntry[] = [{ songs: ["1061"], keptAt: 1, setName: null }];
 const LOG: ScoreChangeLog = { baselined: true, changes: [] };
 const PIPELINE: PipelineHistory = { ended: [] };
+const COUNTS: MyPageCounts[] = [
+  {
+    crowns: { silver: 11, gold: 2, donderful: 1 },
+    panel: { countLevel: 5, ranks: { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 7 } },
+    fetchedAt: "2026-12-11T00:00:00.000Z",
+  },
+];
 const NOTHING: PictureKey = { scope: "shared", player: null, name: "v1/nothing" };
 const PLAYS: RecentPlay[] = [
   {
@@ -129,6 +137,14 @@ describe("what Android keeps, by name", () => {
     expect(folder.tables.get("histories")?.get(PLAYER)).toEqual({ v: 1, entries: FOLDERS });
   });
 
+  test("keeps my page's counts in abth-my-page-counts, table counts, field counts", async () => {
+    const { factory, opened, tables } = recordedIndexedDb();
+    await keptIndexedDbStore(factory, KEPT_MY_PAGE_COUNTS).save(PLAYER, COUNTS);
+
+    expect(opened).toEqual([["abth-my-page-counts", 1]]);
+    expect(tables.get("counts")?.get(PLAYER)).toEqual({ v: 1, counts: COUNTS });
+  });
+
   test("keeps each pipeline's history in abth-pipelines under the pipeline's name", async () => {
     const { factory, opened, tables } = recordedIndexedDb();
     await createIndexedDbPipelineStores(factory)("io").save(PIPELINE);
@@ -180,6 +196,7 @@ describe("what the desktop keeps, by name", () => {
     await keptFileStore(folder, KEPT_RATING_HISTORY).save(PLAYER, NO_RATING_HISTORY);
     await keptFileStore(folder, KEPT_COSTUME_HISTORY).save(PLAYER, COSTUMES);
     await keptFileStore(folder, KEPT_FOLDER_HISTORY).save(PLAYER, FOLDERS);
+    await keptFileStore(folder, KEPT_MY_PAGE_COUNTS).save(PLAYER, COUNTS);
 
     expect(kept("scores.json")).toEqual({ version: 1, players: { [PLAYER]: EMPTY_SCORE_BOOK } });
     expect(kept("recent-plays.json")).toEqual({ version: 1, players: { [PLAYER]: PLAYS } });
@@ -190,6 +207,7 @@ describe("what the desktop keeps, by name", () => {
     });
     expect(kept("costume-history.json")).toEqual({ version: 1, players: { [PLAYER]: COSTUMES } });
     expect(kept("folder-history.json")).toEqual({ version: 1, players: { [PLAYER]: FOLDERS } });
+    expect(kept("my-page-counts.json")).toEqual({ version: 1, players: { [PLAYER]: COUNTS } });
   });
 
   test("reads score changes an earlier build kept in score-changes.json, for none", async () => {

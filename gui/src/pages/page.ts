@@ -17,6 +17,8 @@ import type { HirobaSessionPort, ReadFailure } from "../shared/session-port";
 import type { FavoriteSets } from "../shared/sets/use-favorite-sets";
 import type { ChartSource } from "../shared/song-catalogue/chart-source";
 import type { ShownDifficulty } from "../shared/song-catalogue/shown-difficulty";
+import type { TodaysChange } from "../shared/todays-change/todays-change";
+import type { TodaysChangeChoice } from "../shared/todays-change/todays-change-choices";
 import type { UpdateReminder } from "../shared/updates/use-update-reminder";
 import type { KeptSearches } from "../song-search/use-kept-searches";
 import type { ModalLook } from "../ui/large-modal";
@@ -44,6 +46,12 @@ export interface DeviceChoices {
   /** Where a song's details take their chart pictures from, as Settings chose it. */
   readonly chartSource: ChartSource;
   readonly onChartSource: (next: ChartSource) => void;
+  /** Whether the Overview shows what each crown and score rank gained today, as Settings chose. */
+  readonly todaysChangeShown: TodaysChangeChoice;
+  readonly onTodaysChangeShown: (next: TodaysChangeChoice) => void;
+  /** The hour a day starts at, for today's change, as Settings chose it. */
+  readonly dayStart: number;
+  readonly onDayStart: (next: number) => void;
 }
 
 /** What a page sees of the window: its means, the session and every kind of data. */
@@ -81,6 +89,8 @@ export interface PageData extends PageState, DeviceChoices {
   readonly gameSettings: GameSettingsEditor;
   readonly keptSets: FavoriteSets;
   readonly keptSearches: KeptSearches;
+  /** What my page shown gained or lost today; none where nothing did, or Settings hides it. */
+  readonly todaysChange: TodaysChange | null;
   /** The song search opened: the song list is read from then on. */
   readonly wantSongs: () => void;
   /** The song search opened or closed. */

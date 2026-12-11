@@ -30,6 +30,7 @@ describe("dueTips", () => {
       "overview.readAgain",
       "overview.songSearch",
       "overview.share",
+      "overview.todaysChange",
     ]);
     expect(idsOf(dueTips("overview", COMPUTER, new Set()))).toEqual([
       "app.readAgainKeys",
@@ -38,6 +39,7 @@ describe("dueTips", () => {
       "overview.readAgain",
       "overview.songSearch",
       "overview.share",
+      "overview.todaysChange",
     ]);
   });
 

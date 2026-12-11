@@ -261,6 +261,9 @@ export type CostumeSlot = 1 | 2 | 3 | 4 | 5;
 /** One of the panel's three crowns, as `ProfileView.crowns` names them. */
 export type CrownKind = keyof ProfileView["crowns"];
 
+/** My page's crowns and score ranks as one read of it counted them. */
+export type MyPageCounts = Pick<ProfileView, "crowns" | "panel" | "fetchedAt">;
+
 /** One of Hiroba's pictures as the interface asks for it: what it shows, never where it is. The
  * platform builds the address itself, from a fixed path and checked numbers. */
 export type PictureWant =
@@ -411,6 +414,8 @@ export interface HirobaSessionPort {
   readProfile(options?: ReadProfileOptions): Promise<Result<ProfileView, ReadFailure>>;
   /** My page as last read here, for the session held, its どんメダル null. Asks Hiroba nothing. */
   keptProfile(): Promise<ProfileView | null>;
+  /** The counts my page's recent reads found for the player signed in, oldest first. Asks nothing. */
+  myPageCounts(): Promise<readonly MyPageCounts[]>;
   /** Hiroba's own ↻: my page for a fresh token, then one post, alone. Never retried. */
   refreshHiroba(): Promise<Result<void, ReadFailure>>;
   /** Forgets the session on this device. Hiroba is not told. */

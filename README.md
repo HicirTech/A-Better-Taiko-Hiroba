@@ -39,6 +39,7 @@ Download the IPA only from this project's Releases page.
 - [x] Sign in with your Bandai Namco ID and stay signed in
 - [x] Show every chart you played, the most recent first: crowns, ranks, scores, hit counts, play options; each opens its scores in full, or adds its song to a set
 - [x] Show your profile, My Don, title, dan rank, score counts and favourite songs
+- [x] See what today added to or took from each crown and score rank on your profile, a day starting at the hour you choose
 - [x] Work out your rating and skills from your scores, by OurTaiko's first or second rating, and show the charts it counts
 - [x] Share your profile or your rating as a picture: copy or save it on a computer; on Android, share it, or save it from Android 11 on
 - [x] See where you stand: clears by star level, by hits per second and by BPM, and the charts closest to their next crown; add the charts to work on to a set

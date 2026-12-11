@@ -49,6 +49,7 @@ export {
   type HistoryStore,
   KEPT_COSTUME_HISTORY,
   KEPT_FOLDER_HISTORY,
+  KEPT_MY_PAGE_COUNTS,
   KEPT_RATING_HISTORY,
   KEPT_RECENT_PLAYS,
   KEPT_SCORE_CHANGES,
@@ -62,6 +63,12 @@ export {
   type ScoresStore,
 } from "./kept-things";
 export { LIVE_CHECKED_WRITES, type WritePlatform } from "./live-checked-writes";
+export {
+  createMyPageCounts,
+  type MyPageCountsKept,
+  readMyPageCounts,
+  withMyPageCounts,
+} from "./my-page-counts";
 export { openCostumeEditor } from "./open-costume-editor";
 export { openTitleEditor } from "./open-title-editor";
 export { offeredOf, offerKey, type PictureReadState } from "./picture-requests";

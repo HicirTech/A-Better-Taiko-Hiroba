@@ -334,6 +334,7 @@ them by hand, delete the `pictures` folder, or clear the Android app's data.
 | Rating history | `rating-history.json` | `abth-rating-history` |
 | Costume history | `costume-history.json` | `abth-costume-history` |
 | Favourites folder history | `folder-history.json` | `abth-folder-history` |
+| Crowns and score ranks as my page counted them lately | `my-page-counts.json` | `abth-my-page-counts` |
 | What the pipelines did | `pipelines` | `abth-pipelines` |
 | Note densities | `densities` | `abth-densities` |
 | Charts drawn on the device | `drawn-charts` | `abth-drawn-charts` |
@@ -352,7 +353,8 @@ Data that does not read is never written over: a save first keeps it aside, as
 The page's own storage (`localStorage`) holds, on both platforms:
 
 - the settings: `abth.locale`, `abth.theme`, `abth.themeMode`, `abth.shownDifficulty`,
-  `abth.scoresSort`, `abth.chartSource` and `abth.ratingSystem`;
+  `abth.scoresSort`, `abth.chartSource`, `abth.ratingSystem`, `abth.todaysChange` and
+  `abth.dayStart`;
 - the page last shown, `abth.page`, the song searches, `abth.songSearches`, and the tips seen,
   `abth.tipsSeen`;
 - the favourite sets, `abth.favoriteSets`, with sets that do not read kept aside in

@@ -203,6 +203,12 @@ export const zhHans: Messages = {
   "settings.startingRating": "默认 Rating",
   "settings.startingRatingHint":
     "打开 Rating 页时显示这一版，自我认知的推荐也按它计算；页面顶部的切换可以改看另一版，离开页面后恢复。",
+  "settings.overview": "概览",
+  "settings.todaysChange": "今日增减",
+  "settings.todaysChangeHint":
+    "在概览和它的分享图片里，每个王冠和成绩排名显示从一天开始以来的增减。",
+  "settings.dayStart": "一天的开始",
+  "settings.dayStartHint": "今日增减从这个时间开始计算，按本设备的时区。",
   "settings.appearance": "外观",
   "settings.theme": "主题",
   "settings.theme.default": "默认",
@@ -286,6 +292,8 @@ export const zhHans: Messages = {
   "tips.overview.songSearch":
     "找歌打开时，同样按住 6 秒，重新读取 taiko.wiki 的歌曲列表，就能找到新加的歌。",
   "tips.overview.share": "这个按钮把你的资料做成图片分享。",
+  "tips.overview.todaysChange":
+    "每个成绩排名和王冠的数字右上角显示今天的增减。一天从几点开始、显示还是隐藏，都可以在设置里改。",
   "tips.scores.readEvery.touch": "往下拉并按住 6 秒，重新读取全部成绩。",
   "tips.scores.readEvery.mouse": "按住这个箭头 6 秒，重新读取全部成绩。",
   "tips.scores.row.touch": "长按一行，把这首歌加入套装。",
@@ -324,6 +332,9 @@ export const zhHans: Messages = {
   "panel.ranks": "成绩排名",
   "panel.countOf": "{count}（共 {total}）",
   "panel.countTitle": "{name}：{count}（共 {total}）",
+  "panel.since": "自 {time} 起",
+  "panel.changeToday": "今天 {change}",
+  "panel.changeSince": "自 {time} 起 {change}",
   "know.ladder": "各星级的通关情况",
   "know.never": "未游玩",
   "know.tried": "玩过但未通关",
