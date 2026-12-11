@@ -32,6 +32,7 @@ export interface Tip {
 const READ_AGAIN = ["#read-again"];
 const AT_THE_TOP: readonly string[] = [];
 const FIRST_CARD = "#know-yourself-page .MuiCard-root";
+const FIRST_SCORE = ['#scores-list > li[data-index="0"]'];
 /** The first set in the drawer, or the drawer where there is none yet. */
 const FIRST_SET = ["#favorites-item-set-0", "#favorites-drawer"];
 const both = (at: readonly string[], words: PlainMessageKey) => ({
@@ -114,14 +115,20 @@ export const TIPS: readonly Tip[] = [
     id: "scores.row",
     page: "scores",
     since: "0.7.0",
-    touch: { at: ['#scores-list > li[data-index="0"]'], words: "tips.scores.row.touch" },
-    mouse: { at: ['#scores-list > li[data-index="0"]'], words: "tips.scores.row.mouse" },
+    touch: { at: FIRST_SCORE, words: "tips.scores.row.touch" },
+    mouse: { at: FIRST_SCORE, words: "tips.scores.row.mouse" },
   },
   {
     id: "scores.filters",
     page: "scores",
     since: "0.7.0",
     touch: { at: ["#scores-difficulty"], words: "tips.scores.filters" },
+  },
+  {
+    id: "scores.details",
+    page: "scores",
+    since: "0.10.0",
+    touch: { at: FIRST_SCORE, words: "tips.scores.details" },
   },
   {
     id: "rating.system",

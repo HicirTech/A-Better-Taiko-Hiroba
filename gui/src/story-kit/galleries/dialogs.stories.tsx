@@ -7,7 +7,6 @@ import * as ReadPicturesDialog from "../../read-again/read-pictures-dialog.stori
 import * as AddToSetDialog from "../../scores/add-to-set-dialog.stories";
 import * as ReadEveryDialog from "../../scores/read-every-dialog.stories";
 import * as ChartViewer from "../../songs/chart-viewer.stories";
-import * as ScoreDetails from "../../songs/score-details.stories";
 import * as SetNameDialog from "../../songs/set-name-dialog.stories";
 import * as SongDetails from "../../songs/song-details.stories";
 import * as ChoiceDialog from "../../ui/choice-dialog.stories";
@@ -54,7 +53,6 @@ const meta = {
           story: FolderHistoryDialog.Folders,
         },
         { name: "SongPicker", meta: SongPicker.default, story: SongPicker.PickOne },
-        { name: "ScoreDetails", meta: ScoreDetails.default, story: ScoreDetails.Chart },
         { name: "SongDetails", meta: SongDetails.default, story: SongDetails.Song },
         { name: "ChartViewer", meta: ChartViewer.default, story: ChartViewer.Chart },
       ]}

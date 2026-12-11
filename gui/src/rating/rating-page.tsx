@@ -13,16 +13,16 @@ import type { PictureLane } from "../pictures/picture-lane";
 import type { SystemShare } from "../platform";
 import { changeWords, ratingFormats } from "../shared/rating-data/rating-formats";
 import { NONE_RATED, RATING_SYSTEMS } from "../shared/rating-data/rating-systems";
-import { listedOf } from "../shared/scores/score-order";
 import type { ScoresState } from "../shared/scores/use-scores";
 import type { ProfileView } from "../shared/session-port";
+import { LEVEL_DIFFICULTY } from "../shared/song-catalogue/genre-look";
 import type { SongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
 import { SnapshotButton } from "../snapshots/snapshot-button";
 import { useRemovedNote } from "../songs/removed-song";
-import { ScoreDetails } from "../songs/score-details";
+import { SongDetails, type SongDetailsSetting } from "../songs/song-details";
+import { useSongDetails } from "../songs/use-song-details";
 import { ChoiceToggles } from "../ui/choice-toggles";
 import { FrameTop, PAGE_HEIGHT } from "../ui/frame-top";
-import type { ModalLook } from "../ui/large-modal";
 import { LoadFailed, ReadFailureAlert } from "../ui/read-failure-alert";
 import { StatusNote } from "../ui/status-note";
 import { RatedList } from "./rated-list";
@@ -54,15 +54,17 @@ export function RatingPage({
   lane,
   profile,
   share,
+  songDetails,
   wide,
   touchFirst,
-  modalLook,
   i18n,
 }: {
   readonly scores: ScoresState;
   readonly ratingData: RatingDataState;
   /** taiko.wiki's song list: the names in the player's language. */
   readonly catalogue: SongCatalogue;
+  /** How a rated chart opens its song's details, on its scores. */
+  readonly songDetails: SongDetailsSetting;
   readonly lane: PictureLane;
   /** The player my page was read for: a picture to share stands on their plate. */
   readonly profile: ProfileView | null;
@@ -71,15 +73,14 @@ export function RatingPage({
   readonly wide: boolean;
   /** A touch screen: a pull reads. */
   readonly touchFirst: boolean;
-  readonly modalLook: ModalLook;
   readonly i18n: Translator;
 }) {
   const { t, locale } = i18n;
-  const { view, reading, song, failure, readSong } = scores;
+  const { view, reading, failure } = scores;
   const { data, system, history } = ratingData;
-  const [opened, setOpened] = useState<string | null>(null);
   // The picked record's time; none follows the newest.
   const [picked, setPicked] = useState<string | null>(null);
+  const details = useSongDetails(catalogue.songs);
   const removedNote = useRemovedNote("rating-removed-note", i18n);
   const formats = useMemo(() => ratingFormats(locale, system), [locale, system]);
   const rated = useMemo(
@@ -121,7 +122,6 @@ export function RatingPage({
 
   const { total, skills } = ratingAndSkills(shown, t);
   const charts = shown?.charts ?? [];
-  const openedScore = opened === null ? undefined : scoreOf.get(opened);
   const settled = view !== null && !reading && failure === null;
   // ISO times, so the newest is the greatest.
   const readAt = (view?.scores ?? []).reduce(
@@ -142,7 +142,7 @@ export function RatingPage({
       onOpen={(chart) =>
         scoreOf.get(chartKey(chart))?.removed === true
           ? removedNote.tell()
-          : setOpened(chartKey(chart))
+          : details.open(chart.songNo, LEVEL_DIFFICULTY[chart.level], "scores")
       }
     />
   );
@@ -269,16 +269,11 @@ export function RatingPage({
         )}
         {list("rating-best", "rating.best", charts.slice(0, COUNTED))}
         {list("rating-next", "rating.next", charts.slice(COUNTED, COUNTED * 2))}
-        <ScoreDetails
-          listed={openedScore === undefined ? null : listedOf(openedScore, catalogue, locale)}
-          lane={lane}
-          reading={reading}
-          readingSong={song !== null && song.songNo === openedScore?.songNo}
-          touchFirst={touchFirst}
-          modalLook={modalLook}
-          i18n={i18n}
-          onReadSong={(score) => void readSong(score)}
-          onClose={() => setOpened(null)}
+        <SongDetails
+          {...songDetails}
+          opened={details.opened}
+          song={details.song}
+          onClose={details.close}
         />
         {removedNote.note}
       </Stack>

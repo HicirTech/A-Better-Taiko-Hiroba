@@ -24,6 +24,7 @@ export const songDetailsOf = (data: PageData): SongDetailsSetting => ({
   modalLook: data.modalLook,
   chartSource: data.chartSource,
   shownDifficulty: data.shownDifficulty,
+  scores: data.scores,
   i18n: data.i18n,
 });
 

@@ -8,6 +8,7 @@ export const MENU_INSET_PX = 8;
 export const TOP_BAND_PX = 64;
 export const PAGE_BOTTOM_PX = 32;
 export const SAFE_TOP = "env(safe-area-inset-top, 0px)";
+export const SAFE_BOTTOM = "env(safe-area-inset-bottom, 0px)";
 export const BELOW_TOP_BAND = `calc(${TOP_BAND_PX}px + ${SAFE_TOP})`;
 /** The window's room for a page: below the top band and above the frame's bottom room. */
 export const PAGE_HEIGHT = `calc(100vh - ${TOP_BAND_PX + PAGE_BOTTOM_PX}px)`;

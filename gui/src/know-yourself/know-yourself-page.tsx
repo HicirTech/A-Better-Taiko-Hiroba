@@ -5,7 +5,6 @@ import { useCallback, useMemo, useState } from "react";
 import type { PictureLane } from "../pictures/picture-lane";
 import type { SystemToast } from "../platform";
 import { ratingFormats } from "../shared/rating-data/rating-formats";
-import { listedOf } from "../shared/scores/score-order";
 import type { ScoresState } from "../shared/scores/use-scores";
 import type { ListedChartsView, ShownSong } from "../shared/session-port";
 import { SET_SONG_LIMIT } from "../shared/sets/favorite-sets";
@@ -22,7 +21,6 @@ import {
 import { resolveSong } from "../shared/song-catalogue/song-look";
 import type { SongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
 import { useRemovedNote } from "../songs/removed-song";
-import { ScoreDetails } from "../songs/score-details";
 import { SetNameDialog } from "../songs/set-name-dialog";
 import { SongDetails, type SongDetailsSetting } from "../songs/song-details";
 import { SongListFailed } from "../songs/song-list-failed";
@@ -76,7 +74,7 @@ export function KnowYourselfPage({
   readonly catalogue: SongCatalogue;
   /** The rating the charts to play next are picked by. */
   readonly rating: SuggestedBy;
-  /** How a chart never played opens its song's details. */
+  /** How a chart opens its song's details: on its scores where played, else on the song. */
   readonly songDetails: SongDetailsSetting;
   readonly lane: PictureLane;
   /** The sets kept on this device, which a row's songs can go into. */
@@ -91,11 +89,10 @@ export function KnowYourselfPage({
   readonly i18n: Translator;
 }) {
   const { t, number, locale } = i18n;
-  const { view, reading, song, failure, readSong } = scores;
+  const { view, reading, failure } = scores;
   const [shown, setShown] = useState(shownDifficulty);
   const [opened, setOpened] = useState<string | null>(null);
-  const [details, setDetails] = useState<string | null>(null);
-  const songOpened = useSongDetails(catalogue.songs);
+  const details = useSongDetails(catalogue.songs);
   const toSet = useAddToSet<readonly string[]>(keptSets, i18n);
   const { adding } = toSet;
   const removedNote = useRemovedNote("know-removed-note", i18n);
@@ -144,9 +141,9 @@ export function KnowYourselfPage({
     chart.removed
       ? removedNote.tell
       : scoreOf.has(chartKey(chart))
-        ? () => setDetails(chartKey(chart))
+        ? () => details.open(chart.songNo, chart.difficulty, "scores")
         : catalogue.songs.has(chart.songNo)
-          ? () => songOpened.open(chart.songNo, chart.difficulty)
+          ? () => details.open(chart.songNo, chart.difficulty, "song")
           : undefined;
   const chartList: PageParts["chartList"] = (id, charts, note) => (
     <ChartList
@@ -192,7 +189,6 @@ export function KnowYourselfPage({
     chartList,
   };
 
-  const openedScore = details === null ? undefined : scoreOf.get(details);
   const settled = view !== null && !reading && failure === null;
   const difficulties = SHOWN_DIFFICULTIES.map((difficulty) => ({
     value: difficulty,
@@ -262,22 +258,11 @@ export function KnowYourselfPage({
           </Stack>
         </>
       )}
-      <ScoreDetails
-        listed={openedScore === undefined ? null : listedOf(openedScore, catalogue, locale)}
-        lane={lane}
-        reading={reading}
-        readingSong={song !== null && song.songNo === openedScore?.songNo}
-        touchFirst={touchFirst}
-        modalLook={modalLook}
-        i18n={i18n}
-        onReadSong={(score) => void readSong(score)}
-        onClose={() => setDetails(null)}
-      />
       <SongDetails
         {...songDetails}
-        song={songOpened.song}
-        difficulty={songOpened.difficulty}
-        onClose={songOpened.close}
+        opened={details.opened}
+        song={details.song}
+        onClose={details.close}
       />
       {removedNote.note}
       {adding !== null && (

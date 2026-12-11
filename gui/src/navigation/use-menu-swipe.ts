@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { BackClosersContext } from "../ui/back-closers";
 import { pointOf } from "../ui/pull-gesture";
 import { swipeStarted } from "../ui/swipe-gesture";
-import { inTextField, useSwipe } from "../ui/use-swipe";
+import { inTextField, inTurnedPages, useSwipe } from "../ui/use-swipe";
 
 export interface MenuSwipeProps {
   /** Whether the screen is touch-first: only there does a swipe open or close the menu. */
@@ -24,6 +24,7 @@ export function useMenuSwipe({ active, open, onOpenChange }: MenuSwipeProps): vo
             menuOpen: open,
             windowWidthPx: window.innerWidth,
             claimed: closers.isOpen() || inTextField(event.target),
+            edgeOnly: inTurnedPages(event.target),
           });
     },
     onReached: (swipe) => onOpenChange(swipe.direction === "right"),
