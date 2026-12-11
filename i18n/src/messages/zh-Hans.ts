@@ -308,6 +308,8 @@ export const zhHans: Messages = {
   "tips.scores.row.mouse": "右键一行，把这首歌加入套装。",
   "tips.scores.filters": "筛选按钮这一行可以左右滑。",
   "tips.scores.details": "谱面详情里也有这首歌的页面：左右滑动，在成绩和歌曲详情之间切换。",
+  "tips.scores.chartSave.touch": "在详情里打开谱面图片，长按它可以保存或分享。",
+  "tips.scores.chartSave.mouse": "在详情里打开谱面图片，按右键可以保存或复制。",
   "tips.rating.system": "在这里切换 OurTaiko V1 和 V2。",
   "tips.rating.share": "这个按钮把 Rating 做成图片分享。",
   "tips.rating.records": "拖动这里，可以查看以前某次记录时的 Rating，以及它比前一次的变化。",
