@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createTranslator } from "@abth/i18n";
-import { cleanup, render, waitFor } from "@testing-library/react/pure";
+import { act, cleanup, render, waitFor } from "@testing-library/react/pure";
 import { createElement } from "react";
 
 import { BackgroundReadNote } from "../src/read-again/background-read-note";
@@ -32,6 +32,9 @@ describe("the note of a read behind what the device kept", () => {
 
     rerender(note(false));
 
-    await waitFor(() => expect(shown()).toBeNull(), { timeout: 3000 });
+    // Not `expect(shown())`: a failed poll would print the whole element, which takes seconds.
+    await waitFor(() => expect(shown()?.id ?? null).toBeNull(), { timeout: 3000 });
+    // The last commit queues a task; it must run before the document goes.
+    await act(async () => {});
   });
 });
