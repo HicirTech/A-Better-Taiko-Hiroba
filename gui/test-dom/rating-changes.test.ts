@@ -93,11 +93,17 @@ describe("a record's charts against the record before", () => {
     const marks = charts.map(
       ({ songNo }) =>
         container.querySelector(
-          `[data-song-no="${songNo}"] .rating-lead .rating-change .MuiChip-label`,
+          `[data-song-no="${songNo}"] .rating-value-line .rating-change .MuiChip-label`,
         )?.textContent ?? null,
     );
 
     expect(marks).toEqual(["New", "Out", "+0.12", "-0.05", null]);
+    const line = (songNo: string) =>
+      container.querySelector(`[data-song-no="${songNo}"] .rating-value-line`);
+    expect(line("1")?.firstElementChild?.className).toBe("rating-change");
+    expect(line("1")?.lastElementChild?.className).toBe("rating-value");
+    expect(line("5")?.children).toHaveLength(1);
+    expect(container.querySelectorAll(".rating-change")).toHaveLength(4);
   });
 });
 
