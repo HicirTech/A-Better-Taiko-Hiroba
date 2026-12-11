@@ -43,8 +43,6 @@ export interface LegendItemProps {
   readonly place: { readonly row: number; readonly column: number } | null;
   /** Centred at this height in its list, where a chart beside it says where each item stands. */
   readonly top?: number;
-  /** Only its figure, with no icon or dot, where the bars under the chart name it. */
-  readonly figureOnly?: boolean;
   readonly lane: PictureLane;
   /** Where a long-press names the item by the shell's Toast, in place of the hover's tooltip. */
   readonly toast: SystemToast | undefined;
@@ -62,17 +60,11 @@ export function LegendItem({
   order,
   place,
   top,
-  figureOnly = false,
   lane,
   toast,
 }: LegendItemProps) {
   const iconBox = useRef<HTMLSpanElement>(null);
-  const picture = viewOf(
-    usePicture(lane, figureOnly ? null : icon, iconBox, {
-      ...IN_THE_WINDOW,
-      order,
-    }),
-  );
+  const picture = viewOf(usePicture(lane, icon, iconBox, { ...IN_THE_WINDOW, order }));
   const held = nameByLongPress(name, toast);
   const longPress = useLongPress(held !== null, held ?? NOTHING);
   const item = (
@@ -104,56 +96,49 @@ export function LegendItem({
         },
       }}
     >
-      {!figureOnly && (
-        <Box
-          ref={iconBox}
-          component="span"
-          aria-hidden
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-            height: ICON_HEIGHT_PX,
-            ...(top !== undefined
-              ? { width: COLUMN_ICON_PX }
-              : {
-                  aspectRatio:
-                    picture !== null
-                      ? picture.width / picture.height
-                      : icon === null
-                        ? undefined
-                        : RESERVED_RATIO[icon.kind],
-                }),
-          }}
-        >
-          {picture === null ? (
-            <Box
-              component="span"
-              sx={{
-                width: DOT_PX,
-                height: DOT_PX,
-                borderRadius: "50%",
-                background: colour,
-              }}
-            />
-          ) : (
-            <Box
-              component="img"
-              src={picture.src}
-              alt=""
-              draggable={false}
-              sx={{
-                display: "block",
-                width: 1,
-                height: 1,
-                objectFit: "contain",
-                pointerEvents: "none",
-              }}
-            />
-          )}
-        </Box>
-      )}
+      <Box
+        ref={iconBox}
+        component="span"
+        aria-hidden
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+          height: ICON_HEIGHT_PX,
+          ...(top !== undefined
+            ? { width: COLUMN_ICON_PX }
+            : {
+                aspectRatio:
+                  picture !== null
+                    ? picture.width / picture.height
+                    : icon === null
+                      ? undefined
+                      : RESERVED_RATIO[icon.kind],
+              }),
+        }}
+      >
+        {picture === null ? (
+          <Box
+            component="span"
+            sx={{ width: DOT_PX, height: DOT_PX, borderRadius: "50%", background: colour }}
+          />
+        ) : (
+          <Box
+            component="img"
+            src={picture.src}
+            alt=""
+            draggable={false}
+            sx={{
+              display: "block",
+              width: 1,
+              height: 1,
+              objectFit: "contain",
+              pointerEvents: "none",
+            }}
+          />
+        )}
+      </Box>
       <Box component="span" sx={{ display: "inline-flex", alignItems: "flex-start", gap: 0.25 }}>
         <Typography id={`${id}-percent`} component="span" variant="body2">
           {figure}

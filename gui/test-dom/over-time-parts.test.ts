@@ -46,11 +46,10 @@ describe("a stack's bands and legend", () => {
   });
 
   test("name each layer with a segment at the day chosen, its id the card's", () => {
-    const legend = stackedLegend(STACK, POINTS, "count", true, PARTS)(1, [10, 20]);
+    const legend = stackedLegend(STACK, POINTS, "count", PARTS)(1, [10, 20]);
     expect(isValidElement(legend) && legend.type === ShareLegend).toBe(true);
     expect(isValidElement(legend) && legend.props).toMatchObject({
       shows: "count",
-      figuresOnly: true,
       tops: [10, 20],
       items: [
         { ...GOLD, id: "card-gold", count: 4 },
@@ -62,7 +61,7 @@ describe("a stack's bands and legend", () => {
   });
 
   test("say nothing for a day with no reading", () => {
-    expect(stackedLegend(STACK, POINTS, "percent", false, PARTS)(2, [])).toBeNull();
+    expect(stackedLegend(STACK, POINTS, "percent", PARTS)(2, [])).toBeNull();
   });
 });
 

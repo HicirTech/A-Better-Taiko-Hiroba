@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 import type { CatalogueSong } from "@abth/core";
 import { chart, song } from "../../core/test/song-fixtures";
 import {
-  chartsShown,
   isCleared,
   isTried,
   knownCharts,
+  panelCharts,
   shownAt,
 } from "../src/know-yourself/known-charts";
 import type { ListedChart, ListedChartsView } from "../src/shared/session-port";
@@ -97,18 +97,27 @@ describe("shownAt", () => {
   });
 });
 
-describe("chartsShown", () => {
+describe("panelCharts", () => {
   const levels: ListedChart["level"][] = [3, 4, 5];
   const listed = viewOf(
     levels.flatMap((level) => [listedChart("1001", level), listedChart("1002", level)]),
     { 1001: "曲", 1002: "【双打】曲" },
   );
-  const at = (shown: "hard" | "oni") =>
-    chartsShown(listed, new Map(), shown).map(({ songNo, level }) => `${songNo}/${level}`);
+  const at = (countLevel: number) =>
+    panelCharts(listed, new Map(), countLevel).map(({ songNo, level }) => `${songNo}/${level}`);
 
-  test("keeps the charts of the difficulty shown, double-play songs aside", () => {
-    expect(at("oni")).toEqual(["1001/4", "1001/5"]);
-    expect(at("hard")).toEqual(["1001/3"]);
+  test("keeps Extreme with its inner chart for the panel's default, double-play songs aside", () => {
+    expect(at(5)).toEqual(["1001/4", "1001/5"]);
+  });
+
+  test("keeps one level where the panel's number names one", () => {
+    expect(at(3)).toEqual(["1001/3"]);
+    expect(at(4)).toEqual(["1001/4"]);
+  });
+
+  test("takes a number no difficulty has as the default", () => {
+    expect(at(0)).toEqual(at(5));
+    expect(at(9)).toEqual(at(5));
   });
 });
 

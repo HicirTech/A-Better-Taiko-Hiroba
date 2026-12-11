@@ -24,7 +24,7 @@ const FAILING: SystemShare = {
   hand: () => Promise.reject(new Error("story=failed")),
 };
 
-const button = (share: SystemShare, globals: StoryGlobals) => {
+const button = (share: SystemShare, globals: StoryGlobals, changes: typeof CHANGES = CHANGES) => {
   const i18n = i18nOf(globals);
   return (
     <SnapshotButton
@@ -38,7 +38,7 @@ const button = (share: SystemShare, globals: StoryGlobals) => {
           profile={STORY_PROFILE}
           change={null}
           charts={STORY_KNOWN}
-          changes={CHANGES}
+          changes={changes}
           lane={lane}
           i18n={i18n}
         />
@@ -58,6 +58,11 @@ type Story = StoryObj<typeof meta>;
 
 /** The desktop's: a menu of the clipboard and a file. Save picture downloads the picture made. */
 export const CopyOrSave: Story = {};
+
+/** Scores read on one day only: the picture has the two legends and no charts. */
+export const OnOneDay: Story = {
+  render: (_args, { globals }) => button(STORY_COPY_OR_SAVE, globals, []),
+};
 
 export const MenuOpen: Story = { play: () => press("#story-share") };
 
