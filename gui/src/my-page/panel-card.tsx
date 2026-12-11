@@ -50,6 +50,12 @@ const noteOf = (since: string | null, items: readonly ShareItem[], { t, dateTime
     ? undefined
     : t("panel.since", { time: dateTime(since) });
 
+/** What stands under each block's heading in the picture, in place of its bar. */
+interface PictureCharts {
+  readonly ranks: ReactNode;
+  readonly crowns: ReactNode;
+}
+
 export function PanelCard({
   crowns,
   ranks,
@@ -57,7 +63,7 @@ export function PanelCard({
   lane,
   toast,
   i18n,
-  above,
+  picture,
 }: {
   crowns: ProfileView["crowns"];
   ranks: ProfileView["panel"]["ranks"];
@@ -66,8 +72,8 @@ export function PanelCard({
   lane: PictureLane;
   toast: SystemToast | undefined;
   i18n: Translator;
-  /** What stands over each block: the blocks then go in `PANEL_COLUMNS`, not one above the other. */
-  above?: { readonly ranks: ReactNode; readonly crowns: ReactNode } | undefined;
+  /** In the picture: counts, no bars, and the blocks in two columns where there are charts. */
+  picture?: { readonly charts: PictureCharts | null } | undefined;
 }) {
   const { t } = i18n;
   const since = change?.since ?? null;
@@ -95,6 +101,7 @@ export function PanelCard({
       heading={t("panel.ranks")}
       note={noteOf(since, rankItems, i18n)}
       items={rankItems}
+      picture={picture && { chart: picture.charts?.ranks }}
       lane={lane}
       toast={toast}
       i18n={i18n}
@@ -106,12 +113,13 @@ export function PanelCard({
       heading={t("crowns.heading")}
       note={noteOf(since, crownItems, i18n)}
       items={crownItems}
+      picture={picture && { chart: picture.charts?.crowns }}
       lane={lane}
       toast={toast}
       i18n={i18n}
     />
   );
-  if (above === undefined) {
+  if ((picture?.charts ?? null) === null) {
     return (
       <Stack id="panel" spacing={3}>
         {ranksBlock}
@@ -121,14 +129,8 @@ export function PanelCard({
   }
   return (
     <Box id="panel" sx={PANEL_COLUMNS}>
-      <Stack spacing={3}>
-        {above.ranks}
-        {ranksBlock}
-      </Stack>
-      <Stack spacing={3}>
-        {above.crowns}
-        {crownsBlock}
-      </Stack>
+      {ranksBlock}
+      {crownsBlock}
     </Box>
   );
 }
