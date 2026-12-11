@@ -361,6 +361,7 @@ export function AreaChart({
   format,
   dateOf,
   legend,
+  rows = bands.length,
 }: {
   readonly id: string;
   readonly label: string;
@@ -373,6 +374,8 @@ export function AreaChart({
   readonly dateOf: (at: number) => string;
   /** The bands' labels at the time at a place, each centred at its top, in the bands' order; none leaves the chart its own size. */
   readonly legend?: ((place: number, tops: readonly number[]) => ReactNode) | undefined;
+  /** How many label rows the chart makes room for, where another chart beside it has more bands. */
+  readonly rows?: number;
 }) {
   const { palette } = useTheme();
   const { first, span } = timeSpan(times);
@@ -392,7 +395,7 @@ export function AreaChart({
       scale={chartScale(0, Math.max(...counts.map((row) => total(row))))}
       format={format}
       dateOf={dateOf}
-      plotPx={legend === undefined ? PLOT_PX : Math.max(PLOT_PX, bands.length * LABEL_ROW_PX)}
+      plotPx={legend === undefined ? PLOT_PX : Math.max(PLOT_PX, rows * LABEL_ROW_PX)}
       rightPx={legend === undefined ? RIGHT_PX : LABELS_PX + LABELS_GAP_PX}
       side={legend && ((frame, chosen) => legend(chosen, topsOf(frame, chosen)))}
     >

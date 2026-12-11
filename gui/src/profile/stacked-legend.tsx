@@ -29,11 +29,12 @@ export const stackedBands = <K extends string | number>({
 }: Stack<K>): AreaBand[] =>
   layers.map((layer) => ({ id: String(layer), colour: segmentOf(layer)?.colour ?? "" }));
 
-/** The legend at the chart's right: each layer named, with its value on the day chosen. */
+/** The legend at the chart's right: each layer's value on the day chosen, named unless `figuresOnly`. */
 export function stackedLegend<K extends string | number>(
   { id, layers, segmentOf }: Stack<K>,
   points: readonly { readonly value: Readonly<Record<K, number>> }[],
   shows: "percent" | "count",
+  figuresOnly: boolean,
   { lane, toast, i18n }: LegendParts,
 ): (place: number, tops: readonly number[]) => ReactNode {
   return (place, tops) => {
@@ -41,6 +42,7 @@ export function stackedLegend<K extends string | number>(
     return point === undefined ? null : (
       <ShareLegend
         shows={shows}
+        figuresOnly={figuresOnly}
         tops={tops}
         items={layers.flatMap((layer) => {
           const segment = segmentOf(layer);

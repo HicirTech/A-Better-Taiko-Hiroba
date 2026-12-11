@@ -38,15 +38,18 @@ export function CrownsOverTimeChart({
   points,
   showNever,
   parts,
-  withLegend = true,
+  legend = "named",
+  rows,
 }: {
   /** Its card's: the chart is `<id>-area`, each legend item `<id>-<crown>`. */
   readonly id: string;
   readonly points: CrownPoints;
   readonly showNever: boolean;
   readonly parts: LegendParts;
-  /** False where a bar's legend names the same crowns. */
-  readonly withLegend?: boolean;
+  /** "figures" where a bar's legend names the same crowns: the counts alone. */
+  readonly legend?: "named" | "figures";
+  /** Label rows to make room for, to stand as tall as a chart with more bands. */
+  readonly rows?: number;
 }) {
   const { i18n } = parts;
   const { t, number, date } = i18n;
@@ -66,7 +69,8 @@ export function CrownsOverTimeChart({
       counts={points.map(({ value }) => shown.map((crown) => value[crown]))}
       format={number}
       dateOf={date}
-      legend={withLegend ? stackedLegend(stack, points, "count", parts) : undefined}
+      {...(rows !== undefined && { rows })}
+      legend={stackedLegend(stack, points, "count", legend === "figures", parts)}
     />
   );
 }
@@ -76,14 +80,17 @@ export function RanksOverTimeChart({
   id,
   points,
   parts,
-  withLegend = true,
+  legend = "named",
+  rows,
 }: {
   /** Its card's: the chart is `<id>-area`, each legend item `<id>-<rank>`. */
   readonly id: string;
   readonly points: RankPoints;
   readonly parts: LegendParts;
-  /** False where a bar's legend names the same ranks. */
-  readonly withLegend?: boolean;
+  /** "figures" where a bar's legend names the same ranks: the percents alone. */
+  readonly legend?: "named" | "figures";
+  /** Label rows to make room for, to stand as tall as a chart with more bands. */
+  readonly rows?: number;
 }) {
   const { i18n } = parts;
   const { t, date, locale } = i18n;
@@ -106,7 +113,8 @@ export function RanksOverTimeChart({
       })}
       format={(value) => percent.format(value / 100)}
       dateOf={date}
-      legend={withLegend ? stackedLegend(stack, points, "percent", parts) : undefined}
+      {...(rows !== undefined && { rows })}
+      legend={stackedLegend(stack, points, "percent", legend === "figures", parts)}
     />
   );
 }

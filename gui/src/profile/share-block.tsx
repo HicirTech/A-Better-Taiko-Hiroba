@@ -115,6 +115,7 @@ export function ShareLegend({
   items,
   shows = "percent",
   tops,
+  figuresOnly = false,
   lane,
   toast,
   i18n,
@@ -124,6 +125,8 @@ export function ShareLegend({
   shows?: "percent" | "count";
   /** Each item centred at its height, in a column as tall as its parent, beside a chart. */
   tops?: readonly number[];
+  /** Each item's figure alone, without its icon. */
+  figuresOnly?: boolean;
   lane: PictureLane;
   toast: SystemToast | undefined;
   i18n: Translator;
@@ -158,6 +161,7 @@ export function ShareLegend({
           order={order}
           place={places[order] ?? null}
           {...(tops?.[order] !== undefined && { top: tops[order] })}
+          figureOnly={figuresOnly}
           lane={lane}
           toast={toast}
         />

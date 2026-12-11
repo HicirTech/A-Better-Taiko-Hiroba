@@ -57,8 +57,17 @@ describe("todaysChangeOf", () => {
     });
   });
 
-  test("shows nothing on the first day, with no read before the day's first", () => {
-    expect(todaysChangeOf(NOON, [MORNING, NOON], AFTER_NOON, 8)).toBeNull();
+  test("on a first day with several reads, counts from the day's first read", () => {
+    expect(todaysChangeOf(NOON, [MORNING, NOON], AFTER_NOON, 8)).toEqual({
+      crowns: { silver: -1, gold: 1, donderful: 0 },
+      ranks: { ...NO_RANK_CHANGE, 4: -1, 5: 1 },
+      since: null,
+    });
+  });
+
+  test("shows nothing where the day's first read has nothing before it and none after", () => {
+    expect(todaysChangeOf(MORNING, [MORNING], AFTER_NOON, 8)).toBeNull();
+    expect(todaysChangeOf(MORNING, [], AFTER_NOON, 8)).toBeNull();
   });
 
   test("shows nothing for a profile read before the day began", () => {
