@@ -21,23 +21,31 @@ const FOUR_COLUMNS = {
   columnGap: 2,
 } as const;
 // As wide as V2's widest constant line, "Const. 15.50", so a row reads the same in either rating.
+const FIGURES_MIN_PX = 72;
+// The widest mark and its gap: every row of a list with marks keeps it, so the rows stay in line.
+const MARK_ROOM_PX = 56;
+const FIGURES = {
+  minWidth: FIGURES_MIN_PX,
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "flex-end",
+  justifyContent: "center",
+} as const;
 const LEAD = {
   flexShrink: 0,
   display: "flex",
   alignItems: "center",
   gap: 0.5,
-  "& .rating-figures": {
-    minWidth: 72,
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-end",
-    justifyContent: "center",
-  },
-  // A chip stands left of the figure in its line and takes room only where a row has one.
+  "& .rating-figures": FIGURES,
+  // A mark stands just left of its figure, in the figure's own line.
   "& .rating-value-line": { display: "flex", alignItems: "center", gap: 0.5, flexShrink: 0 },
   "& .rating-change": { display: "inline-flex", flexShrink: 0 },
   "& .rating-value": { typography: "figure" },
   "& .rating-meta": { color: "text.secondary", fontSize: textSize("caption"), lineHeight: 1.35 },
+} as const;
+const MARKED_LEAD = {
+  ...LEAD,
+  "& .rating-figures": { ...FIGURES, minWidth: FIGURES_MIN_PX + MARK_ROOM_PX },
 } as const;
 
 export interface RatedListProps {
@@ -73,6 +81,11 @@ export function RatedList({
   changes,
   onOpen,
 }: RatedListProps) {
+  const chipOf = (chart: ChartRating) => {
+    const change = changes?.get(chartKey(chart));
+    return change === undefined ? null : changeChip(change, formats, i18n.t);
+  };
+  const marked = charts.some((chart) => chipOf(chart) !== null);
   return (
     charts.length > 0 && (
       <Box component="section" aria-labelledby={`${id}-heading`}>
@@ -88,7 +101,8 @@ export function RatedList({
                   key={chartKey(chart)}
                   chart={chart}
                   score={score}
-                  change={changes?.get(chartKey(chart))}
+                  chip={chipOf(chart)}
+                  marked={marked}
                   catalogue={catalogue}
                   lane={lane}
                   order={index}
@@ -124,7 +138,8 @@ function changeChip(
 function RatedRow({
   chart,
   score,
-  change,
+  chip,
+  marked,
   catalogue,
   lane,
   order,
@@ -134,8 +149,10 @@ function RatedRow({
 }: {
   readonly chart: ChartRating;
   readonly score: ScoreView;
-  /** How it moved from the record before. */
-  readonly change: ChartChange | undefined;
+  /** The words of its move from the record before; none where it did not move. */
+  readonly chip: string | null;
+  /** Some row of its list has a mark, so this one keeps room for one too. */
+  readonly marked: boolean;
   readonly catalogue: SongCatalogue;
   readonly lane: PictureLane;
   readonly order: number;
@@ -145,7 +162,6 @@ function RatedRow({
 }) {
   const { t, locale } = i18n;
   const listed = listedOf(score, catalogue, locale);
-  const chip = change === undefined ? null : changeChip(change, formats, t);
   return (
     <PlayRow
       play={score}
@@ -160,7 +176,7 @@ function RatedRow({
       data-song-no={score.songNo}
       data-level={score.level}
       lead={
-        <Box component="span" className="rating-lead" sx={LEAD}>
+        <Box component="span" className="rating-lead" sx={marked ? MARKED_LEAD : LEAD}>
           <span className="rating-figures">
             <span className="rating-value-line">
               {chip !== null && (
