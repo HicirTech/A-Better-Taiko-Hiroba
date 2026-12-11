@@ -1,6 +1,7 @@
 import type { Translator } from "@abth/i18n";
 import type { ReactNode } from "react";
 
+import { DAYS_TO_DRAW } from "../profile/over-time-charts";
 import { FoldCard } from "../ui/fold-card";
 import { StatusNote } from "../ui/status-note";
 
@@ -31,7 +32,7 @@ export function OverTimeCard({
       title={title}
       summary={summary}
       details={() =>
-        readings < 2 ? (
+        readings < DAYS_TO_DRAW ? (
           <StatusNote id={`${id}-one-read`}>{i18n.t("chart.oneRead")}</StatusNote>
         ) : (
           chart()

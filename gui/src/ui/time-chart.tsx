@@ -95,7 +95,7 @@ function TimeChart({
   /** The room to the plot's right. */
   readonly rightPx?: number;
   /** What stands in `LABELS_PX` at the chart's right, over its room there. */
-  readonly side?: (frame: ChartFrame, chosen: number) => ReactNode;
+  readonly side?: ((frame: ChartFrame, chosen: number) => ReactNode) | undefined;
   /** What is told of the time at a place, under the chart. */
   readonly readout?: (place: number) => ReactNode;
   readonly children: (frame: ChartFrame, chosen: number) => ReactNode;
@@ -318,8 +318,8 @@ export function AreaChart({
   readonly counts: readonly (readonly number[])[];
   readonly format: (value: number) => string;
   readonly dateOf: (at: number) => string;
-  /** The bands' labels at the time at a place, each centred at its top, in the bands' order. */
-  readonly legend: (place: number, tops: readonly number[]) => ReactNode;
+  /** The bands' labels at the time at a place, each centred at its top, in the bands' order; none leaves the chart its own size. */
+  readonly legend?: ((place: number, tops: readonly number[]) => ReactNode) | undefined;
 }) {
   const { palette } = useTheme();
   const { first, span } = timeSpan(times);
@@ -339,9 +339,9 @@ export function AreaChart({
       scale={chartScale(0, Math.max(...counts.map((row) => total(row))))}
       format={format}
       dateOf={dateOf}
-      plotPx={Math.max(PLOT_PX, bands.length * LABEL_ROW_PX)}
-      rightPx={LABELS_PX + LABELS_GAP_PX}
-      side={(frame, chosen) => legend(chosen, topsOf(frame, chosen))}
+      plotPx={legend === undefined ? PLOT_PX : Math.max(PLOT_PX, bands.length * LABEL_ROW_PX)}
+      rightPx={legend === undefined ? RIGHT_PX : LABELS_PX + LABELS_GAP_PX}
+      side={legend && ((frame, chosen) => legend(chosen, topsOf(frame, chosen)))}
     >
       {({ x, y, top, bottom }, chosen) => (
         <>

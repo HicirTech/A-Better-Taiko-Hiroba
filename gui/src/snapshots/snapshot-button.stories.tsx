@@ -9,10 +9,14 @@ import {
   STORY_SHEET,
   type StoryGlobals,
 } from "../story-kit/env";
+import { STORY_KNOWN } from "../story-kit/know";
 import { STORY_PROFILE } from "../story-kit/profile";
+import { STORY_SCORES } from "../story-kit/scores";
 import { press } from "../story-kit/steps";
 import { STORY_LANE } from "../story-kit/story-pictures";
 import { SnapshotButton } from "./snapshot-button";
+
+const CHANGES = STORY_SCORES.scores.flatMap(({ changes }) => changes);
 
 /** The desktop's ways, which both fail as the picture is handed over. */
 const FAILING: SystemShare = {
@@ -20,7 +24,7 @@ const FAILING: SystemShare = {
   hand: () => Promise.reject(new Error("story=failed")),
 };
 
-const button = (share: SystemShare, globals: StoryGlobals) => {
+const button = (share: SystemShare, globals: StoryGlobals, changes: typeof CHANGES = CHANGES) => {
   const i18n = i18nOf(globals);
   return (
     <SnapshotButton
@@ -30,7 +34,14 @@ const button = (share: SystemShare, globals: StoryGlobals) => {
       lane={STORY_LANE}
       i18n={i18n}
       snapshot={(lane) => (
-        <ProfileSnapshot profile={STORY_PROFILE} change={null} lane={lane} i18n={i18n} />
+        <ProfileSnapshot
+          profile={STORY_PROFILE}
+          change={null}
+          charts={STORY_KNOWN}
+          changes={changes}
+          lane={lane}
+          i18n={i18n}
+        />
       )}
     />
   );
@@ -47,6 +58,11 @@ type Story = StoryObj<typeof meta>;
 
 /** The desktop's: a menu of the clipboard and a file. Save picture downloads the picture made. */
 export const CopyOrSave: Story = {};
+
+/** Scores read on one day only: the picture has the two legends and no charts. */
+export const OnOneDay: Story = {
+  render: (_args, { globals }) => button(STORY_COPY_OR_SAVE, globals, []),
+};
 
 export const MenuOpen: Story = { play: () => press("#story-share") };
 

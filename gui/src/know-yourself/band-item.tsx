@@ -1,6 +1,7 @@
 import type { Translator } from "@abth/i18n";
 import { Box, FormHelperText } from "@mui/material";
 import { useMemo } from "react";
+import { clearSegments } from "../profile/segments";
 import { FoldCard } from "../ui/fold-card";
 import { EmojiEventsIcon } from "../ui/icons";
 import { gatheringGroups, goodScores } from "./good-scores";
@@ -8,7 +9,6 @@ import { byBpm, byHitsPerSecond, type GroupKey, groupId } from "./groups";
 import type { KnownChart } from "./known-charts";
 import { clearCounts } from "./ladder";
 import type { PageParts } from "./page-parts";
-import { clearSegments } from "./segments";
 import { ShareRows } from "./share-rows";
 
 /** What the charts are banded by: hits per second, or BPM. */

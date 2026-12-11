@@ -1,19 +1,14 @@
 import { CROWN_ORDER, type CrownState, crownsOverTime, type ScoreChange } from "@abth/core";
 import { Checkbox, FormControlLabel, Typography } from "@mui/material";
 import { useMemo, useState } from "react";
+import { CrownsOverTimeChart, STACKED_CROWNS } from "../profile/over-time-charts";
 import { localDayOf } from "../shared/local-day";
-import { AreaChart } from "../ui/time-chart";
 import type { KnownChart } from "./known-charts";
 import { OverTimeCard } from "./over-time-card";
 import type { PageParts } from "./page-parts";
-import { clearSegments } from "./segments";
-import { type Stack, stackedBands, stackedLegend } from "./stacked-legend";
-
-/** From the best crown up, so what the player has earned stands still as never-played comes in. */
-const STACKED: readonly CrownState[] = ["donderful", "gold", "silver", "played", "none"];
 
 const atLeast = (counts: Readonly<Record<CrownState, number>>, crown: "silver" | "gold"): number =>
-  STACKED.filter((one) => CROWN_ORDER[one] >= CROWN_ORDER[crown]).reduce(
+  STACKED_CROWNS.filter((one) => CROWN_ORDER[one] >= CROWN_ORDER[crown]).reduce(
     (sum, one) => sum + counts[one],
     0,
   );
@@ -37,13 +32,6 @@ export function CrownsOverTimeItem({
   const points = useMemo(() => crownsOverTime(charts, changes, localDayOf), [charts, changes]);
   const first = points[0];
   const last = points.at(-1);
-  const segments = clearSegments(i18n);
-  const shown = STACKED.filter((crown) => showNever || crown !== "none");
-  const stack: Stack<CrownState> = {
-    id: "know-crowns-over-time",
-    layers: shown,
-    segmentOf: (crown) => segments.find((segment) => segment.id === crown),
-  };
   return (
     <OverTimeCard
       id="know-crowns-over-time"
@@ -73,15 +61,11 @@ export function CrownsOverTimeItem({
             }
             label={<Typography variant="body2">{t("know.showNever")}</Typography>}
           />
-          <AreaChart
-            id="know-crowns-over-time-area"
-            label={t("know.crownsOverTime")}
-            times={points.map(({ at }) => Date.parse(at))}
-            bands={stackedBands(stack)}
-            counts={points.map(({ value }) => shown.map((crown) => value[crown]))}
-            format={number}
-            dateOf={date}
-            legend={stackedLegend(stack, points, "count", parts)}
+          <CrownsOverTimeChart
+            id="know-crowns-over-time"
+            points={points}
+            showNever={showNever}
+            parts={parts}
           />
         </>
       )}
