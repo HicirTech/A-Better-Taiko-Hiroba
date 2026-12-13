@@ -59,6 +59,7 @@ function EveryFrame({
       <ScorePanel
         panel={STORY_PROFILE.panel}
         crowns={STORY_PROFILE.crowns}
+        change={null}
         answer={answers.panel}
         i18n={i18n}
         ref={null}

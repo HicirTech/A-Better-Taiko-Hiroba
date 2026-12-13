@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 
 import type { PictureLane } from "../pictures/picture-lane";
 import type { SystemToast } from "../platform";
-import type { ItemChange } from "../profile/legend-item";
 import { ShareBlock, type ShareItem } from "../profile/share-block";
 import {
   CROWN_COLOUR,
@@ -13,7 +12,6 @@ import {
   RANKS_WORST_FIRST,
 } from "../shared/panel-colours";
 import type { ProfileView } from "../shared/session-port";
-import type { TodaysChange } from "../shared/todays-change/todays-change";
 
 /** The first of the Miyabi ranks, on Hiroba's scale of score ranks. */
 const MIYABI = 5;
@@ -24,32 +22,6 @@ const PANEL_COLUMNS = {
   columnGap: 4,
 } as const;
 
-/** A count's change as its legend item shows and says it; none for no change. */
-function itemChange(
-  count: number,
-  since: string | null,
-  { t, number, dateTime }: Translator,
-): ItemChange | undefined {
-  if (count === 0) {
-    return undefined;
-  }
-
-  const shown = `${count > 0 ? "+" : "−"}${number(Math.abs(count))}`;
-  return {
-    shown,
-    said:
-      since === null
-        ? t("panel.changeToday", { change: shown })
-        : t("panel.changeSince", { change: shown, time: dateTime(since) }),
-  };
-}
-
-/** When a block's changes count from, where that is before the day before. */
-const noteOf = (since: string | null, items: readonly ShareItem[], { t, dateTime }: Translator) =>
-  since === null || items.every((item) => item.change === undefined)
-    ? undefined
-    : t("panel.since", { time: dateTime(since) });
-
 /** What stands under each block's heading in the picture, in place of its bar. */
 interface PictureCharts {
   readonly ranks: ReactNode;
@@ -59,7 +31,6 @@ interface PictureCharts {
 export function PanelCard({
   crowns,
   ranks,
-  change,
   lane,
   toast,
   i18n,
@@ -67,8 +38,6 @@ export function PanelCard({
 }: {
   crowns: ProfileView["crowns"];
   ranks: ProfileView["panel"]["ranks"];
-  /** What each count gained or lost today; none shows no change. */
-  change: TodaysChange | null;
   lane: PictureLane;
   toast: SystemToast | undefined;
   i18n: Translator;
@@ -76,7 +45,6 @@ export function PanelCard({
   picture?: { readonly charts: PictureCharts | null } | undefined;
 }) {
   const { t } = i18n;
-  const since = change?.since ?? null;
   const rankItems: ShareItem[] = RANKS_WORST_FIRST.map((rank) => ({
     id: `rank-${rank}`,
     name: t(`scoreRank.${rank}`),
@@ -85,7 +53,6 @@ export function PanelCard({
     icon: { kind: "rankIcon", rank },
     // In two lines, Miyabi's three and Kiwami first, then Iki's three.
     line: rank >= MIYABI ? 1 : 2,
-    change: change === null ? undefined : itemChange(change.ranks[rank], since, i18n),
   }));
   const crownItems: ShareItem[] = CROWNS_WORST_FIRST.map((crown) => ({
     id: `crowns-${crown}`,
@@ -93,13 +60,11 @@ export function PanelCard({
     count: crowns[crown],
     colour: CROWN_COLOUR[crown],
     icon: { kind: "crownIcon", crown },
-    change: change === null ? undefined : itemChange(change.crowns[crown], since, i18n),
   }));
   const ranksBlock = (
     <ShareBlock
       id="ranks"
       heading={t("panel.ranks")}
-      note={noteOf(since, rankItems, i18n)}
       items={rankItems}
       picture={picture && { chart: picture.charts?.ranks }}
       lane={lane}
@@ -111,7 +76,6 @@ export function PanelCard({
     <ShareBlock
       id="crowns"
       heading={t("crowns.heading")}
-      note={noteOf(since, crownItems, i18n)}
       items={crownItems}
       picture={picture && { chart: picture.charts?.crowns }}
       lane={lane}
