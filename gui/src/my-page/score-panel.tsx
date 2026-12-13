@@ -51,16 +51,20 @@ const TONE = {
 const STAND_IN_RANKS = "#37474f";
 const STAND_IN_CROWNS = "#eceff1";
 const CROWNS_FROM = 113;
-// Small at a count's top right, in the count's own colour, one size for all.
+// Apart from the counts' white and black, outlined to read on either row; the same up or down.
+const CHANGE_COLOUR = "#ffd84a";
+// Small over a count's right end, one size for all: beside it, a long count's would reach the next.
 const CHANGE_MARK = {
   position: "absolute",
-  left: "100%",
-  top: hp(3),
-  ml: hp(1),
+  right: 0,
+  bottom: "100%",
   m: 0,
   fontSize: hp(9),
   lineHeight: 1,
   fontWeight: "bold",
+  whiteSpace: "nowrap",
+  color: CHANGE_COLOUR,
+  textShadow: OUTLINED,
 } as const;
 
 export const scorePanelWant = (level: number): PictureWant | null =>
