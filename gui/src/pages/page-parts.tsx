@@ -19,12 +19,15 @@ export const askPictures = (
 
 export const songDetailsOf = (data: PageData): SongDetailsSetting => ({
   port: data.port,
+  share: data.share,
   lane: data.lane,
   touchFirst: data.touchFirst,
   modalLook: data.modalLook,
   chartSource: data.chartSource,
   shownDifficulty: data.shownDifficulty,
+  scores: data.scores,
   i18n: data.i18n,
+  keeping: data.detailsKeeping,
 });
 
 // Centred by margins: the skeleton's box is no flex container for alignSelf to centre it in.

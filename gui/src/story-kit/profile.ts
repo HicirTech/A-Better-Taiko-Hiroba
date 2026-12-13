@@ -1,5 +1,6 @@
 import { danLabelPng } from "../../scripts/mock-dan-label";
 import type { CostumeSet, PictureView, ProfileView } from "../shared/session-port";
+import type { TodaysChange } from "../shared/todays-change/todays-change";
 import { packData, packView } from "./pack";
 import { pictureOf } from "./picture-of";
 
@@ -34,8 +35,28 @@ export const STORY_PROFILE: ProfileView = {
   fetchedAt: "2026-10-17T09:30:12.000Z",
 };
 
+/** What a made-up day at the arcade brought: charts that rose leave a lower crown or rank. */
+export const STORY_CHANGE: TodaysChange = {
+  crowns: { silver: -1, gold: 2, donderful: 1 },
+  ranks: { 2: 0, 3: -1, 4: -2, 5: 1, 6: 3, 7: 0, 8: 1 },
+  since: null,
+};
+
+/** The same, counted from a read some days before. */
+export const STORY_CHANGE_SINCE: TodaysChange = {
+  ...STORY_CHANGE,
+  since: "2026-10-12T21:04:00.000Z",
+};
+
 const packProfile = packData("profile");
 
 /** The player a whole page reads: the pack's, with the made-up dan, else the made-up one. */
 export const PAGE_PROFILE: ProfileView =
   packProfile === null ? STORY_PROFILE : { ...packProfile, dan: STORY_PROFILE.dan };
+
+/** That player's my page as an earlier read kept it on the device, with no どんメダル. */
+export const KEPT_PAGE_PROFILE: ProfileView = {
+  ...PAGE_PROFILE,
+  medal: null,
+  fetchedAt: "2026-11-19T05:30:00.000Z",
+};

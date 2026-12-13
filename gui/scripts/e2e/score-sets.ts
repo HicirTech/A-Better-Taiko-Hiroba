@@ -157,7 +157,7 @@ async function scoreSets(ctx: Ctx) {
     const offered =
       (await exists(`#scores-add-set-${index}`)) && (await exists("#scores-add-new-set"));
     const menuOpened = await exists("#scores-row-menu");
-    const detailsOpened = await exists("#score-details");
+    const detailsOpened = await exists("#song-details");
     await shutDialog();
     results.rowHeldOnAPhoneOffersTheSets = offered && !menuOpened && !detailsOpened;
   } finally {

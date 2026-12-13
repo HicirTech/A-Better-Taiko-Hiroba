@@ -1,24 +1,9 @@
-import type { CrownState, ScoreRank } from "@abth/core";
-
-import { RANKS_WORST_FIRST } from "../shared/panel-colours";
+import { CLEAR_SEGMENTS, RANK_SEGMENTS, type RankSegment } from "../profile/segments";
 import type { ChartGroup } from "./groups";
 import { isCleared, isTried, type KnownChart } from "./known-charts";
 
 /** The tried charts a star level needs before it can be the wall. */
 const WALL_MIN_TRIED = 5;
-
-/** Each chart's best crown, from never played to donderful. */
-export const CLEAR_SEGMENTS: readonly CrownState[] = [
-  "none",
-  "played",
-  "silver",
-  "gold",
-  "donderful",
-];
-
-/** A tried chart's score rank, "none" where it has none yet; the worst rank first. */
-export type RankSegment = ScoreRank | "none";
-export const RANK_SEGMENTS: readonly RankSegment[] = ["none", ...RANKS_WORST_FIRST];
 
 /** How many charts sit in each of `CLEAR_SEGMENTS`, in its order. */
 export const clearCounts = (charts: readonly KnownChart[]): number[] =>

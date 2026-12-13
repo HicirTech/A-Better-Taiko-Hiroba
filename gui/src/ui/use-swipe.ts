@@ -4,9 +4,16 @@ import { pointOf } from "./pull-gesture";
 import { type Swipe, swipeReached } from "./swipe-gesture";
 
 const TEXT_FIELDS = "input, textarea";
+const TURNS_PAGES = "data-turns-pages";
+/** Spread on a view whose own horizontal swipes turn its pages. */
+export const TURNED_PAGES = { [TURNS_PAGES]: true } as const;
 
 export function inTextField(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(TEXT_FIELDS) !== null;
+}
+
+export function inTurnedPages(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest(`[${TURNS_PAGES}]`) !== null;
 }
 
 export interface SwipeListening {

@@ -10,6 +10,7 @@ import {
   type RatingSnapshot,
   ratePlayer,
   type ScoreChange,
+  scoreBefore,
   snapshotOf,
   withSnapshot,
 } from "../src/index";
@@ -115,6 +116,37 @@ describe("withSnapshot", () => {
     expect(kept).toHaveLength(MAX_RATING_SNAPSHOTS);
     expect(kept[0]?.at).toBe("t1");
     expect(kept.at(-1)).toEqual(moved);
+  });
+});
+
+describe("scoreBefore", () => {
+  const today = scoreOf("100", 980, 20, 990_000);
+  const hits = (good: number, ok: number) => ({ good, ok, bad: 0, drumroll: 0, maxCombo: good });
+  const first: ScoreChange = {
+    songNo: "100",
+    level: 4,
+    from: reading(900_000, hits(800, 200)),
+    to: reading(950_000, { ...hits(900, 100), fetchedAt: NOW }),
+  };
+  const second: ScoreChange = { ...first, from: first.to, to: reading(990_000, hits(980, 20)) };
+
+  test("undoes the changes given, the newest first", () => {
+    expect(scoreBefore(today, [second]).record).toMatchObject({ highScore: 950_000, good: 900 });
+    expect(scoreBefore(today, [first, second]).record).toMatchObject({
+      highScore: 900_000,
+      good: 800,
+      ok: 200,
+    });
+    expect(scoreBefore(today, [first, second]).crown).toBe("silver");
+  });
+
+  test("leaves the score as it is for no change", () => {
+    expect(scoreBefore(today, [])).toBe(today);
+  });
+
+  test("has no record where the reading before had no details", () => {
+    const unread = { ...first, from: reading(null) };
+    expect(scoreBefore(today, [unread])).toMatchObject({ crown: "none", record: null });
   });
 });
 

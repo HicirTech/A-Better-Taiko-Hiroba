@@ -68,18 +68,69 @@ const appliedFolder = (before: FolderState, after: FolderState): WriteOutcomeVie
 
 describe("a read of the favourites", () => {
   test("begins from nothing held when they have not been read", () => {
-    expect(run(UNREAD, { type: "readStarted" })).toEqual({ name: "loading", held: null });
+    expect(run(UNREAD, { type: "readStarted", kept: null })).toEqual({
+      name: "loading",
+      held: null,
+    });
   });
 
   test("opens them as read, with no draft and no notice", () => {
     const view = viewOf("1003");
-    const step = run(UNREAD, { type: "readStarted" }, { type: "readEnded", result: ok(view) });
+    const step = run(
+      UNREAD,
+      { type: "readStarted", kept: null },
+      { type: "readEnded", result: ok(view) },
+    );
     expect(step).toEqual({ name: "ready", view, draft: null, notice: null });
   });
 
   test("says why it failed, holding nothing the first time", () => {
-    const step = run(UNREAD, { type: "readStarted" }, { type: "readEnded", result: err(FAILURE) });
+    const step = run(
+      UNREAD,
+      { type: "readStarted", kept: null },
+      { type: "readEnded", result: err(FAILURE) },
+    );
     expect(step).toEqual({ name: "loadFailed", failure: FAILURE, held: null });
+  });
+
+  test("first shows those an earlier launch kept, shut to presses, while it reads", () => {
+    const kept = viewOf("1005");
+    const step = run(UNREAD, { type: "readStarted", kept });
+    expect(step).toEqual({ name: "loading", held: { view: kept, draft: null, kept: true } });
+    expect(shownFavoritesOf(step)).toEqual({
+      view: kept,
+      draft: null,
+      kept: true,
+      notice: null,
+      shut: true,
+      saving: null,
+    });
+  });
+
+  test("puts the favourites read in the kept ones' place, open to presses", () => {
+    const fresh = viewOf("1003");
+    const step = run(
+      UNREAD,
+      { type: "readStarted", kept: viewOf("1005") },
+      { type: "readEnded", result: ok(fresh) },
+    );
+    expect(step).toEqual({ name: "ready", view: fresh, draft: null, notice: null });
+  });
+
+  test("keeps showing the kept favourites, shut, when their read fails", () => {
+    const kept = viewOf("1005");
+    const step = run(
+      UNREAD,
+      { type: "readStarted", kept },
+      { type: "readEnded", result: err(FAILURE) },
+      { type: "songPicked", song: song("1007") },
+    );
+    expect(step).toEqual({
+      name: "loadFailed",
+      failure: FAILURE,
+      held: { view: kept, draft: null, kept: true },
+    });
+    expect(shownFavoritesOf(step)).toMatchObject({ view: kept, shut: true, saving: null });
   });
 
   test("keeps a draft when the song set is the one it was made over", () => {
@@ -87,7 +138,7 @@ describe("a read of the favourites", () => {
     const fresh = viewOf("1001", ["1009"]);
     const step = run(
       ready(viewOf("1001"), draft),
-      { type: "readStarted" },
+      { type: "readStarted", kept: null },
       { type: "readEnded", result: ok(fresh) },
     );
     expect(step).toEqual({ name: "ready", view: fresh, draft, notice: null });
@@ -97,7 +148,7 @@ describe("a read of the favourites", () => {
     const fresh = viewOf("1007");
     const step = run(
       ready(viewOf("1001"), song("1005")),
-      { type: "readStarted" },
+      { type: "readStarted", kept: null },
       { type: "readEnded", result: ok(fresh) },
     );
     expect(step).toEqual({ name: "ready", view: fresh, draft: null, notice: null });
@@ -108,21 +159,21 @@ describe("a read of the favourites", () => {
     const draft = song("1005");
     const failed = run(
       ready(view, draft),
-      { type: "readStarted" },
+      { type: "readStarted", kept: null },
       { type: "readEnded", result: err(FAILURE) },
     );
     expect(failed).toEqual({ name: "ready", view, draft, notice: null });
-    expect(run(failed, { type: "readStarted" })).toEqual({
+    expect(run(failed, { type: "readStarted", kept: null })).toEqual({
       name: "loading",
-      held: { view, draft },
+      held: { view, draft, kept: false },
     });
   });
 
   test("does not begin while one runs or a write is on its way", () => {
-    const loading = run(UNREAD, { type: "readStarted" });
-    expect(run(loading, { type: "readStarted" })).toBe(loading);
+    const loading = run(UNREAD, { type: "readStarted", kept: null });
+    expect(run(loading, { type: "readStarted", kept: null })).toBe(loading);
     const busy = saving("folder");
-    expect(run(busy, { type: "readStarted" })).toBe(busy);
+    expect(run(busy, { type: "readStarted", kept: null })).toBe(busy);
   });
 
   test("ends only a read that was begun", () => {
@@ -359,7 +410,7 @@ describe("the end of a folder write", () => {
 
 describe("what the page asks of a step", () => {
   const view = viewOf();
-  const held = { view, draft: song("1005") };
+  const held = { view, draft: song("1005"), kept: false };
 
   test("reads again only from the favourites shown or a failed read", () => {
     expect(canReadFavoritesAgain(ready())).toBe(true);
@@ -395,7 +446,7 @@ describe("what the page asks of a step", () => {
       saving: null,
     });
     expect(shownFavoritesOf({ name: "loading", held: null })).toBeNull();
-    expect(shownFavoritesOf({ name: "loadFailed", failure: FAILURE, held })).toBeNull();
+    expect(shownFavoritesOf({ name: "loadFailed", failure: FAILURE, held: null })).toBeNull();
     expect(shownFavoritesOf(UNREAD)).toBeNull();
   });
 });

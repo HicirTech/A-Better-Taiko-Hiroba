@@ -2,14 +2,8 @@ import { describe, expect, test } from "bun:test";
 import type { CrownState } from "@abth/core";
 
 import { byStars } from "../src/know-yourself/groups";
-import {
-  CLEAR_SEGMENTS,
-  clearCounts,
-  middleRank,
-  RANK_SEGMENTS,
-  rankCounts,
-  wallOf,
-} from "../src/know-yourself/ladder";
+import { clearCounts, middleRank, rankCounts, wallOf } from "../src/know-yourself/ladder";
+import { CLEAR_SEGMENTS, RANK_SEGMENTS } from "../src/profile/segments";
 import { known, unplayed } from "./known-fixtures";
 
 /** A star level's charts: `cleared` cleared, `played` only played, `never` never played. */

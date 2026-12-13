@@ -1,24 +1,21 @@
 import { ranksOverTime, type ScoreChange } from "@abth/core";
 import { useMemo } from "react";
+import {
+  type RankCounts,
+  RanksOverTimeChart,
+  shareFormat,
+  triedOf,
+} from "../profile/over-time-charts";
+import { RANK_SEGMENTS, type RankSegment } from "../profile/segments";
 import { localDayOf } from "../shared/local-day";
-import { AreaChart } from "../ui/time-chart";
 import type { KnownChart } from "./known-charts";
-import { middleRank, RANK_SEGMENTS, type RankSegment } from "./ladder";
+import { middleRank } from "./ladder";
 import { OverTimeCard } from "./over-time-card";
 import type { PageParts } from "./page-parts";
-import { rankSegments } from "./segments";
-import { type Stack, stackedBands, stackedLegend } from "./stacked-legend";
-
-/** From the best rank up, as the crowns over time stack from the best crown. */
-const STACKED: readonly RankSegment[] = [...RANK_SEGMENTS].reverse();
-
-type RankCounts = Readonly<Record<RankSegment, number>>;
-
-const totalOf = (counts: RankCounts) => RANK_SEGMENTS.reduce((sum, rank) => sum + counts[rank], 0);
 
 /** The share of the tried charts at `rank` or better, from 0 to 1. */
 function shareFrom(counts: RankCounts, rank: RankSegment): number {
-  const total = totalOf(counts);
+  const total = triedOf(counts);
   const better = RANK_SEGMENTS.slice(RANK_SEGMENTS.indexOf(rank));
   return total === 0 ? 0 : better.reduce((sum, one) => sum + counts[one], 0) / total;
 }
@@ -39,13 +36,7 @@ export function RanksOverTimeItem({
   const { i18n } = parts;
   const { t, date, locale } = i18n;
   const points = useMemo(() => ranksOverTime(charts, changes, localDayOf), [charts, changes]);
-  const segments = rankSegments(i18n);
-  const stack: Stack<RankSegment> = {
-    id: "know-ranks-over-time",
-    layers: STACKED,
-    segmentOf: (rank) => segments[RANK_SEGMENTS.indexOf(rank)],
-  };
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 });
+  const percent = shareFormat(locale);
   const first = points[0];
   const last = points.at(-1);
   const middle = middleRank(charts);
@@ -66,21 +57,7 @@ export function RanksOverTimeItem({
       }
       readings={points.length}
       i18n={i18n}
-      chart={() => (
-        <AreaChart
-          id="know-ranks-over-time-area"
-          label={t("know.ranksOverTime")}
-          times={points.map(({ at }) => Date.parse(at))}
-          bands={stackedBands(stack)}
-          counts={points.map(({ value }) => {
-            const total = totalOf(value);
-            return STACKED.map((rank) => (total === 0 ? 0 : (100 * value[rank]) / total));
-          })}
-          format={(value) => percent.format(value / 100)}
-          dateOf={date}
-          legend={stackedLegend(stack, points, "percent", parts)}
-        />
-      )}
+      chart={() => <RanksOverTimeChart id="know-ranks-over-time" points={points} parts={parts} />}
     />
   );
 }

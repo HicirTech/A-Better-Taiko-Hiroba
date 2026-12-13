@@ -7,7 +7,7 @@ import { FavoriteIcon } from "../ui/icons";
 import { CARD_GAP, CARD_ROWS, SectionCard, TO_THE_CARD_SIDES } from "../ui/section-card";
 import { SectionTitleSkeleton } from "../ui/section-title";
 import { SYNC_BAR_PAGE, SyncBarSkeleton } from "../ui/sync-bar";
-import { dueFirst, readsFirst } from "./model-parts";
+import { dueFirst, readsBehindKept, readsFirst, readsShut } from "./model-parts";
 import type { PageEntry, SkeletonProps } from "./page";
 import type { PageModel } from "./page-model";
 import { COLUMN, HEADING, songDetailsOf } from "./page-parts";
@@ -22,7 +22,8 @@ export const FAVORITES_MODEL: PageModel = {
   opens: ({ keptSets }) => [keptSets.reload],
   firstRead: ({ favorites, writing }) => dueFirst(favorites, writing),
   waits: ({ favorites }) => readsFirst(favorites),
-  reading: ({ favorites }) => favorites.reading,
+  reading: ({ favorites }) => readsShut(favorites),
+  readsBehind: ({ favorites }) => readsBehindKept(favorites),
   readAgain: ({ pickable, favorites }) => {
     // The pickers' list is read again when a picker next opens.
     pickable.markStale();

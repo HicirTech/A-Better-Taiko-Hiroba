@@ -1,6 +1,6 @@
 import type { ScoreRank } from "@abth/core";
 import type { Translator } from "@abth/i18n";
-import { Box } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import type { Ref } from "react";
 
 import { HirobaPicture } from "../pictures/hiroba-picture";
@@ -8,7 +8,9 @@ import { HIROBA_BLOCK, hirobaPx, MAX_BLOCK_SCALE, OUTLINED } from "../pictures/h
 import { type PictureAnswer, viewOf } from "../pictures/picture-lane";
 import { CROWN_COLOUR, RANK_COLOUR } from "../shared/panel-colours";
 import type { CrownKind, PictureView, PictureWant, ProfileView } from "../shared/session-port";
+import type { TodaysChange } from "../shared/todays-change/todays-change";
 import { VISUALLY_HIDDEN } from "../ui/visually-hidden";
+import { type ItemChange, itemChange } from "./item-change";
 
 // Hiroba's .total_score: 280 wide, #mydon_area's 290 less its margins.
 const PANEL_WIDTH = 280;
@@ -49,6 +51,17 @@ const TONE = {
 const STAND_IN_RANKS = "#37474f";
 const STAND_IN_CROWNS = "#eceff1";
 const CROWNS_FROM = 113;
+// Small at a count's top right, in the count's own colour, one size for all.
+const CHANGE_MARK = {
+  position: "absolute",
+  left: "100%",
+  top: hp(3),
+  ml: hp(1),
+  m: 0,
+  fontSize: hp(9),
+  lineHeight: 1,
+  fontWeight: "bold",
+} as const;
 
 export const scorePanelWant = (level: number): PictureWant | null =>
   LAID_OUT_LEVELS.has(level) ? ART : null;
@@ -64,11 +77,14 @@ interface PanelCount {
   readonly spot: Spot;
   readonly tone: keyof typeof TONE;
   readonly colour: string;
+  readonly change: ItemChange | undefined;
 }
 
 export interface ScorePanelProps {
   readonly panel: ProfileView["panel"];
   readonly crowns: ProfileView["crowns"];
+  /** What each count gained or lost today, as a mark at its top right; none shows no change. */
+  readonly change: TodaysChange | null;
   readonly answer: PictureAnswer | undefined;
   readonly i18n: Translator;
   /** The panel; its art is asked for once it is on screen. */
@@ -80,15 +96,17 @@ export interface ScorePanelProps {
 export function ScorePanel({
   panel,
   crowns,
+  change,
   answer,
   i18n,
   ref,
   id = "score-panel",
 }: ScorePanelProps) {
-  const { t, number } = i18n;
+  const { t, number, dateTime } = i18n;
   const art = viewOf(answer);
   const asking = scorePanelWant(panel.countLevel) !== null && answer === undefined;
-  const counts = countsOf(panel.ranks, crowns, i18n);
+  const counts = countsOf(panel.ranks, crowns, change, i18n);
+  const since = counts.some((counted) => counted.change !== undefined) ? change?.since : null;
   return (
     <Box sx={{ ...HIROBA_BLOCK, width: 1, maxWidth: MAX_WIDTH }}>
       <HirobaPicture
@@ -104,7 +122,7 @@ export function ScorePanel({
         i18n={i18n}
       >
         <Box component="dl" sx={{ m: 0 }}>
-          {counts.map(({ id: countId, name, count, spot: [column, row], tone }) => (
+          {counts.map(({ id: countId, name, count, spot: [column, row], tone, change: marked }) => (
             <Box
               key={countId}
               sx={{
@@ -125,10 +143,30 @@ export function ScorePanel({
               <Box component="dd" id={`${id}-${countId}`} sx={{ m: 0 }}>
                 {number(count)}
               </Box>
+              {marked !== undefined && (
+                <>
+                  <Box component="dd" id={`${id}-change-${countId}`} aria-hidden sx={CHANGE_MARK}>
+                    {marked.shown}
+                  </Box>
+                  <Box component="dd" sx={VISUALLY_HIDDEN}>
+                    {marked.said}
+                  </Box>
+                </>
+              )}
             </Box>
           ))}
         </Box>
       </HirobaPicture>
+      {since !== null && since !== undefined && (
+        <Typography
+          id={`${id}-since`}
+          variant="caption"
+          color="textSecondary"
+          sx={{ display: "block", mt: 0.5, textAlign: "center" }}
+        >
+          {t("panel.since", { time: dateTime(since) })}
+        </Typography>
+      )}
     </Box>
   );
 }
@@ -136,8 +174,11 @@ export function ScorePanel({
 function countsOf(
   ranks: ProfileView["panel"]["ranks"],
   crowns: ProfileView["crowns"],
-  { t }: Translator,
+  change: TodaysChange | null,
+  i18n: Translator,
 ): PanelCount[] {
+  const { t } = i18n;
+  const since = change?.since ?? null;
   return PANEL_SPOTS.map(([counted, spot]): PanelCount => {
     if ("rank" in counted) {
       const { rank } = counted;
@@ -148,6 +189,7 @@ function countsOf(
         spot,
         tone: "rank",
         colour: RANK_COLOUR[rank],
+        change: change === null ? undefined : itemChange(change.ranks[rank], since, i18n),
       };
     }
     const { crown } = counted;
@@ -158,6 +200,7 @@ function countsOf(
       spot,
       tone: "crown",
       colour: CROWN_COLOUR[crown],
+      change: change === null ? undefined : itemChange(change.crowns[crown], since, i18n),
     };
   });
 }

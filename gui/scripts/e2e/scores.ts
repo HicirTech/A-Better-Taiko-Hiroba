@@ -1,6 +1,7 @@
 /** Scores: read only when asked, every list and played chart first, then what recent plays name. */
 
 import { LONG_HOLD_MS } from "../../src/ui/pull-gesture";
+import { MENU_EDGE_PX } from "../../src/ui/swipe-gesture";
 import { CONTROL } from "../mock-controls";
 import { en, HIROBA, TOP_BAND_PX } from "./config";
 import type { Ctx, LaneSection } from "./context";
@@ -19,7 +20,10 @@ const scoresKeys = [
   "laterReadDetailsWhatWasPlayed",
   "scoreLineAfterASecondRead",
   "scoreLinePointTellsItsReading",
+  "detailsOpenOnTheScoresFromScores",
   "noScoreLineWithOneReading",
+  "detailsTurnByTheirTabs",
+  "chosenChartHoldsOnBothPages",
   "songReadAgainFromItsDetails",
   "stoppedReadNamesItsChart",
   "readFindingNothingNewSaysSo",
@@ -33,11 +37,12 @@ const scoresKeys = [
   "settingsSortOpensScoresOnIt",
   "scoresSearchInTheTopBand",
   "scoresSearchedByAnyName",
-  "scoreDetailsHeadedLikeTheirRow",
+  "scoreDetailsShowTheirRowsMarksAndScore",
   "scoreDetailsShowRankingAndSections",
   "sectionCrownsOverTheirScores",
   "songReadAgainByAPullOnItsDetails",
   "longPullAsksToReadEveryScore",
+  "detailsTurnBySwipes",
   "detailsStepAsideForThePipelines",
 ] as const;
 
@@ -123,17 +128,29 @@ async function scores(ctx: Ctx) {
   const detailsOpened = async () => {
     await waitFor(
       "the score's details",
-      async () => (await exists("#score-details-title")) || undefined,
+      async () => (await exists("#song-details-title")) || undefined,
     );
-    return inPlace("#score-details");
+    return inPlace("#song-details");
   };
   const detailsShut = async () => {
     await press("Escape");
     await waitFor("the details shut", async () =>
-      (await exists("#score-details")) ? undefined : true,
+      (await exists("#song-details")) ? undefined : true,
     );
     await Bun.sleep(500);
   };
+  const detailsPageShown = (shown: "song" | "scores") =>
+    waitFor(`the details' ${shown} page`, async () =>
+      (await page.evaluate<boolean>(
+        `document.querySelector("#song-details-${shown}")?.hidden === false`,
+      ))
+        ? true
+        : undefined,
+    );
+  const chosenChart = () =>
+    page.evaluate<string | null>(
+      `document.querySelector('#song-details-charts [aria-pressed="true"]')?.id ?? null`,
+    );
 
   // The difficulty filter starts at Settings' difficulty: Extreme, which brings its Ura charts.
   await goTo("settings");
@@ -189,6 +206,9 @@ async function scores(ctx: Ctx) {
   // The read moved the replayed chart: its details draw its high score over time.
   await click(`${await rowOf(chart(5))} .song-open`);
   await detailsOpened();
+  results.detailsOpenOnTheScoresFromScores =
+    (await attribute("#song-details-tab-scores", "aria-selected")) === "true" &&
+    (await detailsPageShown("scores"));
   const dots = await page.evaluate<number>(
     `document.querySelectorAll("#score-details-line svg circle").length`,
   );
@@ -205,6 +225,17 @@ async function scores(ctx: Ctx) {
   await click(`${await rowOf(chart(4))} .song-open`);
   await detailsOpened();
   results.noScoreLineWithOneReading = !(await exists("#score-details-over-time"));
+  // The tabs at the foot turn to the song and back, on the chart the row opened.
+  const chartOpened = await chosenChart();
+  await click("#song-details-tab-song");
+  const songShown = await detailsPageShown("song");
+  const chartOnTheSong = await chosenChart();
+  await click("#song-details-tab-scores");
+  results.detailsTurnByTheirTabs = songShown && (await detailsPageShown("scores"));
+  results.chosenChartHoldsOnBothPages =
+    chartOpened === "song-details-chart-ura" &&
+    chartOnTheSong === chartOpened &&
+    (await chosenChart()) === chartOpened;
   await readAfter(() => click("#score-details-read-song"));
   results.songReadAgainFromItsDetails = same(sorted(await takeAsked()), SONG_1004);
   await detailsShut();
@@ -394,22 +425,31 @@ async function scores(ctx: Ctx) {
   await typeInto("#scores-search-input", "");
   await rowsAre(shown + 2);
 
-  // A row opens its details, headed as the row is but for its hits, which the facts list below;
+  // A row opens its details, named as the row, its marks and its score line on the scores page;
   // there the Japan place and the sections, each section's crown over its score.
   const lookOf = (selector: string) =>
     page.evaluate<RowLook>(
-      `(() => { const row = document.querySelector(${JSON.stringify(selector)}); return { name: row.querySelector(".song-name").textContent, marks: [...row.querySelectorAll(".play-marks [role=img]")].map((mark) => mark.getAttribute("aria-label")), facts: [...row.querySelectorAll(".song-line")].map((line) => line.textContent) }; })()`,
+      `(() => { const row = document.querySelector(${JSON.stringify(selector)}); return { name: row.querySelector(".song-name").textContent, marks: [...row.querySelectorAll(".chart-marks-line [role=img]:not(.course-icon)")].map((mark) => mark.getAttribute("aria-label")), facts: [...row.querySelectorAll(".song-line")].map((line) => line.textContent) }; })()`,
     );
   const sixth = await rowOf(chart(6));
   const rowLook = await lookOf(sixth);
   await mousePress(sixth, "left");
   await detailsOpened();
-  const headLook = await lookOf("#score-details .song-row");
-  results.scoreDetailsHeadedLikeTheirRow =
-    headLook.name === rowLook.name &&
-    headLook.marks.length > 0 &&
-    same(headLook.marks, rowLook.marks) &&
-    same(headLook.facts, rowLook.facts.slice(0, 1));
+  const detailsLook = await page.evaluate<RowLook>(`(() => {
+    const valueOf = (id) => document.querySelector("#" + id + " span:last-child")?.textContent;
+    return {
+      name: document.querySelector("#song-details-title")?.textContent ?? "",
+      marks: [...document.querySelectorAll("#score-details-marks [role=img]")].map((mark) =>
+        mark.getAttribute("aria-label"),
+      ),
+      facts: [valueOf("score-details-high-score") + " · " + ${JSON.stringify(en.t("history.combo"))} + " " + valueOf("score-details-max-combo")],
+    };
+  })()`);
+  results.scoreDetailsShowTheirRowsMarksAndScore =
+    detailsLook.name === rowLook.name &&
+    detailsLook.marks.length > 0 &&
+    same(detailsLook.marks, rowLook.marks) &&
+    same(detailsLook.facts, rowLook.facts.slice(0, 1));
   const laidOut = await page.evaluate<{ sections: number; crownsOver: boolean }>(`(() => {
     const box = (element) => element.getBoundingClientRect();
     const sections = [...document.querySelectorAll("#score-details-sections .score-section")];
@@ -456,20 +496,28 @@ async function scores(ctx: Ctx) {
       );
       const pulled = await waitFor("the song read", async () => {
         const asked = await detailsAsked();
-        return asked.length === SONG_1004.length && !(await exists("#score-details [inert]"))
+        return asked.length === SONG_1004.length && !(await exists("#song-details-scores [inert]"))
           ? asked
           : undefined;
       });
       await takeAsked();
       results.songReadAgainByAPullOnItsDetails = same(sorted(pulled), SONG_1004);
 
-      await swipe({ x: 120, y: 420 }, { x: 220, y: 430 });
+      // A swipe sideways turns the details' pages; only one from the left edge opens the menu.
+      await swipe({ x: 200, y: 420 }, { x: 340, y: 430 });
+      const turnedToTheSong = await detailsPageShown("song");
+      const menuStayedShut = !(await menuOpen());
+      await swipe({ x: 340, y: 420 }, { x: 200, y: 430 });
+      results.detailsTurnBySwipes =
+        turnedToTheSong && menuStayedShut && (await detailsPageShown("scores"));
+
+      await swipe({ x: MENU_EDGE_PX / 2, y: 420 }, { x: 180, y: 430 });
       await waitFor("the menu over the details", async () => (await menuOpen()) || undefined);
       await Bun.sleep(500);
       await swipe({ x: 120, y: 420 }, { x: 220, y: 430 });
       await waitFor("the pipelines page", async () => (await exists("#pipeline-io")) || undefined);
       await Bun.sleep(500);
-      const steppedAside = !(await exists("#score-details"));
+      const steppedAside = !(await exists("#song-details"));
       await swipe({ x: 300, y: 420 }, { x: 180, y: 425 });
       await waitFor("the menu again", async () => (await menuOpen()) || undefined);
       await Bun.sleep(500);

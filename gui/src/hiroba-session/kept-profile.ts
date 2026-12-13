@@ -89,7 +89,8 @@ const isTextOrNone = (value: unknown): value is string | null =>
   value === null || typeof value === "string";
 const isTexts = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === "string");
-const isMoment = (value: unknown): value is string =>
+/** A time written as text that `Date.parse` reads. */
+export const isMoment = (value: unknown): value is string =>
   typeof value === "string" && !Number.isNaN(Date.parse(value));
 
 function viewIn(view: Record<string, unknown>): KeptProfileView | null {
@@ -125,7 +126,8 @@ function viewIn(view: Record<string, unknown>): KeptProfileView | null {
   };
 }
 
-function crownsIn(value: unknown): ProfileView["crowns"] | null {
+/** The kept crowns in `value`, each checked; null for anything else. */
+export function crownsIn(value: unknown): ProfileView["crowns"] | null {
   if (!isRecord(value)) {
     return null;
   }
@@ -136,7 +138,8 @@ function crownsIn(value: unknown): ProfileView["crowns"] | null {
     : null;
 }
 
-function panelIn(value: unknown): ProfileView["panel"] | null {
+/** The kept panel in `value`, each count checked; null for anything else. */
+export function panelIn(value: unknown): ProfileView["panel"] | null {
   if (!isRecord(value)) {
     return null;
   }

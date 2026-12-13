@@ -2,6 +2,7 @@
 import { cdnChartPath, cdnDensityPath } from "../../src/shared/song-catalogue/abth-cdn";
 import type { ChartSource } from "../../src/shared/song-catalogue/chart-source";
 import { LONG_HOLD_MS } from "../../src/ui/pull-gesture";
+import { MENU_EDGE_PX } from "../../src/ui/swipe-gesture";
 import { ABTH_CDN_PATH, CDN_DRAWING_HEIGHT } from "../mock-abth-cdn";
 import {
   BRANCHED_CHART,
@@ -44,6 +45,7 @@ const songSearchKeys = [
   "searchAgainFromTheKeptOne",
   "searchForgotten",
   "chartSourceDefaultsToCdn",
+  "detailsOpenOnTheSongFromTheSearch",
   "detailsOpenOnTheInnerChart",
   "detailsChartsShowTheirIcons",
   "chartPictureOpensFullScreen",
@@ -71,6 +73,7 @@ const songSearchKeys = [
   "chartPictureAskedOnce",
   "fiveChartsInOneRowOnAPhone",
   "detailsCloseOnlyWithAPointer",
+  "noMenuBySwipesPastTheDetailsEdge",
   "menuSwipesOverTheDetails",
   "searchLeftByItsArrow",
   "shareBackOnceTheSearchIsLeft",
@@ -249,6 +252,11 @@ async function songSearch(ctx: Ctx) {
   await chooseChartSource("wiki");
 
   await openSong("約束", "1005");
+  results.detailsOpenOnTheSongFromTheSearch =
+    (await attribute("#song-details-tab-song", "aria-selected")) === "true" &&
+    (await page.evaluate<boolean>(
+      `document.querySelector("#song-details-song")?.hidden === false`,
+    ));
   results.detailsOpenOnTheInnerChart = (await chosenChart()) === "song-details-chart-ura";
   await pictureDrawn();
   results.detailsChartsShowTheirIcons = await soon("chart icons drawn", () =>
@@ -468,11 +476,32 @@ async function songSearch(ctx: Ctx) {
       }
     }));
 
+  // Past the left edge a swipe right is the details' own: on their first page it turns nothing.
+  results.noMenuBySwipesPastTheDetailsEdge = await atSize(
+    PHONE_TALL.width,
+    PHONE_TALL.height,
+    async () => {
+      await touchEmulated(true);
+      try {
+        await openSong("signal", "1019");
+        await swipe({ x: MENU_EDGE_PX + 40, y: 420 }, { x: 260, y: 430 });
+        await settle();
+        const songKept = (await attribute("#song-details-tab-song", "aria-selected")) === "true";
+        const noMenu = !(await menuOpen());
+        await press("Escape");
+        await gone("#song-details");
+        return songKept && noMenu;
+      } finally {
+        await touchEmulated(false);
+      }
+    },
+  );
+
   results.menuSwipesOverTheDetails = await atSize(PHONE_TALL.width, PHONE_TALL.height, async () => {
     await touchEmulated(true);
     try {
       await openSong("signal", "1019");
-      await swipe({ x: 60, y: 420 }, { x: 200, y: 430 });
+      await swipe({ x: MENU_EDGE_PX / 2, y: 420 }, { x: 200, y: 430 });
       const menuOnTop = await soon("the menu over the details", async () => {
         const drawn = await page.evaluate<boolean>(
           `(document.elementFromPoint(40, 420)?.closest(".MuiDrawer-paper") ?? null) !== null`,

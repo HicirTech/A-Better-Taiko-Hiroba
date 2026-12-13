@@ -1,9 +1,26 @@
-import type { CrownState } from "@abth/core";
+import type { CrownState, ScoreRank } from "@abth/core";
 import type { PlainMessageKey, Translator } from "@abth/i18n";
 
-import { CROWN_COLOUR, RANK_COLOUR, UNCLEARED_COLOUR } from "../shared/panel-colours";
+import {
+  CROWN_COLOUR,
+  RANK_COLOUR,
+  RANKS_WORST_FIRST,
+  UNCLEARED_COLOUR,
+} from "../shared/panel-colours";
 import type { IconWant } from "../shared/session-port";
-import { CLEAR_SEGMENTS, RANK_SEGMENTS } from "./ladder";
+
+/** Each chart's best crown, from never played to donderful. */
+export const CLEAR_SEGMENTS: readonly CrownState[] = [
+  "none",
+  "played",
+  "silver",
+  "gold",
+  "donderful",
+];
+
+/** A tried chart's score rank, "none" where it has none yet; the worst rank first. */
+export type RankSegment = ScoreRank | "none";
+export const RANK_SEGMENTS: readonly RankSegment[] = ["none", ...RANKS_WORST_FIRST];
 
 /** A part of a share bar: its name, its colour and its icon in the legend. */
 export interface Segment {

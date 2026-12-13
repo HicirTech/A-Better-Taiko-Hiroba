@@ -3,8 +3,10 @@ import { Box, Divider, IconButton, Modal, Paper, Slide, Typography, useTheme } f
 import { type ReactNode, type RefObject, useContext } from "react";
 
 import { OnScreenBackContext, useBackCloses, useBackLeaves } from "./back-closers";
-import { SAFE_TOP } from "./frame-top";
+import { SAFE_BOTTOM, SAFE_TOP } from "./frame-top";
 import { ArrowBackIcon, CloseIcon } from "./icons";
+import { ScrollingText } from "./scrolling-text";
+import { TURNED_PAGES } from "./use-swipe";
 import { VISUALLY_HIDDEN } from "./visually-hidden";
 
 /** How a large modal is drawn here, as the window and the frame say. */
@@ -41,10 +43,12 @@ export function LargeModal({
   titleLang,
   actions,
   head,
+  foot,
   fills = false,
   flush = false,
   picture = false,
   pageLike = false,
+  turnsPages = false,
   contentRef,
   touchFirst,
   modalLook,
@@ -57,12 +61,14 @@ export function LargeModal({
   readonly open: boolean;
   /** What names it: words, or a node holding the element with the id `<id>-title`. */
   readonly title: ReactNode;
-  /** The title's language, where it is a song's name. */
+  /** The title's language, where it is a song's name: one line, scrolling when it does not fit. */
   readonly titleLang?: string | undefined;
   /** Buttons beside the close button; a touch screen draws neither, as its gestures stand in. */
   readonly actions?: ReactNode;
   /** Under the title and above what scrolls, such as a search and its filters. */
   readonly head?: ReactNode;
+  /** Under what scrolls, such as the tabs that turn its pages. */
+  readonly foot?: ReactNode;
   /** As tall as the window on a computer too, so a list does not jump as it narrows. */
   readonly fills?: boolean | undefined;
   /** What scrolls runs to the panel's edges, as a list does. */
@@ -71,6 +77,8 @@ export function LargeModal({
   readonly picture?: boolean | undefined;
   /** Stands for a page: Back leaves it after the menu, and it steps aside for the pipelines page. */
   readonly pageLike?: boolean | undefined;
+  /** Its own horizontal swipes turn its pages, so the menu's begins only at the screen's edge. */
+  readonly turnsPages?: boolean | undefined;
   /** The part that scrolls, which a pull to read again listens on. */
   readonly contentRef?: RefObject<HTMLDivElement | null> | undefined;
   /** A touch screen: Back closes it, so it draws no close button; an on-screen Back, its arrow. */
@@ -128,6 +136,7 @@ export function LargeModal({
           tabIndex={-1}
           elevation={24}
           square={whole}
+          {...(turnsPages ? TURNED_PAGES : {})}
           sx={{
             display: "flex",
             flexDirection: "column",
@@ -168,7 +177,7 @@ export function LargeModal({
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   {typeof title === "string" ? (
                     <Typography id={titleId} component="h2" variant="h6" lang={titleLang}>
-                      {title}
+                      {titleLang === undefined ? title : <ScrollingText>{title}</ScrollingText>}
                     </Typography>
                   ) : (
                     title
@@ -202,6 +211,9 @@ export function LargeModal({
           >
             {children}
           </Box>
+          {foot !== undefined && !picture && (
+            <Box sx={phone ? { pb: SAFE_BOTTOM } : undefined}>{foot}</Box>
+          )}
           {picture && close}
         </Paper>
       </Slide>

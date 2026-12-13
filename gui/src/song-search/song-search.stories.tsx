@@ -11,15 +11,26 @@ import { DEFAULT_SHOWN } from "../shared/song-catalogue/shown-difficulty";
 import type { SongCatalogueFailure } from "../shared/song-catalogue/types";
 import type { SongCatalogue, WholeRead } from "../shared/song-catalogue/use-song-catalogue";
 import { SnapshotButton } from "../snapshots/snapshot-button";
+import type { SongScores } from "../songs/song-details";
 import { modalLookOf, touchOf, wideOf } from "../story-kit/devices";
-import { i18nOf, STORY_COPY_OR_SAVE, type StoryGlobals } from "../story-kit/env";
+import { i18nOf, STORY_COPY_OR_SAVE, type StoryGlobals, storyShareOf } from "../story-kit/env";
 import { STORY_PROFILE } from "../story-kit/profile";
+import { STORY_SCORES } from "../story-kit/scores";
 import { storyCatalogue } from "../story-kit/songs";
 import { STORY_LANE } from "../story-kit/story-pictures";
 import { STORY_CHART_PORT } from "../story-kit/story-port";
 import { withSearch } from "./search-history";
 import { SongSearch } from "./song-search";
 import type { KeptSearches as Searches } from "./use-kept-searches";
+
+/** The kept scores a song's details show on their scores page. */
+const SONG_SCORES: SongScores = {
+  view: STORY_SCORES,
+  reading: false,
+  song: null,
+  failure: null,
+  readSong: async (song) => action("read the song's scores")(song),
+};
 
 /** The searches as the window would keep them, from `first` on. */
 function HeldSearches({
@@ -61,7 +72,16 @@ const shareButton = (globals: StoryGlobals) => {
       share={STORY_COPY_OR_SAVE}
       lane={STORY_LANE}
       i18n={i18n}
-      snapshot={(lane) => <ProfileSnapshot profile={STORY_PROFILE} lane={lane} i18n={i18n} />}
+      snapshot={(lane) => (
+        <ProfileSnapshot
+          profile={STORY_PROFILE}
+          change={null}
+          charts={[]}
+          changes={[]}
+          lane={lane}
+          i18n={i18n}
+        />
+      )}
     />
   );
 };
@@ -89,11 +109,13 @@ const search = (
             catalogue={catalogue}
             songDetails={{
               port: STORY_CHART_PORT,
+              share: storyShareOf(touchOf(globals)),
               lane: STORY_LANE,
               touchFirst: touchOf(globals),
               modalLook: modalLookOf(globals),
               chartSource: DEFAULT_CHART_SOURCE,
               shownDifficulty: DEFAULT_SHOWN,
+              scores: SONG_SCORES,
               i18n,
             }}
             touchFirst={touchOf(globals)}
