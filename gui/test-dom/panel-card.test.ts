@@ -90,6 +90,24 @@ describe("the score panel's changes", () => {
     expect(panel.querySelector("#score-panel-change-crowns-donderful")).toBeNull();
   });
 
+  test("are one colour, apart from the counts' on either row", () => {
+    const panel = panelWith(CHANGE);
+    const colourOf = (count: string) => {
+      const box = panel.querySelector(count)?.parentElement;
+      return box === null || box === undefined ? null : getComputedStyle(box).color;
+    };
+    const colours = new Set(
+      [...panel.querySelectorAll("[id^='score-panel-change-']")].map(
+        (mark) => getComputedStyle(mark).color,
+      ),
+    );
+
+    expect(colours.size).toBe(1);
+    const [colour] = colours;
+    expect(colour).not.toBe(colourOf("#score-panel-rank-8"));
+    expect(colour).not.toBe(colourOf("#score-panel-crowns-gold"));
+  });
+
   test("are one size, whatever the count's change", () => {
     const panel = panelWith(CHANGE);
     const sizes = new Set(
