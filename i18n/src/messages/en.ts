@@ -363,7 +363,7 @@ export const en = {
     "With the song search open, the same six-second hold reads taiko.wiki's song list again, for a song just added.",
   "tips.overview.share": "This button shares your profile as a picture.",
   "tips.overview.todaysChange":
-    "At the top right of each score rank and crown figure: what today brought. Settings sets the hour a day starts, or hides it.",
+    "On the score panel, at the top right of each score rank and crown count: what today brought. Settings sets the hour a day starts, or hides it.",
   "tips.overview.shareOverTime":
     "Read your scores again on another day, and the picture this button shares also draws your crowns and score ranks over time.",
   "tips.scores.readEvery.touch": "Pull down and hold six seconds to read every score again.",

@@ -123,15 +123,16 @@ describe("the profile's picture", () => {
     expect(textOf(picture, "crowns-gold-percent")).toBe("2");
   });
 
-  test("keeps the legend's change at the count's top right", () => {
+  test("shows today's change on its score panel, not in the legends under its charts", () => {
     const picture = pictureOf([goldBetween(EARLIER, LATER)], {
       crowns: { silver: -1, gold: 2, donderful: 0 },
       ranks: { 2: 0, 3: 0, 4: 0, 5: 0, 6: 3, 7: 0, 8: 0 },
       since: null,
     });
 
-    expect(textOf(picture, "crowns-gold-change")).toBe("+2");
-    expect(textOf(picture, "rank-6-change")).toBe("+3");
+    expect(textOf(picture, "profile-snapshot-score-panel-change-crowns-gold")).toBe("+2");
+    expect(textOf(picture, "profile-snapshot-score-panel-change-rank-6")).toBe("+3");
+    expect(picture.querySelector("#crowns-gold-change, #rank-6-change")).toBeNull();
   });
 
   test("stacks the counts from the best, with the crowns three and the ranks seven, as tall as each other", () => {
