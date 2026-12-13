@@ -72,6 +72,7 @@ export function OverviewPage({ data }: { readonly data: PageData }) {
               )}
               <OverviewHeader
                 profile={screen.profile}
+                change={data.todaysChange}
                 lane={lane}
                 i18n={i18n}
                 portrait={portrait}
@@ -80,7 +81,6 @@ export function OverviewPage({ data }: { readonly data: PageData }) {
               <PanelCard
                 crowns={screen.profile.crowns}
                 ranks={screen.profile.panel.ranks}
-                change={data.todaysChange}
                 lane={lane}
                 toast={touchFirst ? toast : undefined}
                 i18n={i18n}
