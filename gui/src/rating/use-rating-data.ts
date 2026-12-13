@@ -11,6 +11,9 @@ import { useRatingHistory } from "./use-rating-history";
 type RatingDataFailure = SongCatalogueFailure["code"];
 type RatingDataPort = Pick<HirobaSessionPort, "readRatingData" | "ratingHistory" | "keepRating">;
 
+/** How old a kept copy of a rating's data grows before a read of the scores reads it again. */
+const READ_AGAIN_AFTER_MS = 24 * 60 * 60 * 1000;
+
 export interface RatingDataState {
   /** The rating shown: Settings' default as Rating opens, the page's switch after. */
   readonly system: RatingSystem;
@@ -58,16 +61,16 @@ export function useRatingData(
 
   // A read of scores anywhere keeps the ratings: the device's data comes in as one ends.
   const { reading: readingScores } = scores;
-  const { bring: bringV1 } = v1;
-  const { bring: bringV2 } = v2;
+  const { freshen: freshenV1 } = v1;
+  const { freshen: freshenV2 } = v2;
   const wasReading = useRef(false);
   useEffect(() => {
     if (wasReading.current && !readingScores) {
-      bringV1();
-      bringV2();
+      freshenV1();
+      freshenV2();
     }
     wasReading.current = readingScores;
-  }, [readingScores, bringV1, bringV2]);
+  }, [readingScores, freshenV1, freshenV2]);
   const history = useRatingHistory(port, scores.view, readingScores, {
     ourtaikoV1: v1.data,
     ourtaikoV2: v2.data,
@@ -90,8 +93,8 @@ interface SystemData {
   readonly data: RatingData | null;
   readonly status: ReadStatus<RatingDataFailure, never>;
   readonly load: () => void;
-  /** Brings the device's copy unless held, reading nothing. */
-  readonly bring: () => boolean;
+  /** Brings the device's copy unless held, and reads the data again once that copy is a day old. */
+  readonly freshen: () => void;
   readonly read: () => Promise<void>;
 }
 
@@ -101,6 +104,7 @@ function useSystemData(port: RatingDataPort, system: RatingSystem): SystemData {
   const [reads, status] = useReadRun<RatingDataFailure>({ callFailed: "callFailed" });
   // The data held is the device's copy: a read that keeps new data holds it too.
   const held = useRef<RatingData | null>(null);
+  const heldReadAt = useRef<number | null>(null);
 
   const read = useCallback(async () => {
     await reads.run(
@@ -117,6 +121,7 @@ function useSystemData(port: RatingDataPort, system: RatingSystem): SystemData {
           if (result.ok) {
             keepRatingData(system, result.value.read);
             held.current = result.value.parsed;
+            heldReadAt.current = result.value.read.sentAt;
             setData(result.value.parsed);
           }
         },
@@ -131,6 +136,7 @@ function useSystemData(port: RatingDataPort, system: RatingSystem): SystemData {
     const kept = loadRatingData(system);
     const keptData = kept === null ? null : ratingDataOf(system, kept.text);
     held.current = keptData;
+    heldReadAt.current = keptData === null ? null : (kept?.sentAt ?? null);
     setData(keptData);
     return keptData !== null;
   }, [system]);
@@ -141,5 +147,12 @@ function useSystemData(port: RatingDataPort, system: RatingSystem): SystemData {
     }
   }, [bring, read]);
 
-  return { data, status, load, bring, read };
+  const freshen = useCallback(() => {
+    const readAt = bring() ? heldReadAt.current : null;
+    if (readAt !== null && Date.now() - readAt >= READ_AGAIN_AFTER_MS) {
+      void read();
+    }
+  }, [bring, read]);
+
+  return { data, status, load, freshen, read };
 }
