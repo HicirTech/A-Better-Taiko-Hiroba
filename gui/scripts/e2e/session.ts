@@ -348,8 +348,9 @@ async function reopen(ctx: Ctx) {
   await legendIconsShownOn(running);
   results.legendIconsOncePerDevice = (await iconsSettled()) === iconFetches;
 
+  // The launch's read of my page asks for it anew, for a costume changed at the arcade.
   await myDonShownOn(running);
-  results.myDonOncePerLaunch = (await myDonsSettled()) === myDonsBeforeReopen;
+  results.myDonOncePerLaunch = (await myDonsSettled()) === myDonsBeforeReopen + 1;
 
   results.medalPlateOncePerDevice = (await medalPlateShown()) === medalPlatesBeforeReopen;
   await resetLog();
@@ -415,7 +416,7 @@ const signedOutReopenKeys = [
   "medalPlateSurvivesSignOut",
   "scorePanelSurvivesSignOut",
   "legendIconsSurviveSignOut",
-  "myDonKeptAtSignIn",
+  "myDonFetchedOnceAtSignIn",
   "unconfirmedPlateAskedAgain",
   "playerPicturesKeptAtSignOut",
   "historyKeptAcrossSignOutAndIn",
@@ -502,7 +503,7 @@ async function signedOutReopen(ctx: Ctx) {
   await legendIconsShownOn(running);
   results.legendIconsSurviveSignOut = (await iconsSettled()) === iconFetches;
   await myDonShownOn(running);
-  results.myDonKeptAtSignIn = (await myDonsSettled()) === myDonsSignedOut;
+  results.myDonFetchedOnceAtSignIn = (await myDonsSettled()) === myDonsSignedOut + 1;
   // An unconfirmed plate is asked again: Hiroba draws a blank one for a session it ended unseen.
   const plateShown = () =>
     waitForSeen(

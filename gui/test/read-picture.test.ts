@@ -1122,7 +1122,6 @@ describe("createPictureReader, the My Don portrait", () => {
     expect(await store.get(keyOf())).toEqual(myDonPng(BEFORE));
     expect(pictureKeyPath(keyOf())).not.toContain(OWNER);
     reader.forget();
-    reader.myPageAsked();
     await reader.read(MY_DON);
     expect(sent).toHaveLength(1);
     setState(readState(OTHER));
@@ -1130,7 +1129,7 @@ describe("createPictureReader, the My Don portrait", () => {
     expect(sent).toHaveLength(2);
   });
 
-  test("fetches it anew once after each read of my page but a session's first, keeping the new one", async () => {
+  test("fetches it anew once after each read of my page, a session's first too, keeping the new one", async () => {
     const store = createMemoryPictureStore();
     let wearing = BEFORE;
     const { reader, sent } = setUp({
@@ -1147,10 +1146,13 @@ describe("createPictureReader, the My Don portrait", () => {
     expect(await reader.read(MY_DON)).toEqual(renewed);
     expect(sent).toHaveLength(2);
     expect(await store.get(keyOf())).toEqual(myDonPng(AFTER));
+    // Changed back at the arcade before the next session's first read.
+    wearing = BEFORE;
     reader.forget();
     reader.myPageAsked();
-    expect(await reader.read(MY_DON)).toEqual(renewed);
-    expect(sent).toHaveLength(2);
+    const changedAway = await reader.read(MY_DON);
+    expect(changedAway.ok && decode(changedAway.value.src)).toEqual(myDonPng(BEFORE));
+    expect(sent).toHaveLength(3);
   });
 
   test("fetches it anew once after a costume write applies, whoever signs in next", async () => {
@@ -1166,7 +1168,6 @@ describe("createPictureReader, the My Don portrait", () => {
     wearing = AFTER;
     reader.costumeChanged();
     reader.forget();
-    reader.myPageAsked();
     const renewed = await reader.read(MY_DON);
     expect(renewed.ok && decode(renewed.value.src)).toEqual(myDonPng(AFTER));
     expect(await reader.read(MY_DON)).toEqual(renewed);
@@ -1185,7 +1186,6 @@ describe("createPictureReader, the My Don portrait", () => {
     expect(await reader.read(MY_DON)).toEqual(first);
     expect(await reader.read(MY_DON)).toEqual(first);
     reader.forget();
-    reader.myPageAsked();
     expect(await reader.read(MY_DON)).toEqual(first);
     expect(sent).toHaveLength(2);
     reader.costumeChanged();
