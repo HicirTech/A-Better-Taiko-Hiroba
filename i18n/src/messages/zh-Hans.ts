@@ -293,7 +293,7 @@ export const zhHans: Messages = {
     "找歌打开时，同样按住 6 秒，重新读取 taiko.wiki 的歌曲列表，就能找到新加的歌。",
   "tips.overview.share": "这个按钮把你的资料做成图片分享。",
   "tips.overview.todaysChange":
-    "每个成绩排名和王冠的数字右上角显示今天的增减。一天从几点开始、显示还是隐藏，都可以在设置里改。",
+    "成绩面板上每个成绩排名和王冠的数字右上角显示今天的增减。一天从几点开始、显示还是隐藏，都可以在设置里改。",
   "tips.overview.shareOverTime":
     "改天再读取一次成绩，这个按钮分享的图片里也会画出王冠和成绩排名的变化。",
   "tips.scores.readEvery.touch": "往下拉并按住 6 秒，重新读取全部成绩。",
