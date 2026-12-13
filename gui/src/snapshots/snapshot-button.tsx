@@ -1,13 +1,12 @@
-import type { PlainMessageKey, Translator } from "@abth/i18n";
-import { Box, CircularProgress, IconButton, Menu, MenuItem, Portal } from "@mui/material";
+import type { Translator } from "@abth/i18n";
+import { Box, CircularProgress, IconButton, Menu, MenuItem } from "@mui/material";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { PictureLane } from "../pictures/picture-lane";
 import type { PictureWay, SystemShare } from "../platform";
 import { ShareIcon } from "../ui/icons";
-import { OperationSnackbar } from "../ui/operation-snackbar";
-import { useOperationNote } from "../ui/use-operation-note";
+import { usePictureHand, WAY_LABEL } from "../ui/use-picture-hand";
 import { canvasWritesWebp, pictureOf } from "./draw-snapshot";
 import { snapshotLane } from "./snapshot-lane";
 import { pictureTypeFor, snapshotName } from "./snapshot-picture";
@@ -21,24 +20,6 @@ const OFF_THE_WINDOW = {
   left: -100_000,
   pointerEvents: "none",
 } as const;
-
-const WAY_LABEL = {
-  share: "snapshot.share",
-  copy: "snapshot.copy",
-  save: "snapshot.save",
-} as const satisfies Record<PictureWay, PlainMessageKey>;
-/** What the foot of the window says once a way is done; a share sheet says it for itself. */
-const DONE: Readonly<Record<PictureWay, PlainMessageKey | null>> = {
-  share: null,
-  copy: "snapshot.copied",
-  save: "snapshot.saved",
-};
-
-interface Said {
-  /** How it ended, for the checks that read it: the way done, or `failed`. */
-  readonly outcome: PictureWay | "failed";
-  readonly message: PlainMessageKey;
-}
 
 export interface SnapshotButtonProps {
   /** The button's; its menu, each way in it and the note at the foot take it before theirs. */
@@ -67,32 +48,9 @@ export function SnapshotButton({
   const { t } = i18n;
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [taking, setTaking] = useState<PictureWay | null>(null);
-  const [handing, setHanding] = useState(false);
-  const note = useOperationNote<Said>();
+  const { handing, hand, note } = usePictureHand(share, id, i18n);
   const busy = taking !== null || handing;
   const [only] = share.ways.length === 1 ? share.ways : [];
-  const failed: Said = { outcome: "failed", message: "snapshot.failed" };
-
-  const hand = (way: PictureWay, picture: Uint8Array | null) => {
-    setTaking(null);
-    if (picture === null) {
-      note.say(failed);
-      return;
-    }
-    setHanding(true);
-    share
-      .hand(way, picture, snapshotName(shows, new Date(), pictureTypeFor(way, canvasWritesWebp())))
-      .then((ended) => {
-        const done = DONE[way];
-        if (ended === "done" && done !== null) {
-          note.say({ outcome: way, message: done });
-        } else {
-          note.clear();
-        }
-      })
-      .catch(() => note.say(failed))
-      .finally(() => setHanding(false));
-  };
 
   return (
     <>
@@ -127,21 +85,17 @@ export function SnapshotButton({
           way={taking}
           lane={lane}
           snapshot={snapshot}
-          onTaken={(picture) => hand(taking, picture)}
+          onTaken={(picture) => {
+            setTaking(null);
+            hand(
+              taking,
+              picture,
+              snapshotName(shows, new Date(), pictureTypeFor(taking, canvasWritesWebp())),
+            );
+          }}
         />
       )}
-      {note.said !== null && (
-        // At the window's foot as a write's outcome is, wherever the button stands: a band moves
-        // what it holds, a fixed note too.
-        <Portal>
-          <OperationSnackbar
-            id={`${id}-outcome`}
-            {...note.snackbar}
-            outcome={note.said.outcome}
-            message={t(note.said.message)}
-          />
-        </Portal>
-      )}
+      {note}
     </>
   );
 }

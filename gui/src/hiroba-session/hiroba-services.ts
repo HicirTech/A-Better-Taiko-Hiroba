@@ -14,6 +14,7 @@ import { readRatingData } from "../shared/rating-data/read-rating-data";
 import type { CostumeSet, PortImplementation } from "../shared/session-port";
 import {
   cdnChartReader,
+  cdnV1SupplementPath,
   createChartDensityReader,
   createChartPictureReader,
   createChartTjaReader,
@@ -27,6 +28,7 @@ import { type KeptProfileStore, keptProfileOf } from "./kept-profile";
 import {
   KEPT_COSTUME_HISTORY,
   KEPT_FOLDER_HISTORY,
+  KEPT_MY_PAGE_COUNTS,
   KEPT_RATING_HISTORY,
   KEPT_RECENT_PLAYS,
   KEPT_SCORE_CHANGES,
@@ -35,6 +37,7 @@ import {
   type KeptThing,
 } from "./kept-things";
 import type { WritePlatform } from "./live-checked-writes";
+import { createMyPageCounts } from "./my-page-counts";
 import { offeredOf } from "./picture-requests";
 import type { PictureSources } from "./picture-sources";
 import { previewCostume } from "./preview-costume";
@@ -251,6 +254,10 @@ export function createHirobaServices(parts: HirobaServiceParts): HirobaServices 
     store: stores.kept(KEPT_RATING_HISTORY),
     owner: () => owner,
   });
+  const counts = createMyPageCounts({
+    store: stores.kept(KEPT_MY_PAGE_COUNTS),
+    owner: () => owner,
+  });
 
   return {
     pipelines,
@@ -275,7 +282,9 @@ export function createHirobaServices(parts: HirobaServiceParts): HirobaServices 
         owner = read.value.taikoNo;
         sources = read.value.pictures;
         if (signedIn()) {
+          const earlier = await stores.profile.load();
           await stores.profile.save(keptProfileOf(read.value));
+          await counts.keep(read.value.taikoNo, read.value.view, earlier);
         }
         await pictures.confirm(read.value.taikoNo);
         return ok(read.value.view);
@@ -292,6 +301,7 @@ export function createHirobaServices(parts: HirobaServiceParts): HirobaServices 
         }
         return { ...kept.view, medal: null };
       },
+      myPageCounts: counts.myPageCounts,
       signOut: forget,
       openCostumeEditor: renewing(async (hiroba) => {
         const read = await writes.openCostumeEditor(hiroba);
@@ -328,7 +338,14 @@ export function createHirobaServices(parts: HirobaServiceParts): HirobaServices 
       keepRating: ratings.keepRating,
       readSongCatalogue: (site, since) => readSongCatalogue(site, sites.songCatalogueUrl, since),
       readChineseNames: (site) => readChineseNames(site, sites.chineseNamesUrl),
-      readRatingData: (site, system) => readRatingData(site, system, sites.ratingDataUrls[system]),
+      readRatingData: (site, system) =>
+        readRatingData(
+          site,
+          system,
+          sites.ratingDataUrls[system],
+          undefined,
+          sites.cdnUrl === undefined ? undefined : `${sites.cdnUrl}${cdnV1SupplementPath}`,
+        ),
       readChartPicture: chartPictures,
       readCdnChart: cdnChartReader(sites.cdnUrl, chartPictures),
       readChartDensity: chartDensities,

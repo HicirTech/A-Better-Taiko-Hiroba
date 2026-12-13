@@ -194,12 +194,14 @@ async function firstLaunches({ port, signIn, relaunch }: Shell) {
   const signedInOnRelaunch = await port().isSignedIn();
   const keptOnRelaunch = await port().keptProfile();
   const profileOnRelaunch = await port().readProfile();
+  const countsOnRelaunch = await port().myPageCounts();
   const costumeHistory = await port().costumeHistory();
   const folderHistory = await port().folderHistory();
   const signOut = await port().signOut();
   const signedOut = await port().isSignedIn();
   const profileSignedOut = await port().readProfile();
   const keptSignedOut = await port().keptProfile();
+  const countsSignedOut = await port().myPageCounts();
   await relaunch();
   const signedInAfterSignOut = await port().isSignedIn();
   const keptAfterSignOut = await port().keptProfile();
@@ -224,12 +226,14 @@ async function firstLaunches({ port, signIn, relaunch }: Shell) {
     signedInOnRelaunch,
     keptOnRelaunch,
     profileOnRelaunch,
+    countsOnRelaunch,
     costumeHistory,
     folderHistory,
     signOut,
     signedOut,
     profileSignedOut,
     keptSignedOut,
+    countsSignedOut,
     signedInAfterSignOut,
     keptAfterSignOut,
   };
@@ -285,11 +289,14 @@ describe("both shells' ports", () => {
       signedOut: false,
       profileSignedOut: { ok: false, error: { kind: "notSignedIn" } },
       keptSignedOut: null,
+      countsSignedOut: [],
       signedInAfterSignOut: false,
       keptAfterSignOut: null,
     });
     expect(android.costumeHistory).toHaveLength(2);
     expect(android.folderHistory).toHaveLength(2);
+    // My page was read once before the launch again and once after it.
+    expect(android.countsOnRelaunch).toHaveLength(2);
   });
 
   test("answer alike when Hiroba ends the session under a read, and launch again signed out", async () => {

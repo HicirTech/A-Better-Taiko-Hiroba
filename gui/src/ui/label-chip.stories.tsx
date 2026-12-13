@@ -40,3 +40,18 @@ export const Genres: Story = {
     );
   },
 };
+
+/** A rated chart's moves, in one neutral outline whether up or down. */
+export const Neutral: Story = {
+  render: (_args, { globals }) => {
+    const { t } = i18nOf(globals);
+    return (
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+        <LabelChip label={t("rating.cameIn")} outline="default" />
+        <LabelChip label="+0.12" outline="default" />
+        <LabelChip label="-0.05" outline="default" />
+        <LabelChip label={t("rating.wentOut")} outline="default" />
+      </Box>
+    );
+  },
+};

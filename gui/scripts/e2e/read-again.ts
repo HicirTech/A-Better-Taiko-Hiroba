@@ -284,6 +284,7 @@ const profileVariantsKeys = [
   "namedRankReadOffItsLabel",
   "unknownLabelReadOffThePlates",
   "panelZerosShown",
+  "panelChangeShown",
 ] as const;
 
 async function profileVariants(ctx: Ctx) {
@@ -397,6 +398,15 @@ async function profileVariants(ctx: Ctx) {
     (await textOf("#score-panel-rank-8")) === "0" &&
     same(await allOf("#score-panel [id^='score-panel-crowns-']", "textContent"), ["0", "0", "0"]) &&
     (await textOf("#score-panel-rank-5")) === "31";
+  // The crowns fell to none since the day's first read, so the score panel's crowns say so, and
+  // neither legend carries a mark.
+  const crownMarks = await allOf("#score-panel [id^='score-panel-change-crowns-']", "textContent");
+  results.panelChangeShown =
+    crownMarks.length > 0 &&
+    crownMarks.every((mark) => mark.startsWith("−")) &&
+    (await page.evaluate<number>(
+      `document.querySelectorAll("#ranks [id$='-change'], #crowns [id$='-change']").length`,
+    )) === 0;
   await fetch(`${HIROBA}${CONTROL.variant}?panel=counts`);
 }
 

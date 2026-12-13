@@ -22,6 +22,7 @@ export const FAILED_CALL_ANSWERS: FailedCallAnswers = {
   cancelSignIn: () => undefined,
   readProfile: () => READ_FAILED,
   keptProfile: () => null,
+  myPageCounts: () => [],
   refreshHiroba: () => READ_FAILED,
   signOut: () => undefined,
   openCostumeEditor: () => READ_FAILED,

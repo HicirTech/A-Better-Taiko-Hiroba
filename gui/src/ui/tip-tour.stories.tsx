@@ -22,7 +22,7 @@ export const OnTheOverview: Story = {};
 /** Scores' tips: the six-second hold, a row's menu, and on a phone the filters' row. */
 export const OnScores: Story = { render: appOn("scores") };
 
-/** Rating's switch between V1 and V2, and its share button. */
+/** Rating's switch between V1 and V2, its share button, and its slider along the records. */
 export const OnRating: Story = { render: appOn("rating") };
 
 /** Know yourself's cards, then its three cards of charts to play next. */

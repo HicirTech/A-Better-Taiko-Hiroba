@@ -1,5 +1,6 @@
 import type { Translator } from "@abth/i18n";
 import { Box, Skeleton } from "@mui/material";
+import type { ReactNode } from "react";
 
 import type { PictureLane } from "../pictures/picture-lane";
 import type { SystemToast } from "../platform";
@@ -157,6 +158,7 @@ export function ShareBlock({
   id,
   heading,
   items,
+  picture,
   lane,
   toast,
   i18n,
@@ -164,6 +166,8 @@ export function ShareBlock({
   id: string;
   heading: string;
   items: readonly ShareItem[];
+  /** In a picture to share: the counts in the legend, under a chart or none, and no bar. */
+  picture?: { readonly chart: ReactNode } | undefined;
   lane: PictureLane;
   toast: SystemToast | undefined;
   i18n: Translator;
@@ -171,8 +175,18 @@ export function ShareBlock({
   return (
     <Box id={id} component="section">
       <SectionTitle>{heading}</SectionTitle>
-      <ShareBar id={`${id}-bar`} items={items} i18n={i18n} />
-      <ShareLegend items={items} lane={lane} toast={toast} i18n={i18n} />
+      {picture === undefined ? (
+        <ShareBar id={`${id}-bar`} items={items} i18n={i18n} />
+      ) : (
+        picture.chart
+      )}
+      <ShareLegend
+        items={items}
+        shows={picture === undefined ? "percent" : "count"}
+        lane={lane}
+        toast={toast}
+        i18n={i18n}
+      />
     </Box>
   );
 }

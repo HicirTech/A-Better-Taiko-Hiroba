@@ -150,6 +150,16 @@ export const en = {
   "rating.system.ourtaikoV2": "OurTaiko V2",
   "rating.systemShort.ourtaikoV1": "V1",
   "rating.systemShort.ourtaikoV2": "V2",
+  /** Rating's slider along the ratings kept, as screen readers name it. */
+  "rating.record": "Record shown",
+  /** Params: {change}, the rating's change, signed; {time}, when the record compared with stood. */
+  "rating.since": "{change} since {time}",
+  /** Params: {time}, when the record compared with stood; the rating itself did not move. */
+  "rating.unchanged": "Unchanged since {time}",
+  /** A chart's chip on Rating: new to its list since the record before. */
+  "rating.cameIn": "New",
+  /** A chart's chip on Rating: no longer among the charts that count since the record before. */
+  "rating.wentOut": "Out",
   /** The Overview's and Rating's button that makes the page a picture to share. */
   "snapshot.button": "Share as a picture",
   /** The picture's ways out, as its menu lists them: the system's share sheet, a copy, a file. */
@@ -225,10 +235,10 @@ export const en = {
     "Both ratings' formulas (MIT), the constants it publishes, and the map from songs to ESE's charts",
   "settings.fumenDb": "Taiko no Tatsujin Fumen Database (fumen-database.com)",
   "settings.fumenDbGives":
-    "The chart constants and measurements behind the V1 rating, through OurTaiko",
+    "The chart constants and measurements behind the V1 rating: through OurTaiko, and, by its operator's leave, through ABTH CDN for charts OurTaiko has yet to publish",
   "settings.abthCdn": "ABTH CDN (hicirtech.github.io/abth-cdn)",
   "settings.abthCdnGives":
-    "ESE's charts drawn ahead of time, and their note counts, checked for changes every hour; no chart file is kept",
+    "ESE's charts drawn ahead of time and their note counts, checked for changes every three hours, and FumenDB's constants for the charts OurTaiko has yet to publish; no chart file is kept",
   "settings.ese": "ESE by TJADB (ese.tjadataba.se)",
   "settings.eseGives":
     "Each song's chart file, read for its note density and drawn pictures; only the counts and the pictures are kept",
@@ -247,6 +257,12 @@ export const en = {
   "settings.startingRating": "Default rating",
   "settings.startingRatingHint":
     "Rating opens on this one, and Know yourself suggests charts by it; the switch at Rating's top shows the other until you leave it.",
+  "settings.overview": "Overview",
+  "settings.todaysChange": "Today's change",
+  "settings.todaysChangeHint":
+    "What each crown and score rank gained or lost since the day began, on the Overview and in its picture.",
+  "settings.dayStart": "A day starts at",
+  "settings.dayStartHint": "Today's change counts from this hour, in this device's time zone.",
   "settings.appearance": "Appearance",
   "settings.theme": "Theme",
   "settings.theme.default": "Default",
@@ -289,6 +305,8 @@ export const en = {
   "profile.fetchedAt": "Last updated {time}",
   /** The grey line over my page kept from an earlier read. Param: {time}, already formatted. */
   "profile.lastRead": "Hiroba could not be read. This is your profile as last read ({time}).",
+  /** Said at the window's foot while a page drawn from what the device kept is read again. */
+  "read.inTheBackground": "Reading Hiroba again in the background…",
   "profile.noTitle": "No title",
   /** Param: {dan}, a `dan.N` text, N being the board number read off my page's label. */
   "profile.dan": "Dan-i: {dan}",
@@ -344,13 +362,27 @@ export const en = {
   "tips.overview.songSearch":
     "With the song search open, the same six-second hold reads taiko.wiki's song list again, for a song just added.",
   "tips.overview.share": "This button shares your profile as a picture.",
+  "tips.overview.todaysChange":
+    "On the score panel, at the top right of each score rank and crown count: what today brought. Settings sets the hour a day starts, or hides it.",
+  "tips.overview.shareOverTime":
+    "Read your scores again on another day, and the picture this button shares also draws your crowns and score ranks over time.",
   "tips.scores.readEvery.touch": "Pull down and hold six seconds to read every score again.",
   "tips.scores.readEvery.mouse": "Hold this arrow six seconds to read every score again.",
   "tips.scores.row.touch": "Long-press a row to add its song to a set.",
   "tips.scores.row.mouse": "Right-click a row to add its song to a set.",
   "tips.scores.filters": "This row of filters slides sideways for the rest.",
+  /** On a touch screen, at Scores' first row: a chart's details have a page of its song too. */
+  "tips.scores.details":
+    "A chart's details show its song too: swipe sideways to turn between its scores and the song details.",
+  /** At Scores' first row: the chart picture opened full screen can be saved. */
+  "tips.scores.chartSave.touch":
+    "Open a chart's picture in the details, then long-press it to save or share it.",
+  "tips.scores.chartSave.mouse":
+    "Open a chart's picture in the details, then right-click it to save or copy it.",
   "tips.rating.system": "Switch between OurTaiko V1 and V2 here.",
   "tips.rating.share": "This button shares your rating as a picture.",
+  "tips.rating.records":
+    "Slide here to see your rating as it stood at an earlier record, and what changed since the one before.",
   "tips.knowYourself.cards":
     "Open a card for the charts you have not cleared yet, and add their songs to a set.",
   /** Points at "A little harder", first of Know yourself's three cards of charts to play next. */
@@ -397,6 +429,12 @@ export const en = {
   "panel.countOf": "{count} of {total}",
   /** The same count, named. Adds {name}. */
   "panel.countTitle": "{name}: {count} of {total}",
+  /** Beside a block's heading: when its changes count from. Param: {time}, already formatted. */
+  "panel.since": "Since {time}",
+  /** A count's change, for screen readers. Param: {change}, already formatted: "+3", "−1". */
+  "panel.changeToday": "{change} today",
+  /** The same, counted from an earlier read. Adds {time}, already formatted. */
+  "panel.changeSince": "{change} since {time}",
   "know.ladder": "Clear ladder",
   "know.never": "Never played",
   "know.tried": "Played, not cleared",
@@ -738,6 +776,12 @@ export const en = {
   "search.newSongHold":
     "A new song? Hold “{button}” for {seconds} seconds to read taiko.wiki's song list again.",
   "details.charts": "Charts",
+  /** The tab of a song's details that shows the song; its other tab says nav.scores. */
+  "details.song": "Song details",
+  /** A song's details on their scores page, for a chart the player has not played. */
+  "details.notPlayed": "You have not played this chart yet.",
+  /** A song's details on their song page, for a song taiko.wiki's song list lacks. */
+  "details.notListed": "taiko.wiki's song list does not have this song yet.",
   /** Param: {count}, the chart's most notes in a row. */
   "details.maxCombo": "Max combo: {count}",
   "details.branched": "Branched chart",

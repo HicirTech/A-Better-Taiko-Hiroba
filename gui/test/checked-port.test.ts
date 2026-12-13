@@ -26,6 +26,7 @@ const CASES: VerbCase[] = [
   ["cancelSignIn", [], [null]],
   ["readProfile", [], [{ force: true }]],
   ["keptProfile", [], [1]],
+  ["myPageCounts", [], ["000000000000"]],
   ["refreshHiroba", [], [true]],
   ["signOut", [], [1]],
   ["openCostumeEditor", [], [{ url: "https://example.test/" }]],

@@ -11,6 +11,8 @@ const FRAME = {
   color: "text.primary",
   // Colours that follow the scheme, such as Hard's, take their light ones in either mode.
   colorScheme: "light",
+  // Drawn at the widths measured here, in words a hair wider: a chip's would lose its end.
+  "& .MuiChip-label": { overflow: "visible", textOverflow: "clip" },
 } as const;
 // Two equal sides keep the title in the bar's middle, whatever the words beside it.
 const BAR = { display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 2 } as const;

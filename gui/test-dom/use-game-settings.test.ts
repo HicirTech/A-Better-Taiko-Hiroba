@@ -1,14 +1,16 @@
 import { describe, expect, mock, test } from "bun:test";
-import { ok } from "@abth/core";
+import { ok, type Result } from "@abth/core";
 import { act, renderHook } from "@testing-library/react/pure";
 
 import { CHOICES, SETTINGS } from "../../core/test/game-settings-fixtures";
 import { UNREAD } from "../src/game-settings/game-settings-state";
+import { KEPT_GAME_SETTINGS } from "../src/game-settings/kept-game-settings";
 import { useGameSettings } from "../src/game-settings/use-game-settings";
 import type {
   GameSettings,
   GameSettingsChange,
   GameSettingsView,
+  ReadFailure,
   WriteOutcomeView,
 } from "../src/shared/session-port";
 import { inADocument } from "./document";
@@ -73,6 +75,46 @@ describe("the game settings' read", () => {
     await act(() => page.result.current.read(true));
     expect(page.openGameSettings.made()).toBe(2);
     expect(page.refreshHiroba.made()).toBe(1);
+  });
+});
+
+describe("the game settings kept for the next launch", () => {
+  const KEPT_VIEW: GameSettingsView = { ...VIEW, state: { ...SETTINGS, voice: "1" } };
+
+  test("keeps each page read, and forgets it as the session ends", async () => {
+    KEPT_GAME_SETTINGS.forget();
+    const page = settingsPage();
+
+    await act(() => page.result.current.read());
+    expect(KEPT_GAME_SETTINGS.load()).toEqual(VIEW);
+
+    act(() => page.result.current.forget());
+    expect(KEPT_GAME_SETTINGS.load()).toBeNull();
+  });
+
+  test("shows the page an earlier launch kept, shut, until its first read answers", async () => {
+    KEPT_GAME_SETTINGS.keep(KEPT_VIEW);
+    const open = answeredByHand<Result<GameSettingsView, ReadFailure>>();
+    const port = portAnswering({ openGameSettings: open.call });
+    const { lane } = writeLane();
+    const { result } = renderHook(() =>
+      useGameSettings({ port, lane, onSessionGone: () => undefined }),
+    );
+
+    act(() => {
+      void result.current.read();
+    });
+    expect(result.current.step).toEqual({
+      name: "loading",
+      held: { view: KEPT_VIEW, draft: null, kept: true },
+    });
+    expect(result.current.kept).toBe(true);
+    expect(result.current.reading).toBe(true);
+
+    await act(async () => open.answer(ok(VIEW)));
+    expect(result.current.step).toEqual({ name: "ready", view: VIEW, draft: null, notice: null });
+    expect(result.current.kept).toBe(false);
+    expect(KEPT_GAME_SETTINGS.load()).toEqual(VIEW);
   });
 });
 

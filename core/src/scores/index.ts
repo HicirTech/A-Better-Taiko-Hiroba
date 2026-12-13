@@ -25,10 +25,13 @@ export {
   startingLog,
   withBaseline,
 } from "./changes";
-export type { DatedReading, DayOf, DayPoint, TriedRank } from "./history";
+export type { DatedReading, DayOf, DayPoint, PanelCrown, TriedRank } from "./history";
 export {
   chartReadings,
   crownsOverTime,
+  lastDays,
+  panelCrownsOverTime,
+  panelRanksOverTime,
   pastDays,
   playsOverTime,
   ranksOverTime,

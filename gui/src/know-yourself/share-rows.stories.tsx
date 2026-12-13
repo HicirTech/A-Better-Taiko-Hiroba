@@ -3,13 +3,13 @@ import { Box } from "@mui/material";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
+import { clearSegments } from "../profile/segments";
 import { touchOf } from "../story-kit/devices";
 import { i18nOf, STORY_TOAST } from "../story-kit/env";
 import { STORY_KNOWN } from "../story-kit/know";
 import { STORY_LANE } from "../story-kit/story-pictures";
 import { byStars, groupId } from "./groups";
 import { clearCounts } from "./ladder";
-import { clearSegments } from "./segments";
 import { ShareRows } from "./share-rows";
 
 function Rows({ i18n, toast }: { i18n: Translator; toast: boolean }) {

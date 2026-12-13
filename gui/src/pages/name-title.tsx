@@ -65,7 +65,7 @@ export const NAME_TITLE_PAGE: PageEntry = {
             i18n={data.i18n}
             title={data.titleEditor}
             name={data.nameEditor}
-            busy={data.writing}
+            busy={data.writing || screen.kept}
           />
         </>
       )

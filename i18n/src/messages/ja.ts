@@ -132,6 +132,11 @@ export const ja: Messages = {
   "rating.system.ourtaikoV2": "OurTaiko V2",
   "rating.systemShort.ourtaikoV1": "V1",
   "rating.systemShort.ourtaikoV2": "V2",
+  "rating.record": "表示する記録",
+  "rating.since": "{time} から {change}",
+  "rating.unchanged": "{time} から変わらず",
+  "rating.cameIn": "新規",
+  "rating.wentOut": "対象外",
   "snapshot.button": "画像で共有",
   "snapshot.share": "画像を共有",
   "snapshot.copy": "画像をコピー",
@@ -190,10 +195,11 @@ export const ja: Messages = {
   "settings.ourTaikoGives":
     "2 つのレーティングの計算式（MIT）、配信している定数、曲と ESE の譜面の対応表",
   "settings.fumenDb": "太鼓の達人 譜面とかデータベース（fumen-database.com）",
-  "settings.fumenDbGives": "V1 レーティングに使う譜面の定数と測定値（OurTaiko 経由）",
+  "settings.fumenDbGives":
+    "V1 レーティングに使う譜面の定数と測定値（OurTaiko 経由。OurTaiko 未収録の譜面は運営者の許可を得て ABTH CDN 経由）",
   "settings.abthCdn": "ABTH CDN（hicirtech.github.io/abth-cdn）",
   "settings.abthCdnGives":
-    "あらかじめ描いた ESE の譜面の画像と密度の数値（1 時間ごとに更新を確認し、譜面ファイルは保存しない）",
+    "あらかじめ描いた ESE の譜面の画像と密度の数値、OurTaiko 未収録の譜面の譜面とかデータベースの定数（3 時間ごとに更新を確認し、譜面ファイルは保存しない）",
   "settings.ese": "TJADB の ESE（ese.tjadataba.se）",
   "settings.eseGives":
     "各曲の譜面ファイル（密度の算出と描画に使い、保存するのは数値と描いた画像だけ）",
@@ -212,6 +218,12 @@ export const ja: Messages = {
   "settings.startingRating": "最初のレーティング",
   "settings.startingRatingHint":
     "レーティングを開いたときの版で、「自分を知る」のおすすめもこの版で選びます。ページ上部の切り替えで、離れるまでもう一方を表示できます。",
+  "settings.overview": "概要",
+  "settings.todaysChange": "今日の増減",
+  "settings.todaysChangeHint":
+    "概要とその画像で、王冠とスコアランクごとに、一日の始まりからの増減を表示します。",
+  "settings.dayStart": "一日の始まり",
+  "settings.dayStartHint": "今日の増減はこの時刻から数えます。時刻はこの端末のタイムゾーンです。",
   "settings.appearance": "外観",
   "settings.theme": "テーマ",
   "settings.theme.default": "標準",
@@ -249,6 +261,7 @@ export const ja: Messages = {
   "profile.title": "称号：{title}",
   "profile.fetchedAt": "最終更新：{time}",
   "profile.lastRead": "ひろばを読み込めませんでした。前回読み込んだプロフィールです（{time}）。",
+  "read.inTheBackground": "バックグラウンドでひろばを読み込み直しています…",
   "profile.noTitle": "称号なし",
   "profile.dan": "段位：{dan}",
   "profile.danUnreadable": "段位を読み取れませんでした。",
@@ -301,13 +314,23 @@ export const ja: Messages = {
   "tips.overview.songSearch":
     "曲検索を開いているときは、同じ6秒の操作で taiko.wiki の曲リストを読み込み直します。追加されたばかりの曲もこれで見つかります。",
   "tips.overview.share": "このボタンで、プロフィールを画像にして共有できます。",
+  "tips.overview.todaysChange":
+    "スコアパネルの各スコアランクと王冠の数の右上に、今日の増減を表示します。一日の始まりの時刻と表示するかどうかは設定で変えられます。",
+  "tips.overview.shareOverTime":
+    "別の日にもう一度成績を読み取ると、このボタンで共有する画像に王冠とスコアランクの推移も描かれます。",
   "tips.scores.readEvery.touch": "下に引いたまま6秒待つと、すべてのスコアを読み込み直します。",
   "tips.scores.readEvery.mouse": "この矢印を6秒長押しすると、すべてのスコアを読み込み直します。",
   "tips.scores.row.touch": "行を長押しすると、その曲をセットに追加できます。",
   "tips.scores.row.mouse": "行を右クリックすると、その曲をセットに追加できます。",
   "tips.scores.filters": "絞り込みの列は左右にスライドできます。",
+  "tips.scores.details":
+    "譜面の詳細には曲のページもあります。左右にスワイプして、スコアと曲の詳細を切り替えます。",
+  "tips.scores.chartSave.touch": "詳細で譜面の画像を開き、長押しすると保存や共有ができます。",
+  "tips.scores.chartSave.mouse": "詳細で譜面の画像を開き、右クリックすると保存やコピーができます。",
   "tips.rating.system": "ここで OurTaiko V1 と V2 を切り替えます。",
   "tips.rating.share": "このボタンで、レーティングを画像にして共有できます。",
+  "tips.rating.records":
+    "ここをスライドすると、以前の記録のレーティングと、その一つ前からの変化を見られます。",
   "tips.knowYourself.cards":
     "カードを開くと、まだクリアしていない譜面が並びます。その曲をセットに追加することもできます。",
   "tips.knowYourself.suggestions":
@@ -346,6 +369,9 @@ export const ja: Messages = {
   "panel.ranks": "スコアランク",
   "panel.countOf": "{count}（全{total}）",
   "panel.countTitle": "{name}：{count}（全{total}）",
+  "panel.since": "{time}から",
+  "panel.changeToday": "今日 {change}",
+  "panel.changeSince": "{time}から {change}",
   "know.ladder": "星ごとのクリア状況",
   "know.never": "未プレイ",
   "know.tried": "プレイ済み・未クリア",
@@ -615,6 +641,9 @@ export const ja: Messages = {
   "search.newSongHold":
     "新曲ですか？「{button}」を {seconds} 秒長押しすると、taiko.wiki の曲リストを再読み込みします。",
   "details.charts": "譜面",
+  "details.song": "曲の詳細",
+  "details.notPlayed": "この譜面はまだプレイしていません。",
+  "details.notListed": "taiko.wiki の曲リストにこの曲はまだありません。",
   "details.maxCombo": "最大コンボ数：{count}",
   "details.branched": "譜面分岐あり",
   "details.noPicture": "この譜面の画像はまだありません。",

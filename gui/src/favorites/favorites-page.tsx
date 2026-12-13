@@ -114,7 +114,7 @@ export function FavoritesPage({
     catalogue.readIfFailed();
     setPicking(picker);
   };
-  const details = useSongDetails(catalogue.songs);
+  const details = useSongDetails(catalogue.songs, songDetails.keeping, catalogue.state);
   const page = useRef<HTMLDivElement>(null);
   useFocusKept(page, step.name);
   // A song's details stand over the page, so the sets' swipe waits until they shut.
@@ -140,7 +140,8 @@ export function FavoritesPage({
     [catalogue.songs, remembered, locale],
   );
   const openDetails = useCallback<DetailsOpener>(
-    (songNo) => (catalogue.songs.has(songNo) ? () => details.open(songNo) : undefined),
+    (songNo) =>
+      catalogue.songs.has(songNo) ? () => details.open(songNo, null, "song") : undefined,
     [catalogue.songs, details.open],
   );
   const named = (name: string) => {
@@ -286,7 +287,11 @@ export function FavoritesPage({
         ) : (
           <>
             {failureOf(favorites, i18n)}
-            <Stack spacing={CARD_GAP} inert={shown.shut} sx={shown.shut ? HELD_STILL : undefined}>
+            <Stack
+              spacing={CARD_GAP}
+              inert={shown.shut}
+              sx={shown.saving !== null ? HELD_STILL : undefined}
+            >
               <SongCard
                 shown={shown}
                 look={look}
@@ -415,7 +420,13 @@ export function FavoritesPage({
           onSave={named}
         />
       )}
-      <SongDetails {...songDetails} song={details.song} onClose={details.close} />
+      <SongDetails
+        {...songDetails}
+        opened={details.opened}
+        song={details.song}
+        onClose={details.close}
+        onShown={details.keep}
+      />
     </Box>
   );
 }

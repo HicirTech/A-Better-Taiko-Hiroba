@@ -46,6 +46,7 @@ export function storyFavorites(
 export const shownFavorites = (changes: Partial<ShownFavorites> = {}): ShownFavorites => ({
   view: storyFavorites(),
   draft: null,
+  kept: false,
   notice: null,
   shut: false,
   saving: null,

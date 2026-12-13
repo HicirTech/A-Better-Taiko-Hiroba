@@ -133,6 +133,31 @@ describe("PAGE_MODELS", () => {
     ).toBeNull();
   });
 
+  type EditorPageCase = [page: Page, editor: "editor" | "favorites" | "gameSettings"];
+  test.each<EditorPageCase>([
+    ["costume", "editor"],
+    ["favorites", "favorites"],
+    ["gameSettings", "gameSettings"],
+  ])("leaves %s drawn while it reads behind what an earlier launch kept", (page, editor) => {
+    const model = PAGE_MODELS[page];
+    const read = (kept: boolean) =>
+      pageState({ [editor]: { step: { name: "loading" }, reading: true, kept } }).state;
+
+    expect(model.reading(read(false))).toBe(true);
+    expect(model.readsBehind?.(read(false))).toBe(false);
+    expect(model.reading(read(true))).toBe(false);
+    expect(model.readsBehind?.(read(true))).toBe(true);
+    expect(model.readsBehind?.(pageState().state)).toBe(false);
+  });
+
+  test("leaves the pages that read nothing behind what was kept without saying so", () => {
+    expect(PAGES.filter((page) => PAGE_MODELS[page].readsBehind !== undefined)).toEqual([
+      "costume",
+      "favorites",
+      "gameSettings",
+    ]);
+  });
+
   type ReadAgainCase = [page: Page, reads: readonly string[]];
   test.each<ReadAgainCase>([
     ["overview", ["myPage.read"]],
