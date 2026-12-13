@@ -71,6 +71,7 @@ export function ProfileSnapshot({
             ref={panelBox}
             panel={profile.panel}
             crowns={profile.crowns}
+            change={change}
             answer={panel}
             i18n={i18n}
           />
@@ -79,7 +80,6 @@ export function ProfileSnapshot({
       <PanelCard
         crowns={profile.crowns}
         ranks={profile.panel.ranks}
-        change={change}
         lane={lane}
         toast={undefined}
         i18n={i18n}

@@ -1,11 +1,11 @@
 import type { Translator } from "@abth/i18n";
-import { Box, Skeleton, Typography } from "@mui/material";
+import { Box, Skeleton } from "@mui/material";
 
 import type { PictureLane } from "../pictures/picture-lane";
 import type { SystemToast } from "../platform";
 import type { IconWant } from "../shared/session-port";
 import { SectionTitle, SectionTitleSkeleton } from "../ui/section-title";
-import { type ItemChange, LegendItem } from "./legend-item";
+import { LegendItem } from "./legend-item";
 import { sharesOf } from "./shares";
 
 const BAR = {
@@ -30,11 +30,9 @@ const AT_TOPS = { position: "relative", height: 1, listStyle: "none", m: 0, p: 0
 const ONE_LINE_PX = 640;
 const LINES_ROOM = { containerType: "inline-size" } as const;
 /** The items in their lines, their icons in columns, where one line has no room for them. */
-const linedLegend = (columns: number, changed: boolean) =>
+const linedLegend = (columns: number) =>
   ({
     ...LEGEND,
-    // A change takes a little room across, which four ranks on a phone's line have only in the gaps.
-    ...(changed && { columnGap: 1 }),
     display: "grid",
     gridTemplateColumns: `repeat(${columns}, max-content)`,
     [`@container (min-width: ${ONE_LINE_PX}px)`]: { display: "flex" },
@@ -51,8 +49,6 @@ export interface ShareItem {
   readonly icon?: IconWant;
   /** Its line, 1 the first, where the legend has no room for one line. */
   readonly line?: number;
-  /** What it gained or lost today, at its figure's top right. */
-  readonly change?: ItemChange | undefined;
 }
 
 /** Each item's place in its line, where the items name their lines. */
@@ -134,16 +130,7 @@ export function ShareLegend({
   const legend = (
     <Box
       component="ul"
-      sx={
-        tops !== undefined
-          ? AT_TOPS
-          : columns === 0
-            ? LEGEND
-            : linedLegend(
-                columns,
-                items.some((item) => item.change !== undefined),
-              )
-      }
+      sx={tops !== undefined ? AT_TOPS : columns === 0 ? LEGEND : linedLegend(columns)}
     >
       {rows.map((row, order) => (
         <LegendItem
@@ -154,7 +141,6 @@ export function ShareLegend({
           colour={row.colour}
           icon={row.icon ?? null}
           count={i18n.t("panel.countOf", countsOf(i18n, row.count, total))}
-          change={row.change}
           order={order}
           place={places[order] ?? null}
           {...(tops?.[order] !== undefined && { top: tops[order] })}
@@ -170,7 +156,6 @@ export function ShareLegend({
 export function ShareBlock({
   id,
   heading,
-  note,
   items,
   lane,
   toast,
@@ -178,8 +163,6 @@ export function ShareBlock({
 }: {
   id: string;
   heading: string;
-  /** Words at the end of the heading's row, such as when its changes count from. */
-  note?: string | undefined;
   items: readonly ShareItem[];
   lane: PictureLane;
   toast: SystemToast | undefined;
@@ -187,17 +170,7 @@ export function ShareBlock({
 }) {
   return (
     <Box id={id} component="section">
-      <SectionTitle
-        end={
-          note === undefined ? undefined : (
-            <Typography id={`${id}-note`} variant="body2" color="textSecondary">
-              {note}
-            </Typography>
-          )
-        }
-      >
-        {heading}
-      </SectionTitle>
+      <SectionTitle>{heading}</SectionTitle>
       <ShareBar id={`${id}-bar`} items={items} i18n={i18n} />
       <ShareLegend items={items} lane={lane} toast={toast} i18n={i18n} />
     </Box>

@@ -95,7 +95,7 @@ export const TIPS: readonly Tip[] = [
     id: "overview.todaysChange",
     page: "overview",
     since: "0.10.0",
-    ...both(["#ranks"], "tips.overview.todaysChange"),
+    ...both(["#score-panel"], "tips.overview.todaysChange"),
   },
   {
     id: "scores.readEvery",
