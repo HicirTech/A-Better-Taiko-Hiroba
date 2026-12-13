@@ -45,6 +45,8 @@ function comparisonAt(records: readonly RatingRecord[], at: number): RecordCompa
 }
 
 const AT_THE_END = { display: "flex", justifyContent: "flex-end" } as const;
+// One width for the total and the words under it, whichever record they tell: the radar stays put.
+const TOTAL_PX = 240;
 
 /** The player's rating and skills from the kept scores, and the charts behind them. */
 export function RatingPage({
@@ -223,7 +225,7 @@ export function RatingPage({
             spacing={2}
             sx={{ alignItems: "center", justifyContent: "center" }}
           >
-            <Box sx={{ textAlign: "center", minWidth: 140 }}>
+            <Box sx={{ textAlign: "center", width: { xs: 1, sm: TOTAL_PX } }}>
               <Typography
                 id="rating-total"
                 component="p"
