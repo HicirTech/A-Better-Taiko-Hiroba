@@ -8,6 +8,7 @@ import {
   parseOurTaikoV1Data,
   rateOurTaikoV1,
   type Score,
+  withV1Supplement,
 } from "../src/index";
 
 interface Play {
@@ -274,5 +275,108 @@ describe("parseOurTaikoV1Data", () => {
   test("reads no data from an answer that is no list", () => {
     expect(parseOurTaikoV1Data({ oni: [] })).toBeNull();
     expect(parseOurTaikoV1Data(null)).toBeNull();
+  });
+});
+
+describe("withV1Supplement", () => {
+  const measured = {
+    constant: 10.5,
+    totalNotes: 639,
+    rollSeconds: 5.1,
+    balloonCount: 3,
+    composite: 17.37,
+    avgDensity: 43.8,
+    instDensity: 63.55,
+    separation: 73.23,
+    bpmChange: 0,
+    hsChange: 0,
+  };
+  const other = { ...measured, constant: 9.1, totalNotes: 500 };
+  const song = (id: number, constants: object) => ({ id, title: `song ${id}`, constants });
+  const supplementOf = (...songs: unknown[]) => ({ source: "https://example.test/", songs });
+  const constantsAt = (merged: unknown, songNo: string, level: Level) =>
+    parseOurTaikoV1Data(merged)?.get(songNo)?.get(level)?.constant;
+
+  test("adds a song the feed lacks", () => {
+    const merged = withV1Supplement(
+      [song(1, { oni: other })],
+      supplementOf(song(1531, { oni: measured })),
+    );
+    expect(constantsAt(merged, "1531", 4)).toBe(10.5);
+    expect(constantsAt(merged, "1", 4)).toBe(9.1);
+  });
+
+  test("adds a level a song's own chart does not parse at, and keeps its other level", () => {
+    const feed = [song(7, { oni: other, ura: { ...other, constant: 0 } })];
+    const merged = withV1Supplement(feed, supplementOf(song(7, { ura: measured })));
+    expect(constantsAt(merged, "7", 5)).toBe(10.5);
+    expect(constantsAt(merged, "7", 4)).toBe(9.1);
+  });
+
+  test("keeps a feed's own chart over the supplement's", () => {
+    const merged = withV1Supplement(
+      [song(7, { oni: other })],
+      supplementOf(song(7, { oni: measured })),
+    );
+    expect(constantsAt(merged, "7", 4)).toBe(9.1);
+  });
+
+  test("adds to the entry the parser keeps when a song stands twice", () => {
+    const feed = [song(7, { oni: other }), song(7, { oni: { ...other, constant: 9.3 } })];
+    const merged = withV1Supplement(feed, supplementOf(song(7, { ura: measured })));
+    expect(constantsAt(merged, "7", 4)).toBe(9.3);
+    expect(constantsAt(merged, "7", 5)).toBe(10.5);
+  });
+
+  test("adds a song a feed's entry holds no chart for", () => {
+    const merged = withV1Supplement(
+      [song(7, { oni: { ...other, constant: 0 } })],
+      supplementOf(song(7, { oni: measured })),
+    );
+    expect(constantsAt(merged, "7", 4)).toBe(10.5);
+  });
+
+  test("leaves out a supplement song or chart that does not parse", () => {
+    const merged = withV1Supplement(
+      [song(1, { oni: other })],
+      supplementOf(
+        song(2, { oni: { ...measured, totalNotes: 0 } }),
+        { id: "x", constants: { oni: measured } },
+        null,
+        song(1, { ura: { ...measured, constant: 0 } }),
+      ),
+    );
+    expect(parseOurTaikoV1Data(merged)?.size).toBe(1);
+    expect(parseOurTaikoV1Data(merged)?.get("1")?.has(5)).toBe(false);
+  });
+
+  test("gives the feed itself when it is no list or the supplement is not of the shape", () => {
+    const feed = [song(1, { oni: other })];
+    expect(withV1Supplement({ songs: [] }, supplementOf())).toEqual({ songs: [] });
+    for (const supplement of [null, "text", [], {}, { songs: "none" }]) {
+      expect(withV1Supplement(feed, supplement)).toBe(feed);
+    }
+  });
+
+  test("does not change its inputs", () => {
+    const feed = [song(7, { oni: other }), song(8, { oni: other })];
+    const supplement = supplementOf(song(7, { ura: measured }), song(9, { oni: measured }));
+    const before = structuredClone([feed, supplement]);
+    withV1Supplement(feed, supplement);
+    expect([feed, supplement]).toEqual(before);
+  });
+
+  test("gives data that parses, and rates a play on an added chart", () => {
+    const merged = withV1Supplement(
+      [song(1, { oni: other })],
+      supplementOf(song(1531, { oni: measured })),
+    );
+    const data = parseOurTaikoV1Data(merged);
+    expect(data?.get("1531")?.get(4)?.notes).toBe(639);
+    const rated = rateOurTaikoV1(
+      [scoreOf({ songNo: "1531", good: 600, ok: 39, bad: 0 })],
+      data ?? new Map(),
+    );
+    expect(rated.charts.map((chart) => chart.songNo)).toEqual(["1531"]);
   });
 });

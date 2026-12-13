@@ -7,7 +7,7 @@ export {
   type OurTaikoV1Data,
   rateOurTaikoV1,
 } from "./ourtaiko-v1";
-export { parseOurTaikoV1Data } from "./ourtaiko-v1-data";
+export { parseOurTaikoV1Data, withV1Supplement } from "./ourtaiko-v1-data";
 export {
   OURTAIKO_V2_FIGURES,
   type OurTaikoV2Chart,
