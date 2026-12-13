@@ -74,7 +74,8 @@ export async function readDan(
     : unreadable(`dan=unnamed ${describe(response)}`, picture);
 }
 
-const isDanNumber = (board: number): board is DanNumber => isWhole(board, FIRST_DAN, LAST_DAN);
+export const isDanNumber = (board: number): board is DanNumber =>
+  isWhole(board, FIRST_DAN, LAST_DAN);
 
 /** A dan as `readDan` answers one, as a kept read of my page holds it; null for anything else. */
 export function keptDanIn(value: unknown): DanView | null {

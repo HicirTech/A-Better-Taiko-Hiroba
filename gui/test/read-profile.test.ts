@@ -200,7 +200,7 @@ describe("readOwnProfile", () => {
     }
     expect(own.value.taikoNo).toBe("000000000000");
     expect(own.value.pictures).toEqual({
-      titlePlate: { form: "bare", title: "サンプルの称号" },
+      titlePlate: { form: "bare", title: "サンプルの称号", dan: 14 },
       scorePanel: { level: 5 },
       medalPlate: { id: MEDAL_PLATE_ID, progress: "complete" },
       myDon: { v: "" },

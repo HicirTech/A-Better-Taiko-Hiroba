@@ -7,7 +7,8 @@ import {
   type ScoreRank,
 } from "@abth/core";
 
-import { type CrownKind, isWhole } from "../shared/session-port";
+import { type CrownKind, type DanNumber, type DanView, isWhole } from "../shared/session-port";
+import { isDanNumber } from "./read-dan";
 import type { HirobaEndpoints } from "./types";
 
 export const TITLE_PLATE_PATH = "/imgsrc_titleplate.php";
@@ -53,7 +54,12 @@ export interface TitlePlateSource {
   readonly form: "bare" | "byTaikoNo";
   /** The title drawn over the plate, "" for none: in the key, so a changed title is a new plate. */
   readonly title: string;
+  /** The dan my page's label read, which Hiroba draws the plate's dan box after: in the key too. */
+  readonly dan: PlateDan;
 }
+
+/** A dan's board, `none` with no dan label on my page, or `unread` for a label that did not read. */
+export type PlateDan = DanNumber | "none" | "unread";
 
 /** The score panel my page shows, by the level its art is named for: all of its address that
  * varies. The art shows no count, so it names no player. */
@@ -91,9 +97,13 @@ export interface PictureSources {
 
 /** The sources of the pictures `profile`'s page showed, each checked again here whatever the parser
  * kept: exactly one of the known forms against Hiroba's origin, or `unexpectedSrc`. */
-export function pictureSourcesOf(profile: Profile, endpoints: HirobaEndpoints): PictureSources {
+export function pictureSourcesOf(
+  profile: Profile,
+  endpoints: HirobaEndpoints,
+  dan: DanView | null,
+): PictureSources {
   return {
-    titlePlate: titlePlateOf(profile, endpoints),
+    titlePlate: titlePlateOf(profile, endpoints, dan),
     scorePanel: scorePanelOf(profile),
     medalPlate: medalPlateOf(profile, endpoints),
     myDon: myDonOf(profile, endpoints),
@@ -135,8 +145,17 @@ function keptSourceIn<S>(
   return isRecord(value) ? sourceIn(value) : null;
 }
 
-const titlePlateIn = ({ form, title }: Record<string, unknown>): TitlePlateSource | null =>
-  (form === "bare" || form === "byTaikoNo") && typeof title === "string" ? { form, title } : null;
+const titlePlateIn = ({ form, title, dan }: Record<string, unknown>): TitlePlateSource | null =>
+  (form === "bare" || form === "byTaikoNo") && typeof title === "string"
+    ? { form, title, dan: keptPlateDan(dan) }
+    : null;
+
+// A plate kept before the dan was in its key has none: a plate of its own, fetched once more.
+const keptPlateDan = (dan: unknown): PlateDan =>
+  dan === "none" || (typeof dan === "number" && isDanNumber(dan)) ? dan : "unread";
+
+const plateDanOf = (dan: DanView | null): PlateDan =>
+  dan === null ? "none" : "board" in dan ? dan.board : "unread";
 
 const scorePanelIn = ({ level }: Record<string, unknown>): ScorePanelSource | null =>
   isWhole(level, PANEL_LEVEL_LEAST, PANEL_LEVEL_MOST) ? { level } : null;
@@ -198,6 +217,7 @@ function medalPlateOf(
 function titlePlateOf(
   profile: Profile,
   endpoints: HirobaEndpoints,
+  dan: DanView | null,
 ): TitlePlateSource | NoPictureSource {
   const src = profile.titlePlateImageUrl;
   if (src === null) {
@@ -212,10 +232,10 @@ function titlePlateOf(
     return "unexpectedSrc";
   }
   if (asked === bare) {
-    return { form: "bare", title: profile.title };
+    return { form: "bare", title: profile.title, dan: plateDanOf(dan) };
   }
   if (asked === `${bare}?taiko_no=${profile.taikoNo}`) {
-    return { form: "byTaikoNo", title: profile.title };
+    return { form: "byTaikoNo", title: profile.title, dan: plateDanOf(dan) };
   }
   return "unexpectedSrc";
 }
