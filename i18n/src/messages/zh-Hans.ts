@@ -183,9 +183,11 @@ export const zhHans: Messages = {
   "settings.ourTaikoGives":
     "两版 Rating 的计算公式（MIT）、它发布的定数，以及歌曲与 ESE 谱面的对应表",
   "settings.fumenDb": "太鼓达人谱面数据库（fumen-database.com）",
-  "settings.fumenDbGives": "V1 Rating 用的谱面定数和测量值（经 OurTaiko）",
+  "settings.fumenDbGives":
+    "V1 Rating 用的谱面定数和测量值（经 OurTaiko；OurTaiko 还没收录的谱面，经运营方许可由 ABTH CDN 提供）",
   "settings.abthCdn": "ABTH CDN（hicirtech.github.io/abth-cdn）",
-  "settings.abthCdnGives": "事先画好的 ESE 谱面图和烈度数值，每小时检查一次更新；不保存谱面文件",
+  "settings.abthCdnGives":
+    "事先画好的 ESE 谱面图和烈度数值，以及 OurTaiko 还没收录的谱面的谱面数据库定数，每三小时检查一次更新；不保存谱面文件",
   "settings.ese": "TJADB 的 ESE（ese.tjadataba.se）",
   "settings.eseGives": "每首歌的谱面文件，用来读取烈度和绘制谱面图；只保存数值和画好的图",
   "settings.tjaRenderer": "TJA Renderer（github.com/jack9966qk/TJARenderer）",

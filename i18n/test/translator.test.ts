@@ -369,6 +369,7 @@ const TRADITIONAL: ReadonlySet<string> = new Set(
     "管來源",
     "隊近等待失敗獨佔寫功秒我",
     "互",
+    "營運",
     "它整理玩所繼續",
     "近打隱形反輔助往拉速",
     "幾鐘去",

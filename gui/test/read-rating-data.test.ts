@@ -1,5 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { err, ok, type Transport, type TransportFailure, type TransportRequest } from "@abth/core";
+import {
+  err,
+  ok,
+  type Result,
+  type Transport,
+  type TransportFailure,
+  type TransportRequest,
+  type TransportResponse,
+} from "@abth/core";
 import { keepRatingData, loadRatingData } from "../src/rating/rating-data-cache";
 import { RATING_DATA_URL } from "../src/shared/rating-data/rating-links";
 import { ratingDataOf, readRatingData } from "../src/shared/rating-data/read-rating-data";
@@ -102,6 +110,88 @@ describe("readRatingData", () => {
       );
     },
   );
+});
+
+type Answer = Result<TransportResponse, TransportFailure>;
+
+describe("readRatingData with ABTH CDN's supplement", () => {
+  const SUPPLEMENT_URL = "https://cdn.example.test/ourtaiko-v1-supplement.json";
+  const SUPPLEMENT = JSON.stringify({
+    songs: [{ id: 1531, title: "b", constants: { oni: { ...CHART, totalNotes: 600 } } }],
+  });
+
+  function byAddress(answers: Record<string, Answer>) {
+    const asked: string[] = [];
+    const transport: Transport = {
+      send: async (request) => {
+        asked.push(request.url);
+        return answers[request.url] ?? err({ kind: "unreachable", url: request.url } as const);
+      },
+    };
+    return { asked, transport };
+  }
+  const body = (status: number, text: string): Answer =>
+    ok({ status, url: "", headers: {}, body: new TextEncoder().encode(text) });
+  const read = (transport: Transport, supplementUrl: string | undefined) =>
+    readRatingData(transport, "ourtaikoV1", FEED, () => SENT_AT, supplementUrl);
+
+  test("keeps the feed with the charts the supplement adds, at OurTaiko's time", async () => {
+    const { asked, transport } = byAddress({
+      [FEED]: body(200, ANSWER),
+      [SUPPLEMENT_URL]: body(200, SUPPLEMENT),
+    });
+    const result = await read(transport, SUPPLEMENT_URL);
+    expect(asked.sort()).toEqual([FEED, SUPPLEMENT_URL].sort());
+    expect(result.ok && result.value.sentAt).toBe(SENT_AT);
+    const data = result.ok ? ratingDataOf("ourtaikoV1", result.value.text) : null;
+    expect(data?.songs.get("817")?.get(4)?.notes).toBe(765);
+    expect(data?.songs.get("1531")?.get(4)?.notes).toBe(600);
+  });
+
+  test.each([
+    ["answers 404", body(404, SUPPLEMENT)],
+    ["answers 500", body(500, SUPPLEMENT)],
+    ["is unreachable", err({ kind: "unreachable", url: SUPPLEMENT_URL } as const)],
+    ["times out", err({ kind: "timedOut", url: SUPPLEMENT_URL } as const)],
+    ["is not JSON", body(200, "<html>")],
+    ["is not of the shape", body(200, JSON.stringify({ songs: "none" }))],
+    ["adds no chart", body(200, JSON.stringify({ songs: [] }))],
+  ])("leaves OurTaiko's feed alone when the CDN %s", async (_name, answer) => {
+    const { transport } = byAddress({ [FEED]: body(200, ANSWER), [SUPPLEMENT_URL]: answer });
+    expect(await read(transport, SUPPLEMENT_URL)).toEqual(ok({ text: ANSWER, sentAt: SENT_AT }));
+  });
+
+  test("asks the CDN nothing when there is no address", async () => {
+    const { asked, transport } = byAddress({ [FEED]: body(200, ANSWER) });
+    expect(await read(transport, undefined)).toEqual(ok({ text: ANSWER, sentAt: SENT_AT }));
+    expect(asked).toEqual([FEED]);
+  });
+
+  test("fails with OurTaiko's failure, whatever the CDN holds", async () => {
+    const { transport } = byAddress({
+      [FEED]: body(500, ANSWER),
+      [SUPPLEMENT_URL]: body(200, SUPPLEMENT),
+    });
+    expect(await read(transport, SUPPLEMENT_URL)).toEqual(err({ code: "badAnswer" }));
+    const down = byAddress({ [SUPPLEMENT_URL]: body(200, SUPPLEMENT) });
+    expect(await read(down.transport, SUPPLEMENT_URL)).toEqual(err({ code: "unreachable" }));
+  });
+
+  test("leaves V2 alone", async () => {
+    const { asked, transport } = byAddress({
+      [RATING_DATA_URL.ourtaikoV2]: body(200, V2_ANSWER),
+      [SUPPLEMENT_URL]: body(200, SUPPLEMENT),
+    });
+    const result = await readRatingData(
+      transport,
+      "ourtaikoV2",
+      RATING_DATA_URL.ourtaikoV2,
+      () => SENT_AT,
+      SUPPLEMENT_URL,
+    );
+    expect(result).toEqual(ok({ text: V2_ANSWER, sentAt: SENT_AT }));
+    expect(asked).toEqual([RATING_DATA_URL.ourtaikoV2]);
+  });
 });
 
 describe("ratingDataOf", () => {

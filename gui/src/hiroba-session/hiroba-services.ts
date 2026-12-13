@@ -14,6 +14,7 @@ import { readRatingData } from "../shared/rating-data/read-rating-data";
 import type { CostumeSet, PortImplementation } from "../shared/session-port";
 import {
   cdnChartReader,
+  cdnV1SupplementPath,
   createChartDensityReader,
   createChartPictureReader,
   createChartTjaReader,
@@ -328,7 +329,14 @@ export function createHirobaServices(parts: HirobaServiceParts): HirobaServices 
       keepRating: ratings.keepRating,
       readSongCatalogue: (site, since) => readSongCatalogue(site, sites.songCatalogueUrl, since),
       readChineseNames: (site) => readChineseNames(site, sites.chineseNamesUrl),
-      readRatingData: (site, system) => readRatingData(site, system, sites.ratingDataUrls[system]),
+      readRatingData: (site, system) =>
+        readRatingData(
+          site,
+          system,
+          sites.ratingDataUrls[system],
+          undefined,
+          sites.cdnUrl === undefined ? undefined : `${sites.cdnUrl}${cdnV1SupplementPath}`,
+        ),
       readChartPicture: chartPictures,
       readCdnChart: cdnChartReader(sites.cdnUrl, chartPictures),
       readChartDensity: chartDensities,

@@ -225,10 +225,10 @@ export const en = {
     "Both ratings' formulas (MIT), the constants it publishes, and the map from songs to ESE's charts",
   "settings.fumenDb": "Taiko no Tatsujin Fumen Database (fumen-database.com)",
   "settings.fumenDbGives":
-    "The chart constants and measurements behind the V1 rating, through OurTaiko",
+    "The chart constants and measurements behind the V1 rating: through OurTaiko, and, by its operator's leave, through ABTH CDN for charts OurTaiko has yet to publish",
   "settings.abthCdn": "ABTH CDN (hicirtech.github.io/abth-cdn)",
   "settings.abthCdnGives":
-    "ESE's charts drawn ahead of time, and their note counts, checked for changes every hour; no chart file is kept",
+    "ESE's charts drawn ahead of time and their note counts, checked for changes every three hours, and FumenDB's constants for the charts OurTaiko has yet to publish; no chart file is kept",
   "settings.ese": "ESE by TJADB (ese.tjadataba.se)",
   "settings.eseGives":
     "Each song's chart file, read for its note density and drawn pictures; only the counts and the pictures are kept",

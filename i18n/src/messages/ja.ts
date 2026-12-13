@@ -190,10 +190,11 @@ export const ja: Messages = {
   "settings.ourTaikoGives":
     "2 つのレーティングの計算式（MIT）、配信している定数、曲と ESE の譜面の対応表",
   "settings.fumenDb": "太鼓の達人 譜面とかデータベース（fumen-database.com）",
-  "settings.fumenDbGives": "V1 レーティングに使う譜面の定数と測定値（OurTaiko 経由）",
+  "settings.fumenDbGives":
+    "V1 レーティングに使う譜面の定数と測定値（OurTaiko 経由。OurTaiko 未収録の譜面は運営者の許可を得て ABTH CDN 経由）",
   "settings.abthCdn": "ABTH CDN（hicirtech.github.io/abth-cdn）",
   "settings.abthCdnGives":
-    "あらかじめ描いた ESE の譜面の画像と密度の数値（1 時間ごとに更新を確認し、譜面ファイルは保存しない）",
+    "あらかじめ描いた ESE の譜面の画像と密度の数値、OurTaiko 未収録の譜面の譜面とかデータベースの定数（3 時間ごとに更新を確認し、譜面ファイルは保存しない）",
   "settings.ese": "TJADB の ESE（ese.tjadataba.se）",
   "settings.eseGives":
     "各曲の譜面ファイル（密度の算出と描画に使い、保存するのは数値と描いた画像だけ）",
