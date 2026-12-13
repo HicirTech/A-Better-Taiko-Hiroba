@@ -3,9 +3,10 @@ import { action } from "storybook/actions";
 
 import type { PictureLane } from "../pictures/picture-lane";
 import type { ProfileView } from "../shared/session-port";
+import type { TodaysChange } from "../shared/todays-change/todays-change";
 import { touchOf } from "../story-kit/devices";
 import { i18nOf, type StoryGlobals } from "../story-kit/env";
-import { STORY_PROFILE } from "../story-kit/profile";
+import { STORY_CHANGE, STORY_CHANGE_SINCE, STORY_PROFILE } from "../story-kit/profile";
 import { FAILING_LANE, STORY_LANE, WAITING_LANE } from "../story-kit/story-pictures";
 import { OverviewHeader } from "./overview-header";
 
@@ -13,11 +14,17 @@ interface Args {
   readonly profile: ProfileView;
 }
 
-const header = (profile: ProfileView, lane: PictureLane, globals: StoryGlobals) => {
+const header = (
+  profile: ProfileView,
+  lane: PictureLane,
+  globals: StoryGlobals,
+  change: TodaysChange | null = null,
+) => {
   const byLongPress = touchOf(globals);
   return (
     <OverviewHeader
       profile={profile}
+      change={change}
       lane={lane}
       i18n={i18nOf(globals)}
       portrait={{ open: action("open the Costume page"), byLongPress }}
@@ -38,6 +45,16 @@ type Story = StoryObj<typeof meta>;
 
 /** The portrait, title plate and score panel: side by side on a PC, stacked on a phone. */
 export const Shown: Story = {};
+
+/** What today gained or lost, on the score panel's counts. */
+export const ChangedToday: Story = {
+  render: ({ profile }, { globals }) => header(profile, STORY_LANE, globals, STORY_CHANGE),
+};
+
+/** Counted from a read older than the day before, which the words under the panel name. */
+export const ChangedSinceAnEarlierRead: Story = {
+  render: ({ profile }, { globals }) => header(profile, STORY_LANE, globals, STORY_CHANGE_SINCE),
+};
 
 export const PicturesOnTheirWay: Story = {
   render: ({ profile }, { globals }) => header(profile, WAITING_LANE, globals),
