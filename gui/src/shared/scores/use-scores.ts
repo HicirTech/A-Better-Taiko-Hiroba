@@ -33,7 +33,9 @@ export interface ScoresState {
   readonly failure: ScoresFailure | null;
   /** The last read of all scores found no chart played since the one before. */
   readonly nothingNew: boolean;
-  /** Brings the kept scores unless they are held: the page asks as it opens. */
+  /** Brings the kept scores unless they are held, leaving what the last read said. */
+  readonly bring: () => void;
+  /** Brings them as a page opens, and forgets what the last read said. */
   readonly load: () => void;
   /** The kept scores changed by another read, such as a walk of the recent plays. */
   readonly markStale: () => void;
@@ -109,6 +111,7 @@ export function useScores(
     song,
     failure: status.failure,
     nothingNew,
+    bring: loadKept,
     load,
     markStale: kept.markStale,
     forget,
