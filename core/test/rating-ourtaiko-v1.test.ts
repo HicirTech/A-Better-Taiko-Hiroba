@@ -208,7 +208,8 @@ describe("rateOurTaikoV1", () => {
   });
 
   test("gives a chart with no density no stamina or speed, and keeps its other figures", () => {
-    const data = dataOf([["1", 4, chartOf(10.0, 100, 0)]]);
+    const still = { ...chartOf(10.0, 100), averageDensity: 0, instantDensity: 0 };
+    const data = dataOf([["1", 4, still]]);
     const [chart] = rateOurTaikoV1(
       [scoreOf({ songNo: "1", good: 95, ok: 5, bad: 0 })],
       data,
@@ -220,6 +221,26 @@ describe("rateOurTaikoV1", () => {
       "rating",
       "rhythm",
     ]);
+  });
+
+  test("rates a chart with no radar by its constant alone, its other skills unknown", () => {
+    const bare = chartOf(10.5, 100, 0);
+    const measured = ["1", 4, chartOf(10.0, 100)] as const;
+    const perfect = (songNo: string) => scoreOf({ songNo, good: 100, ok: 0, bad: 0 });
+    const alone = rateOurTaikoV1([perfect("1")], dataOf([measured]));
+    const both = rateOurTaikoV1(
+      [perfect("1"), perfect("1531")],
+      dataOf([measured, ["1531", 4, bare]]),
+    );
+
+    const [chart] = both.charts.filter((one) => one.songNo === "1531");
+    expect(Object.keys(chart?.figures ?? {}).sort()).toEqual(["accuracy", "power", "rating"]);
+    const figureIn = (rated: typeof both, figure: string) =>
+      rated.figures.find((one) => one.figure === figure)?.value;
+    for (const figure of ["stamina", "speed", "rhythm", "complex"]) {
+      expect(figureIn(both, figure)).toBe(figureIn(alone, figure));
+    }
+    expect(figureIn(both, "rating")).toBeGreaterThan(figureIn(alone, "rating") ?? 0);
   });
 });
 
