@@ -13,6 +13,7 @@ import {
   waitForSeen,
   withoutPictureBytes,
 } from "./harness";
+import { readMyPageAgain } from "./my-page-reads";
 import { CROWN_SHARES, namesOf, overviewHelpers, PANEL_COUNTS, RANK_SHARES } from "./overview";
 import {
   askedAsMyPage,
@@ -49,13 +50,11 @@ const myDonFailureKeys = ["readsAfterReadAgain", "myDonFailureSaysNothing"] as c
 
 async function myDonFailure(ctx: Ctx) {
   const { results, state } = ctx;
-  const { click, page, text, until } = ctx.app;
+  const { page, text } = ctx.app;
   const { attribute, exists } = pageHelpers(page);
   const { myDonFailureAtSignIn } = state;
 
-  await click("#read-again");
-  await until("Last updated");
-  await Bun.sleep(300);
+  await readMyPageAgain(page);
   results.readsAfterReadAgain = await myPageHits();
 
   await waitForSeen(
@@ -87,15 +86,13 @@ const picturesKeys = [
 async function pictures(ctx: Ctx) {
   const running = ctx.app;
   const { results, state } = ctx;
-  const { click, page, text, textOf, until } = running;
+  const { page, text, textOf } = running;
   const { allOf, attribute, boxOf, exists, tooltipClosed } = pageHelpers(page);
   const { legendIconsShownOn, legendPictures, panelCountsInPlace } = overviewHelpers(running);
   const { myDonsFailed } = state;
 
   await fetch(`${HIROBA}${CONTROL.mydon}?answer=png`);
-  await click("#read-again");
-  await Bun.sleep(300);
-  await until("Last updated");
+  await readMyPageAgain(page);
   await waitForSeen(
     "My Don picture",
     page,
@@ -125,9 +122,7 @@ async function pictures(ctx: Ctx) {
   const iconsBeforeRecovery = await iconsSettled();
   await fetch(`${HIROBA}${CONTROL.panel}?answer=png`);
   await fetch(`${HIROBA}${CONTROL.icons}?answer=png`);
-  await click("#read-again");
-  await Bun.sleep(300);
-  await until("Last updated");
+  await readMyPageAgain(page);
   await waitForSeen(
     "My Don asked again",
     page,
@@ -218,9 +213,7 @@ async function pictures(ctx: Ctx) {
   await page.evaluate("window.scrollTo(0, 0)");
   const keptMyDon = await attribute("#my-don-image", "src");
   await fetch(`${HIROBA}${CONTROL.mydon}?answer=gif`);
-  await click("#read-again");
-  await Bun.sleep(300);
-  await until("Last updated");
+  await readMyPageAgain(page);
   await waitForSeen(
     "My Don asked after a gif",
     page,
@@ -241,16 +234,14 @@ const titlePlateKeys = [
 
 async function titlePlate(ctx: Ctx) {
   const { results, state } = ctx;
-  const { click, page, text, textOf, until } = ctx.app;
+  const { page, text, textOf } = ctx.app;
   const { tileAlignedAt } = overviewHelpers(ctx.app);
   const { quiet, shownNow, standsIn } = pictureHelpers(page);
   const { platesAfterRereads, platesAtSignIn } = state;
 
   const platesBeforeOther = (await platesSettled()).length;
   const readAndWait = async (ready: () => Promise<boolean>) => {
-    await click("#read-again");
-    await Bun.sleep(300);
-    await until("Last updated");
+    await readMyPageAgain(page);
     await waitForSeen("read result", page, async () => (await ready()) || undefined);
   };
 
@@ -295,14 +286,12 @@ const medalPlateKeys = [
 
 async function medalPlate(ctx: Ctx) {
   const { medalIds, results } = ctx;
-  const { click, page, text, textOf, until } = ctx.app;
+  const { page, text, textOf } = ctx.app;
   const { attribute } = pageHelpers(page);
   const { quiet, shownNow, standsIn } = pictureHelpers(page);
 
   const readMedal = async () => {
-    await click("#read-again");
-    await Bun.sleep(300);
-    await until("Last updated");
+    await readMyPageAgain(page);
   };
   const showMedal = async (ready: () => Promise<boolean>) => {
     await page.evaluate(`document.querySelector("#medal").scrollIntoView({ block: "center" })`);
