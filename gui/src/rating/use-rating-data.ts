@@ -1,6 +1,6 @@
 import { err, ok, type RatingData, type RatingSnapshot, type RatingSystem } from "@abth/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ratingDataOf } from "../shared/rating-data/read-rating-data";
+import { ratingDataOf, withKeptCharts } from "../shared/rating-data/read-rating-data";
 import type { ReadStatus } from "../shared/reads/read-run";
 import { useReadRun } from "../shared/reads/use-read-run";
 import type { HirobaSessionPort, ScoresView } from "../shared/session-port";
@@ -113,8 +113,9 @@ function useSystemData(port: RatingDataPort, system: RatingSystem): SystemData {
         if (!result.ok) {
           return err(result.error.code);
         }
-        const parsed = ratingDataOf(system, result.value.text);
-        return parsed === null ? err("badAnswer") : ok({ read: result.value, parsed });
+        const filled = withKeptCharts(result.value, loadRatingData(system));
+        const parsed = ratingDataOf(system, filled.text);
+        return parsed === null ? err("badAnswer") : ok({ read: filled, parsed });
       },
       {
         keep: (result) => {
@@ -150,9 +151,10 @@ function useSystemData(port: RatingDataPort, system: RatingSystem): SystemData {
   const freshen = useCallback(() => {
     const readAt = bring() ? heldReadAt.current : null;
     if (readAt !== null && Date.now() - readAt >= READ_AGAIN_AFTER_MS) {
-      void read();
+      // Nobody asked for this read, and the copy held rates on: a failure goes unsaid.
+      void read().then(reads.settle);
     }
-  }, [bring, read]);
+  }, [bring, read, reads]);
 
   return { data, status, load, freshen, read };
 }

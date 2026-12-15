@@ -10,7 +10,11 @@ import {
 } from "@abth/core";
 import { keepRatingData, loadRatingData } from "../src/rating/rating-data-cache";
 import { RATING_DATA_URL } from "../src/shared/rating-data/rating-links";
-import { ratingDataOf, readRatingData } from "../src/shared/rating-data/read-rating-data";
+import {
+  ratingDataOf,
+  readRatingData,
+  withKeptCharts,
+} from "../src/shared/rating-data/read-rating-data";
 import type { SongCatalogueFailure } from "../src/shared/song-catalogue";
 import { memoryStorage, refusing } from "./storage-fakes";
 
@@ -155,10 +159,43 @@ describe("readRatingData with ABTH CDN's supplement", () => {
     ["times out", err({ kind: "timedOut", url: SUPPLEMENT_URL } as const)],
     ["is not JSON", body(200, "<html>")],
     ["is not of the shape", body(200, JSON.stringify({ songs: "none" }))],
-    ["adds no chart", body(200, JSON.stringify({ songs: [] }))],
-  ])("leaves OurTaiko's feed alone when the CDN %s", async (_name, answer) => {
+  ])("leaves OurTaiko's feed alone, and says so, when the CDN %s", async (_name, answer) => {
     const { transport } = byAddress({ [FEED]: body(200, ANSWER), [SUPPLEMENT_URL]: answer });
+    expect(await read(transport, SUPPLEMENT_URL)).toEqual(
+      ok({ text: ANSWER, sentAt: SENT_AT, lacksSupplement: true }),
+    );
+  });
+
+  test("lacks nothing when the supplement adds no chart", async () => {
+    const none = body(200, JSON.stringify({ songs: [] }));
+    const { transport } = byAddress({ [FEED]: body(200, ANSWER), [SUPPLEMENT_URL]: none });
     expect(await read(transport, SUPPLEMENT_URL)).toEqual(ok({ text: ANSWER, sentAt: SENT_AT }));
+  });
+
+  describe("without its supplement", () => {
+    const lacking = { text: ANSWER, sentAt: SENT_AT, lacksSupplement: true };
+    const before = JSON.stringify([
+      { id: 817, title: "a", constants: { oni: { ...CHART, totalNotes: 1 } } },
+      { id: 1531, title: "b", constants: { oni: { ...CHART, totalNotes: 600 } } },
+    ]);
+
+    test("takes the charts the feed lacks from the copy kept before, the feed's own first", () => {
+      const filled = withKeptCharts(lacking, { text: before, sentAt: 1 });
+      const data = ratingDataOf("ourtaikoV1", filled.text);
+      expect(filled.sentAt).toBe(SENT_AT);
+      expect(data?.songs.get("1531")?.get(4)?.notes).toBe(600);
+      expect(data?.songs.get("817")?.get(4)?.notes).toBe(765);
+    });
+
+    test("stays as it is with no copy, or one that does not read", () => {
+      expect(withKeptCharts(lacking, null)).toBe(lacking);
+      expect(withKeptCharts(lacking, { text: "{", sentAt: 1 })).toBe(lacking);
+    });
+
+    test("keeps nothing of the copy once the supplement came", () => {
+      const whole = { text: ANSWER, sentAt: SENT_AT };
+      expect(withKeptCharts(whole, { text: before, sentAt: 1 })).toBe(whole);
+    });
   });
 
   test("asks the CDN nothing when there is no address", async () => {
