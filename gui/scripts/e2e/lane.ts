@@ -26,7 +26,7 @@ import {
   newShared,
   type Section,
 } from "./context";
-import { holdOwnSize, setSection, waitFor, withoutPictureBytes } from "./harness";
+import { connect, holdOwnSize, setSection, waitFor, withoutPictureBytes } from "./harness";
 import { SECTIONS } from "./sections";
 import { sessionHelpers } from "./session";
 import { myDonsAsked } from "./stand-in";
@@ -105,6 +105,26 @@ export function printedReport(
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+/** The app's windows as they stand, a sign-in's among them: each one's address and first words. */
+async function windowsOpen(): Promise<string> {
+  try {
+    const open = (await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`)).json()) as {
+      url: string;
+      webSocketDebuggerUrl: string;
+    }[];
+    const shown = await Promise.all(
+      open.map(async ({ url, webSocketDebuggerUrl }) => {
+        const window = await connect(webSocketDebuggerUrl);
+        const words = await window.evaluate<string>("document.body?.innerText ?? ''");
+        return `${url} "${words.replace(/\s+/g, " ").slice(0, 160)}"`;
+      }),
+    );
+    return shown.join(", ");
+  } catch {
+    return "none that answers";
+  }
+}
+
 /** What a section is given; the app it reaches is whatever `held.app` holds when it asks. */
 function contextOf(report: LaneReport, held: { app?: App }): Ctx {
   return {
@@ -149,7 +169,8 @@ async function runSection(
       );
     }
   } catch (error) {
-    report.errors.push({ section: section.name, message: messageOf(error) });
+    const message = `${messageOf(error)}; windows: ${await windowsOpen()}`;
+    report.errors.push({ section: section.name, message });
     for (const key of section.keys) {
       results[key] ??= false;
     }

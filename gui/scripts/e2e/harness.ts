@@ -144,6 +144,15 @@ export async function connect(url: string) {
   return { send, call, evaluate };
 }
 
+/** Whether every part of a check held; the run's output names those that did not. */
+export function allHeld(check: string, parts: Readonly<Record<string, boolean>>): boolean {
+  const lost = Object.keys(parts).filter((part) => parts[part] !== true);
+  if (lost.length > 0) {
+    console.error(`${check}: not ${lost.join(", not ")}`);
+  }
+  return lost.length === 0;
+}
+
 export function pageHelpers(page: Page) {
   const exists = (selector: string) =>
     page.evaluate<boolean>(`document.querySelector(${JSON.stringify(selector)}) !== null`);
