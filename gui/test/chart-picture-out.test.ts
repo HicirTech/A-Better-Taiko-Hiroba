@@ -40,7 +40,9 @@ test("a picture's file ends in its own format's extension", () => {
 });
 
 test("a held picture is the bytes of its address, in the format it names", () => {
-  expect(heldPicture(viewOf("webp"))).toEqual({ bytes: BYTES, format: "webp" });
+  const held = heldPicture(viewOf("webp"));
+  expect(held?.bytes()).toEqual(BYTES);
+  expect(held?.format).toBe("webp");
   expect(heldPicture(viewOf("jpeg"))?.format).toBe("jpeg");
 });
 

@@ -96,7 +96,7 @@ function ZoomablePicture({
           // The dialog stays only under what an action opens; a save or a share opens nothing.
           onPick: () => {
             menu.close();
-            hand(way, held.bytes, pictureFileName(chart.name, held.format));
+            hand(way, held.bytes(), pictureFileName(chart.name, held.format));
           },
         }));
   const menu = useItemMenu<ShownChart>(actions);

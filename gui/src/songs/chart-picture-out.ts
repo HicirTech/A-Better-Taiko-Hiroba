@@ -4,26 +4,25 @@ import type { PictureWay } from "../platform/system-share";
 import type { PictureView } from "../shared/session-port";
 import type { PictureFormat } from "../shared/song-catalogue/sniff-picture";
 
-const DATA_URL = /^data:image\/(png|jpeg|webp|gif);base64,(.*)$/s;
+const DATA_URL = /^data:image\/(png|jpeg|webp|gif);base64,/;
 
 /** A chart picture as the app holds it: its bytes, never encoded again, and its format. */
 interface HeldPicture {
-  readonly bytes: Uint8Array;
+  /** Decoded as they are asked for, not as the viewer draws: a picture can hold megabytes. */
+  readonly bytes: () => Uint8Array;
   readonly format: PictureFormat;
 }
 
 /** The bytes and format a picture's `data:` address holds; null for any other address. */
 export function heldPicture(picture: PictureView): HeldPicture | null {
-  const [, format, base64] = DATA_URL.exec(picture.src) ?? [];
-  if (format === undefined || base64 === undefined) {
-    return null;
-  }
-
-  const binary = atob(base64);
-  return {
-    bytes: Uint8Array.from(binary, (char) => char.charCodeAt(0)),
-    format: format as PictureFormat,
-  };
+  const { src } = picture;
+  const [head, format] = DATA_URL.exec(src) ?? [];
+  return head === undefined
+    ? null
+    : {
+        bytes: () => Uint8Array.from(atob(src.slice(head.length)), (char) => char.charCodeAt(0)),
+        format: format as PictureFormat,
+      };
 }
 
 /** The shell's ways a picture in `format` can go out by: the clipboard holds a PNG alone. */

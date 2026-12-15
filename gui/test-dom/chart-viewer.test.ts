@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { createTranslator } from "@abth/i18n";
 import { act, render } from "@testing-library/react/pure";
 import { createElement } from "react";
@@ -151,6 +151,26 @@ describe("the chart viewer's menu", () => {
 
     expect(idsIn("chart-viewer-actions")).toEqual([]);
   });
+});
+
+test("zooming the picture decodes none of it: only a way it goes out by does", async () => {
+  const decoding = spyOn(globalThis, "atob");
+  try {
+    viewer(["copy", "save"], false);
+    for (const deltaY of [-120, -120, 60]) {
+      act(() => {
+        frame().dispatchEvent(new WheelEvent("wheel", { bubbles: true, deltaY }));
+      });
+    }
+    expect(Number(frame().dataset.scale)).toBeGreaterThan(1);
+    expect(decoding).not.toHaveBeenCalled();
+
+    rightClick();
+    await act(async () => document.getElementById("chart-viewer-menu-save")?.click());
+    expect(decoding).toHaveBeenCalledTimes(1);
+  } finally {
+    decoding.mockRestore();
+  }
 });
 
 const SHUT_MS = 600;
