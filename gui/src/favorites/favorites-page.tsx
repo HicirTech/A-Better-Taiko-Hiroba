@@ -114,7 +114,12 @@ export function FavoritesPage({
     catalogue.readIfFailed();
     setPicking(picker);
   };
-  const details = useSongDetails(catalogue.songs, songDetails.keeping, catalogue.state);
+  const details = useSongDetails(
+    catalogue.songs,
+    songDetails.keeping,
+    catalogue.state,
+    songDetails.scores.view !== null,
+  );
   const page = useRef<HTMLDivElement>(null);
   useFocusKept(page, step.name);
   // A song's details stand over the page, so the sets' swipe waits until they shut.

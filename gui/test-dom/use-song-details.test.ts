@@ -94,6 +94,19 @@ describe("the details a launch left open", () => {
     expect(result.current).toMatchObject({ opened: LEFT, waiting: false });
   });
 
+  test("wait for the kept scores too, so no played chart is said to be unplayed", () => {
+    const { keeping, told } = keepingOf(LEFT);
+    const { result, rerender } = renderHook(
+      ({ scoresIn }) => useSongDetails(SONGS, keeping, "ready", scoresIn),
+      { initialProps: { scoresIn: false } },
+    );
+    expect(result.current).toMatchObject({ opened: null, waiting: true });
+    expect(told).toEqual([]);
+
+    rerender({ scoresIn: true });
+    expect(result.current).toMatchObject({ opened: LEFT, waiting: false });
+  });
+
   test("open nothing for a song the list lacks, and say none is open", () => {
     const { keeping, told } = keepingOf({ ...LEFT, songNo: "1538" });
     const { result } = renderHook(() => useSongDetails(SONGS, keeping, "ready"));

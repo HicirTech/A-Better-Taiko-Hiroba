@@ -8,7 +8,8 @@ import { READ_AT, RECORD } from "../../core/test/score-fixtures";
 import { chart, song } from "../../core/test/song-fixtures";
 import type { ChosenSong } from "../src/shared/scores/use-scores";
 import type { ScoresFailure, ScoreView } from "../src/shared/session-port";
-import type { ListedSong } from "../src/shared/song-catalogue/use-song-catalogue";
+import type { ListedSong, SongCatalogue } from "../src/shared/song-catalogue/use-song-catalogue";
+import { SongSearch, type SongSearchProps } from "../src/song-search/song-search";
 import type { ChartPort } from "../src/songs/chart-port";
 import { SongDetails, type SongDetailsProps, type SongScores } from "../src/songs/song-details";
 import type { OpenedSong } from "../src/songs/use-song-details";
@@ -234,5 +235,52 @@ describe("a song's details", () => {
     expect(selected("scores")).toBe("true");
     swipe(MENU_EDGE_PX + 1, 300);
     expect(selected("song")).toBe("true");
+  });
+});
+
+describe("a song's details that a launch left open on its scores", () => {
+  const LISTED: SongCatalogue = {
+    songs: new Map([[SONG.songNo, SONG]]),
+    list: [SONG],
+    status: { phase: "read", failure: null, progress: null },
+    state: "ready",
+    failure: null,
+    readIfFailed: () => undefined,
+    readIfStale: () => undefined,
+    readWhole: () => Promise.resolve(),
+    wholeRead: null,
+  };
+  const searchWith = (view: SongScores["view"]) => {
+    const props: SongSearchProps = {
+      catalogue: LISTED,
+      songDetails: {
+        ...detailsOf({ view }).setting,
+        keeping: { left: opening("scores", "oni"), onChange: () => undefined },
+      },
+      touchFirst: false,
+      wide: false,
+      shownDifficulty: "oni",
+      keptSearches: {
+        searches: [],
+        remember: () => undefined,
+        forget: () => undefined,
+        reload: () => undefined,
+      },
+      i18n: EN,
+      onOpen: () => undefined,
+      children: () => null,
+    };
+    return createElement(SongSearch, props);
+  };
+
+  test("open over the song search once the kept scores are in, the played chart on show", () => {
+    const drawn = (selector: string) => document.querySelector(selector) !== null;
+    const { rerender } = render(searchWith(null));
+    expect(drawn("#song-details")).toBe(false);
+
+    rerender(searchWith({ scores: [EXTREME, HARD], unread: 0, songs: [] }));
+    expect(chosen("oni")).toBe("true");
+    expect(textOf("#song-details-scores")).toContain("950,000");
+    expect(drawn("#score-details-not-played")).toBe(false);
   });
 });

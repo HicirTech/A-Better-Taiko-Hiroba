@@ -22,7 +22,7 @@ export interface SongDetailsState {
   readonly song: ListedSong | null;
   /** Opened and not closed yet, whatever the list holds. */
   readonly shown: boolean;
-  /** Details kept from the last launch wait for the song list. */
+  /** Details kept from the last launch wait for the song list and the kept scores. */
   readonly waiting: boolean;
   readonly open: (songNo: string, difficulty: Difficulty | null, page: DetailsPage) => void;
   readonly close: () => void;
@@ -43,13 +43,16 @@ export function useSongDetails(
   songs: ReadonlyMap<string, ListedSong>,
   keeping?: DetailsKeeping,
   list: "loading" | "ready" | "failed" = "ready",
+  /** Whether the device's kept scores are in: not yet, for a page drawn before they are. */
+  scoresIn = true,
 ): SongDetailsState {
   const [opened, setOpened] = useState<OpenedSong | null>(null);
-  // What the last launch left open waits for the list; a song the list lacks opens nothing.
+  // What the last launch left open waits for the list, and for the scores, which its charts and
+  // marks come from too; a song the list lacks opens nothing.
   const [waiting, setWaiting] = useState(keeping?.left ?? null);
   const onChange = keeping?.onChange;
   useEffect(() => {
-    if (waiting === null || list === "loading") {
+    if (waiting === null || list === "loading" || !scoresIn) {
       return;
     }
     setWaiting(null);
@@ -58,7 +61,7 @@ export function useSongDetails(
     } else {
       onChange?.(null);
     }
-  }, [waiting, list, songs, onChange]);
+  }, [waiting, list, scoresIn, songs, onChange]);
   const open = useCallback((songNo: string, difficulty: Difficulty | null, page: DetailsPage) => {
     setWaiting(null);
     setOpened({ songNo, difficulty, page });

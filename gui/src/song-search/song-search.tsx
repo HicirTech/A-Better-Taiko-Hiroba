@@ -85,7 +85,12 @@ export function SongSearch({
   const { shown: backShown } = useContext(OnScreenBackContext);
   const [query, setQuery] = useState("");
   const recent = keptSearches.searches;
-  const details = useSongDetails(catalogue.songs, songDetails.keeping, catalogue.state);
+  const details = useSongDetails(
+    catalogue.songs,
+    songDetails.keeping,
+    catalogue.state,
+    songDetails.scores.view !== null,
+  );
   // Details left open need the list, which the Overview reads only once the search opens.
   const { waiting } = details;
   useEffect(() => {
