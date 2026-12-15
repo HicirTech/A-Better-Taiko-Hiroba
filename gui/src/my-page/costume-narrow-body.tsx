@@ -100,6 +100,7 @@ export function NarrowBody({ editor, lane, i18n, part, onPart, failure }: Narrow
               part={part}
               wide={false}
               held={shown.shut}
+              kept={shown.kept}
               onPickColour={editor.pickColour}
               onPickItem={editor.pickItem}
             />
