@@ -376,6 +376,10 @@ async function medalPlate(ctx: Ctx) {
     deviceScaleFactor: 0,
     mobile: false,
   });
+  // A plate is asked for as the window stands when its read ends, so the read waits for this one.
+  await waitFor("the short window", async () =>
+    (await page.evaluate<boolean>(`innerHeight === ${SHORT_VIEWPORT_PX}`)) ? true : undefined,
+  );
   await readMedal();
   const newSeasonBelowFold =
     (await textOf("#medal-name")) === "どんメダル2026冬" &&
