@@ -358,8 +358,8 @@ The page's own storage (`localStorage`) holds, on both platforms:
 - the settings: `abth.locale`, `abth.theme`, `abth.themeMode`, `abth.shownDifficulty`,
   `abth.scoresSort`, `abth.chartSource`, `abth.ratingSystem`, `abth.todaysChange` and
   `abth.dayStart`;
-- the page last shown, `abth.page`, the song searches, `abth.songSearches`, and the tips seen,
-  `abth.tipsSeen`;
+- the page last shown, `abth.page`, the song's details left open over it, `abth.openDetails`, the
+  song searches, `abth.songSearches`, and the tips seen, `abth.tipsSeen`;
 - the favourite sets, `abth.favoriteSets`, with sets that do not read kept aside in
   `abth.favoriteSets.unreadable`;
 - when updates were last checked and told, `abth.update.checkedAt` and `abth.update.shown`;
