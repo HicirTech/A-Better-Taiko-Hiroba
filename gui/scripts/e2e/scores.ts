@@ -106,6 +106,13 @@ async function scores(ctx: Ctx) {
   const rowOf = (charted: string) => rowInView("#scores-list", isChart(charted));
   const rowsAre = (count: number) =>
     waitFor(`${count} score rows`, async () => (await shownRows()).length === count || undefined);
+  // A read slow enough for the skeleton draws the page anew, on Settings' difficulty again.
+  const everyRowIs = async (count: number) => {
+    if (await exists("#scores-difficulty .MuiChip-deleteIcon")) {
+      await mousePress("#scores-difficulty .MuiChip-deleteIcon", "left");
+    }
+    await rowsAre(count);
+  };
   // Every read the player asks for starts with Hiroba's own refresh.
   const readAfter = async (ask: () => Promise<unknown>) => {
     const refreshes = await refreshHits();
@@ -169,8 +176,7 @@ async function scores(ctx: Ctx) {
       (await shownRows()).map((row) => row.chart),
       newestFirst,
     );
-  await mousePress("#scores-difficulty .MuiChip-deleteIcon", "left");
-  await rowsAre(shown);
+  await everyRowIs(shown);
   results.firstReadTakesEveryScore =
     (await hitsOn(SCORE_LIST)) === 8 &&
     firstAsked.length === shown &&
@@ -180,7 +186,7 @@ async function scores(ctx: Ctx) {
   await history("replay=5&play=1");
   await readAgain();
   const laterAsked = await takeAsked();
-  await rowsAre(shown + 1);
+  await everyRowIs(shown + 1);
   results.laterReadDetailsWhatWasPlayed =
     same(sorted(laterAsked), sorted([chart(5), chart(shown + 1)])) &&
     (await hitsOn(SCORE_LIST)) === 8 &&

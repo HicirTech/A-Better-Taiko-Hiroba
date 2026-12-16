@@ -11,6 +11,7 @@ import {
   waitFor,
   withoutPictureBytes,
 } from "./harness";
+import { myPageReadAgain } from "./my-page-reads";
 import { barOf, CROWN_SHARES, legendOf, type Share } from "./overview";
 import {
   hitsOn,
@@ -45,7 +46,7 @@ const SEARCHES_KEY = "abth.songSearches";
 
 async function readAgain(ctx: Ctx) {
   const { results, state, tokens } = ctx;
-  const { click, currentPage, goTo, page, text, textOf, until } = ctx.app;
+  const { click, currentPage, goTo, page, text, textOf } = ctx.app;
   const {
     atSize,
     attribute,
@@ -149,7 +150,7 @@ async function readAgain(ctx: Ctx) {
     const before = await myPageHits();
     await swipe(from, to);
     await Bun.sleep(500);
-    await until("Last updated");
+    await settled();
     await page.evaluate("window.scrollTo(0, 0)");
     return (await myPageHits()) - before;
   };
@@ -237,8 +238,7 @@ async function readAgain(ctx: Ctx) {
   const readsByShortPull = await readsBySwipe(pullFrom, pulledBy(0, 100));
   const readsBeforePull = await myPageHits();
   const ringAtFullPull = await swipe(pullFrom, pulledBy(0, 200), pullIndicator);
-  await Bun.sleep(500);
-  await until("Last updated");
+  await myPageReadAgain(page, readsBeforePull);
   // The Overview reads its pictures again by a hold, so past the point the hold's ring shows.
   results.pullPastThePointReads =
     readsByShortPull === 0 &&

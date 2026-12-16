@@ -58,6 +58,8 @@ export async function launch({
     `--remote-debugging-port=${CDP_PORT}`,
     // A covered window counts as hidden on Windows, and a hidden page asks for no pictures.
     "--disable-backgrounding-occluded-windows",
+    // Each sign-in's window looks its hosts up afresh: a public answer that is lost leaves it blank.
+    `--host-resolver-rules=MAP *.sslip.io ${ORIGINS.ip}`,
     `--lang=${lang}`,
   ];
   // The flag that once opened writes is dropped from the environment: every check runs with none.
