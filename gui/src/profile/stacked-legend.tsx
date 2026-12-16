@@ -1,9 +1,19 @@
+import type { Translator } from "@abth/i18n";
 import type { ReactNode } from "react";
 
-import { ShareLegend } from "../profile/share-block";
+import type { PictureLane } from "../pictures/picture-lane";
+import type { SystemToast } from "../platform";
 import type { AreaBand } from "../ui/time-chart";
-import type { PageParts } from "./page-parts";
 import type { Segment } from "./segments";
+import { ShareLegend } from "./share-block";
+
+/** What a legend draws with: its words, the lane its icons come through, and the shell's Toast. */
+export interface LegendParts {
+  readonly i18n: Translator;
+  readonly lane: PictureLane;
+  /** Where a long-press names an item, on a touch screen. */
+  readonly toast: SystemToast | undefined;
+}
 
 /** An area chart's stack: its layers from the bottom up, each drawn as its segment. */
 export interface Stack<K extends string | number> {
@@ -24,7 +34,7 @@ export function stackedLegend<K extends string | number>(
   { id, layers, segmentOf }: Stack<K>,
   points: readonly { readonly value: Readonly<Record<K, number>> }[],
   shows: "percent" | "count",
-  { lane, toast, i18n }: PageParts,
+  { lane, toast, i18n }: LegendParts,
 ): (place: number, tops: readonly number[]) => ReactNode {
   return (place, tops) => {
     const point = points[place];

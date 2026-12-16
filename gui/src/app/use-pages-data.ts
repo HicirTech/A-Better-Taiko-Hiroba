@@ -1,4 +1,3 @@
-import type { RatingSystem } from "@abth/core";
 import { useCallback, useEffect, useState } from "react";
 
 import { useFavorites } from "../favorites/use-favorites";
@@ -6,19 +5,23 @@ import { usePickableSongs } from "../favorites/use-pickable-songs";
 import { useGameSettings } from "../game-settings/use-game-settings";
 import { useListedCharts } from "../know-yourself/use-listed-charts";
 import { useCostumeEditor } from "../my-page/use-costume-editor";
+import { useMyPageCounts } from "../my-page/use-my-page-counts";
 import { useNameEditor } from "../name-title/use-name-editor";
 import { useTitleEditor } from "../name-title/use-title-editor";
 import type { Page } from "../navigation/pages";
-import type { PageData } from "../pages/page";
+import type { DeviceChoices, PageData } from "../pages/page";
 import { PAGE_REGISTRY } from "../pages/registry";
 import type { PictureLane } from "../pictures/picture-lane";
 import { useRatingData } from "../rating";
+import { useScoresLook } from "../scores/use-scores-look";
 import { useScores } from "../shared/scores/use-scores";
 import type { HirobaSessionPort } from "../shared/session-port";
 import { useFavoriteSets } from "../shared/sets/use-favorite-sets";
 import { useSongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
+import { todaysChangeOf } from "../shared/todays-change/todays-change";
 import { whenIdle } from "../shared/when-idle";
 import { useKeptSearches } from "../song-search/use-kept-searches";
+import { useKeptDetails } from "./use-kept-details";
 import type { Session } from "./use-session";
 
 /** The data the pages draw from, as the window holds it. */
@@ -26,6 +29,7 @@ export type PagesData = Pick<
   PageData,
   | "writing"
   | "scores"
+  | "scoresLook"
   | "listed"
   | "ratingData"
   | "catalogue"
@@ -37,7 +41,9 @@ export type PagesData = Pick<
   | "gameSettings"
   | "keptSets"
   | "keptSearches"
+  | "todaysChange"
   | "wantSongs"
+  | "detailsKeeping"
   | "songSearchOpen"
   | "onSongSearchOpen"
 >;
@@ -48,21 +54,27 @@ export function usePagesData({
   lane,
   page,
   session,
-  startingRating,
+  choices,
 }: {
   readonly port: HirobaSessionPort;
   readonly lane: PictureLane;
   readonly page: Page;
   readonly session: Session;
-  /** The rating Rating opens on, as Settings chose it. */
-  readonly startingRating: RatingSystem;
+  /** Settings' choices the data is read and shown by. */
+  readonly choices: Pick<
+    DeviceChoices,
+    "shownDifficulty" | "startingSort" | "startingRating" | "todaysChangeShown" | "dayStart"
+  >;
 }): PagesData {
   const { screen, sessionGone, noSession } = session;
+  const { shownDifficulty, startingSort, startingRating, todaysChangeShown, dayStart } = choices;
+  const detailsKeeping = useKeptDetails({ page, noSession });
   const profileShown = screen.name === "profile";
   const pickable = usePickableSongs(port, sessionGone);
   const { forget: forgetPickable } = pickable;
   const scores = useScores(port, sessionGone);
-  const { load: loadScores, forget: forgetScores } = scores;
+  const { bring: bringScores, forget: forgetScores } = scores;
+  const scoresLook = useScoresLook(shownDifficulty, startingSort);
   const listed = useListedCharts(port, scores.view);
   const ratingData = useRatingData(port, startingRating, scores);
   // The editors live here so what they read from Hiroba is kept across pages; their edits are not.
@@ -92,6 +104,12 @@ export function usePagesData({
     onNickname: session.nameRead,
   });
   const { forget: forgetNameEditor } = nameEditor;
+  const myPageCounts = useMyPageCounts(port, wornProfile);
+  // Against the clock as the page is drawn: a day may have begun since my page was read.
+  const todaysChange =
+    wornProfile !== null && todaysChangeShown === "shown"
+      ? todaysChangeOf(wornProfile, myPageCounts, new Date(), dayStart)
+      : null;
   const favorites = useFavorites({ port, lane, onSessionGone: sessionGone });
   const keptSets = useFavoriteSets();
   const keptSearches = useKeptSearches();
@@ -139,12 +157,13 @@ export function usePagesData({
     if (!profileShown) {
       return;
     }
-    return whenIdle(() => loadScores());
-  }, [profileShown, loadScores]);
+    return whenIdle(bringScores);
+  }, [profileShown, bringScores]);
 
   return {
     writing,
     scores,
+    scoresLook,
     listed,
     ratingData,
     catalogue,
@@ -156,7 +175,9 @@ export function usePagesData({
     gameSettings,
     keptSets,
     keptSearches,
+    todaysChange,
     wantSongs,
+    detailsKeeping,
     songSearchOpen,
     onSongSearchOpen,
   };

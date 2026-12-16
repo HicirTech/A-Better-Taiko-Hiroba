@@ -391,6 +391,7 @@ export const PORT_ARGUMENTS = {
   cancelSignIn: none,
   readProfile: profileRead,
   keptProfile: none,
+  myPageCounts: none,
   refreshHiroba: none,
   signOut: none,
   openCostumeEditor: none,

@@ -121,12 +121,12 @@ function titlePlateRequest(
     url: `${origin}${TITLE_PLATE_PATH}${query}`,
     referer: `${origin}/mypage_top.php`,
     rules: { ...PLATE_RULES, at: { origin, path: TITLE_PLATE_PATH } },
-    // Per player. The title and the form are in the name: a changed title is a plate of its own,
-    // and the two forms are not known to draw the same.
+    // Per player. The title, the dan and the form are in the name: a changed title or dan is a plate
+    // of its own, as Hiroba draws the dan's box after it, and the two forms may draw differently.
     key: {
       scope: "player",
       player: owner,
-      name: `${PICTURE_EPOCH}/titleplate/${plate.form}/${encodeURIComponent(plate.title)}`,
+      name: `${PICTURE_EPOCH}/titleplate/${plate.form}/${plate.dan}/${encodeURIComponent(plate.title)}`,
     },
     // Only the bare form depends on the session; the public one is the same without it.
     keptAfterRead: plate.form === "bare",

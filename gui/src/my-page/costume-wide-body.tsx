@@ -84,6 +84,7 @@ export function WideBody({ editor, lane, i18n, part, onPart, failure }: WideBody
             part={part}
             wide
             held={shown.shut}
+            kept={shown.kept}
             onPickColour={editor.pickColour}
             onPickItem={editor.pickItem}
           />

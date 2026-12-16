@@ -34,7 +34,7 @@ const VIEW: ProfileView = {
   fetchedAt: "2026-09-27T00:00:00.000Z",
 };
 const SOURCES: PictureSources = {
-  titlePlate: { form: "bare", title: "サンプルの称号" },
+  titlePlate: { form: "bare", title: "サンプルの称号", dan: 9 },
   scorePanel: { level: 5 },
   medalPlate: { id: MEDAL_PLATE_ID, progress: "collecting" },
   myDon: { v: "1.2" },

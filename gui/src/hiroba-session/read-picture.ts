@@ -67,8 +67,8 @@ export interface PictureReader {
   read(want: unknown, again?: boolean): Promise<Result<PictureView, PictureFailure>>;
   /** After a good read of my page: keeps the bare plates fetched this session as `owner`'s. */
   confirm(owner: string): Promise<void>;
-  /** A read of my page is going out. After the session's first, the My Don portrait is fetched
-   * anew: it may show a costume changed anywhere since. */
+  /** A read of my page is going out: the My Don portrait is fetched anew, for a costume changed
+   * anywhere since, at the arcade too. */
   myPageAsked(): void;
   /** A costume write applied: the My Don portrait kept is fetched anew when next asked for. */
   costumeChanged(): void;
@@ -94,7 +94,6 @@ export function createPictureReader(options: PictureReaderOptions): PictureReade
   let generation = 0;
   let lastFetchEnded = Number.NEGATIVE_INFINITY;
   const cache = createPictureCache(store);
-  let myPageReads = 0;
   // How often the portrait may have changed this run, and as of which change the kept one was
   // fetched. They outlive the session: a change concerns whoever signs in next.
   let myDonChanges = 0;
@@ -250,17 +249,13 @@ export function createPictureReader(options: PictureReaderOptions): PictureReade
       return cache.confirm(owner);
     },
     myPageAsked() {
-      myPageReads += 1;
-      if (myPageReads > 1) {
-        myDonChanges += 1;
-      }
+      myDonChanges += 1;
     },
     costumeChanged() {
       myDonChanges += 1;
     },
     forget() {
       generation += 1;
-      myPageReads = 0;
       inFlight.clear();
       cache.forget();
     },

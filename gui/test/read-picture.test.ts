@@ -26,6 +26,7 @@ import {
   type PictureStore,
   pictureKeyPath,
 } from "../src/hiroba-session";
+import type { PlateDan } from "../src/hiroba-session/picture-sources";
 import type { Pipeline } from "../src/shared/pipelines";
 
 const ORIGIN = "https://hiroba.test";
@@ -367,11 +368,12 @@ describe("createPictureReader, the title plate", () => {
   const PLATE_URL = `${ORIGIN}/imgsrc_titleplate.php`;
   const OWNER = "000000000000";
   const TITLE = "サンプルの称号";
-  const readState = (title = TITLE, owner = OWNER): PictureReadState => ({
+  const DAN = 9;
+  const readState = (title = TITLE, owner = OWNER, dan: PlateDan = DAN): PictureReadState => ({
     ...STATE,
     owner,
     sources: {
-      titlePlate: { form: "bare", title },
+      titlePlate: { form: "bare", title, dan },
       scorePanel: PANEL,
       medalPlate: "notShown",
       myDon: "notShown",
@@ -381,10 +383,10 @@ describe("createPictureReader, the title plate", () => {
     png(request.url, titlePlatePng(title));
   const codeOf = async (read: Promise<unknown>) =>
     ((await read) as { error: { code: string } }).error.code;
-  const keyOf = (title: string, owner = OWNER) => ({
+  const keyOf = (title: string, owner = OWNER, dan: PlateDan = DAN) => ({
     scope: "player" as const,
     player: owner,
-    name: `v1/titleplate/bare/${encodeURIComponent(title)}`,
+    name: `v1/titleplate/bare/${dan}/${encodeURIComponent(title)}`,
   });
 
   test("asks once, as my page does, for the bare plate, after a pause outside the queue", async () => {
@@ -413,7 +415,7 @@ describe("createPictureReader, the title plate", () => {
       state: {
         ...readState(),
         sources: {
-          titlePlate: { form: "byTaikoNo", title: TITLE },
+          titlePlate: { form: "byTaikoNo", title: TITLE, dan: DAN },
           scorePanel: PANEL,
           medalPlate: "notShown",
           myDon: "notShown",
@@ -432,7 +434,7 @@ describe("createPictureReader, the title plate", () => {
       state: {
         ...readState(),
         sources: {
-          titlePlate: { form: "byTaikoNo", title: TITLE },
+          titlePlate: { form: "byTaikoNo", title: TITLE, dan: DAN },
           scorePanel: PANEL,
           medalPlate: "notShown",
           myDon: "notShown",
@@ -441,7 +443,7 @@ describe("createPictureReader, the title plate", () => {
       answer: plateOf(TITLE),
     });
     await reader.read(PLATE);
-    const name = `v1/titleplate/byTaikoNo/${encodeURIComponent(TITLE)}`;
+    const name = `v1/titleplate/byTaikoNo/${DAN}/${encodeURIComponent(TITLE)}`;
     expect(await store.get({ ...keyOf(TITLE), name })).toEqual(titlePlatePng(TITLE));
   });
 
@@ -488,6 +490,25 @@ describe("createPictureReader, the title plate", () => {
     setState(readState());
     await reader.read(PLATE);
     expect(sent).toHaveLength(3);
+  });
+
+  test("keeps a plate under its dan too: a dan gained or lost is a new plate, the title the same", async () => {
+    const store = createMemoryPictureStore();
+    const { reader, sent, setState } = setUp({
+      store,
+      state: readState(TITLE, OWNER, "none"),
+      answer: async (request) => png(request.url, titlePlatePng(TITLE)),
+    });
+    await reader.read(PLATE);
+    await reader.confirm(OWNER);
+    setState(readState(TITLE, OWNER, DAN));
+    await reader.read(PLATE);
+    expect(sent).toHaveLength(2);
+    await reader.confirm(OWNER);
+    expect(await store.get(keyOf(TITLE, OWNER, DAN))).toEqual(titlePlatePng(TITLE));
+    setState(readState(TITLE, OWNER, "none"));
+    await reader.read(PLATE);
+    expect(sent).toHaveLength(2);
   });
 
   test("keeps a plate under the title my page shows when its turn comes, not when asked", async () => {
@@ -1101,7 +1122,6 @@ describe("createPictureReader, the My Don portrait", () => {
     expect(await store.get(keyOf())).toEqual(myDonPng(BEFORE));
     expect(pictureKeyPath(keyOf())).not.toContain(OWNER);
     reader.forget();
-    reader.myPageAsked();
     await reader.read(MY_DON);
     expect(sent).toHaveLength(1);
     setState(readState(OTHER));
@@ -1109,7 +1129,7 @@ describe("createPictureReader, the My Don portrait", () => {
     expect(sent).toHaveLength(2);
   });
 
-  test("fetches it anew once after each read of my page but a session's first, keeping the new one", async () => {
+  test("fetches it anew once after each read of my page, a session's first too, keeping the new one", async () => {
     const store = createMemoryPictureStore();
     let wearing = BEFORE;
     const { reader, sent } = setUp({
@@ -1126,10 +1146,13 @@ describe("createPictureReader, the My Don portrait", () => {
     expect(await reader.read(MY_DON)).toEqual(renewed);
     expect(sent).toHaveLength(2);
     expect(await store.get(keyOf())).toEqual(myDonPng(AFTER));
+    // Changed back at the arcade before the next session's first read.
+    wearing = BEFORE;
     reader.forget();
     reader.myPageAsked();
-    expect(await reader.read(MY_DON)).toEqual(renewed);
-    expect(sent).toHaveLength(2);
+    const changedAway = await reader.read(MY_DON);
+    expect(changedAway.ok && decode(changedAway.value.src)).toEqual(myDonPng(BEFORE));
+    expect(sent).toHaveLength(3);
   });
 
   test("fetches it anew once after a costume write applies, whoever signs in next", async () => {
@@ -1145,7 +1168,6 @@ describe("createPictureReader, the My Don portrait", () => {
     wearing = AFTER;
     reader.costumeChanged();
     reader.forget();
-    reader.myPageAsked();
     const renewed = await reader.read(MY_DON);
     expect(renewed.ok && decode(renewed.value.src)).toEqual(myDonPng(AFTER));
     expect(await reader.read(MY_DON)).toEqual(renewed);
@@ -1164,7 +1186,6 @@ describe("createPictureReader, the My Don portrait", () => {
     expect(await reader.read(MY_DON)).toEqual(first);
     expect(await reader.read(MY_DON)).toEqual(first);
     reader.forget();
-    reader.myPageAsked();
     expect(await reader.read(MY_DON)).toEqual(first);
     expect(sent).toHaveLength(2);
     reader.costumeChanged();

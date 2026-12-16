@@ -7,6 +7,9 @@ export const readsFirst = ({ step }: EditorReads) =>
 // A first read waits for any write to end rather than rely on the request queue alone.
 export const dueFirst = (editor: EditorReads, writing: boolean) =>
   editor.step.name === "unread" && !writing ? editor.read : null;
+/** An editor's read shuts its page, but for one behind what an earlier launch kept. */
+export const readsShut = ({ reading, kept }: EditorReads): boolean => reading && !kept;
+export const readsBehindKept = ({ reading, kept }: EditorReads): boolean => reading && kept;
 /** A whole read of the scores runs: it holds the pages showing them; one song's does not. */
 export const scoresRead = ({ scores }: PageState): boolean =>
   scores.reading && scores.song === null;

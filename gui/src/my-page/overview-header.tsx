@@ -13,6 +13,7 @@ import {
   TitlePlateSkeleton,
 } from "../profile/title-plate";
 import type { PictureView, PictureWant, ProfileView } from "../shared/session-port";
+import type { TodaysChange } from "../shared/todays-change/todays-change";
 import type { OpenAction } from "../ui/open-button";
 import { ReadFailureAlert } from "../ui/read-failure-alert";
 import { panelHeightRatio, ScorePanel, scorePanelWant } from "./score-panel";
@@ -71,13 +72,22 @@ function tuckedRows(plate: PictureView | null, drawnTop: number | null): number 
 
 export interface OverviewHeaderProps {
   readonly profile: ProfileView;
+  /** What each count on the score panel gained or lost today; none shows no change. */
+  readonly change: TodaysChange | null;
   readonly lane: PictureLane;
   readonly i18n: Translator;
   readonly portrait: OpenAction;
   readonly namePlate: OpenAction;
 }
 
-export function OverviewHeader({ profile, lane, i18n, portrait, namePlate }: OverviewHeaderProps) {
+export function OverviewHeader({
+  profile,
+  change,
+  lane,
+  i18n,
+  portrait,
+  namePlate,
+}: OverviewHeaderProps) {
   const { t } = i18n;
   const { dan } = profile;
   const plateBox = useRef<HTMLDivElement>(null);
@@ -116,6 +126,7 @@ export function OverviewHeader({ profile, lane, i18n, portrait, namePlate }: Ove
               ref={panelBox}
               panel={profile.panel}
               crowns={profile.crowns}
+              change={change}
               answer={panel}
               i18n={i18n}
             />

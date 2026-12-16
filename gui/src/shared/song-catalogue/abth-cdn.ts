@@ -9,3 +9,6 @@ export const cdnChartPath = (songNo: string, difficulty: Difficulty): string =>
 
 /** A song's note counts on ABTH CDN, in the shape the apps keep them, from the CDN's address. */
 export const cdnDensityPath = (songNo: string): string => `densities/${songNo}.json`;
+
+/** The V1 chart constants OurTaiko's feed lacks, on ABTH CDN, from the CDN's address. */
+export const cdnV1SupplementPath = "ourtaiko-v1-supplement.json";

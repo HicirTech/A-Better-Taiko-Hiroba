@@ -5,9 +5,11 @@ import { pictureSourcesOf } from "../src/hiroba-session";
 import {
   courseIconPath,
   crownIconPath,
+  keptSourcesIn,
   optionIconPath,
   rankIconPath,
 } from "../src/hiroba-session/picture-sources";
+import type { DanView } from "../src/shared/session-port";
 
 const ENDPOINTS = {
   hirobaOrigin: "https://hiroba.test",
@@ -42,31 +44,64 @@ const profile = (
 
 describe("pictureSourcesOf, the title plate", () => {
   test("takes the bare plate my page writes, with the title shown over it", () => {
-    expect(pictureSourcesOf(profile("imgsrc_titleplate.php"), ENDPOINTS).titlePlate).toEqual({
+    expect(pictureSourcesOf(profile("imgsrc_titleplate.php"), ENDPOINTS, null).titlePlate).toEqual({
       form: "bare",
       title: "サンプルの称号",
+      dan: "none",
     });
     expect(
-      pictureSourcesOf(profile("https://hiroba.test/imgsrc_titleplate.php"), ENDPOINTS).titlePlate,
-    ).toEqual({ form: "bare", title: "サンプルの称号" });
+      pictureSourcesOf(profile("https://hiroba.test/imgsrc_titleplate.php"), ENDPOINTS, null)
+        .titlePlate,
+    ).toEqual({ form: "bare", title: "サンプルの称号", dan: "none" });
   });
 
   test("keeps no title as the empty title, a plate of its own", () => {
-    expect(pictureSourcesOf(profile("imgsrc_titleplate.php", ""), ENDPOINTS).titlePlate).toEqual({
+    expect(
+      pictureSourcesOf(profile("imgsrc_titleplate.php", ""), ENDPOINTS, null).titlePlate,
+    ).toEqual({
       form: "bare",
       title: "",
+      dan: "none",
     });
   });
 
   test("takes the public form only for the page's own taiko number, as the only query", () => {
     expect(
-      pictureSourcesOf(profile("imgsrc_titleplate.php?taiko_no=000000000000"), ENDPOINTS)
+      pictureSourcesOf(profile("imgsrc_titleplate.php?taiko_no=000000000000"), ENDPOINTS, null)
         .titlePlate,
-    ).toEqual({ form: "byTaikoNo", title: "サンプルの称号" });
+    ).toEqual({ form: "byTaikoNo", title: "サンプルの称号", dan: "none" });
+  });
+
+  test("names the dan my page's label read, which the plate's dan box is drawn after", () => {
+    const danOf = (dan: DanView | null) => {
+      const plate = pictureSourcesOf(profile("imgsrc_titleplate.php"), ENDPOINTS, dan).titlePlate;
+      return typeof plate === "string" ? plate : plate.dan;
+    };
+
+    expect(danOf({ board: 9, picture: null })).toBe(9);
+    expect(danOf(null)).toBe("none");
+    expect(danOf({ unreadable: true, code: "danLabel=unknown", picture: null })).toBe("unread");
+  });
+
+  test("reads a plate kept before the dan was named as one whose dan did not read", () => {
+    const kept = keptSourcesIn({
+      titlePlate: { form: "bare", title: "サンプルの称号" },
+      scorePanel: { level: 5 },
+      myDon: { v: "" },
+    });
+
+    expect(kept?.titlePlate).toEqual({ form: "bare", title: "サンプルの称号", dan: "unread" });
+    expect(
+      keptSourcesIn({
+        titlePlate: { form: "bare", title: "サンプルの称号", dan: 9 },
+        scorePanel: { level: 5 },
+        myDon: { v: "" },
+      })?.titlePlate,
+    ).toEqual({ form: "bare", title: "サンプルの称号", dan: 9 });
   });
 
   test("a page that shows no plate has none", () => {
-    expect(pictureSourcesOf(profile(null), ENDPOINTS).titlePlate).toBe("notShown");
+    expect(pictureSourcesOf(profile(null), ENDPOINTS, null).titlePlate).toBe("notShown");
   });
 
   test("refuses any other source, rather than correct it", () => {
@@ -85,7 +120,7 @@ describe("pictureSourcesOf, the title plate", () => {
       "imgsrc_danlabel.php?taiko_no=000000000000",
       "http://[",
     ]) {
-      expect([src, pictureSourcesOf(profile(src), ENDPOINTS).titlePlate]).toEqual([
+      expect([src, pictureSourcesOf(profile(src), ENDPOINTS, null).titlePlate]).toEqual([
         src,
         "unexpectedSrc",
       ]);
@@ -101,13 +136,13 @@ describe("pictureSourcesOf, the score panel's art", () => {
 
   test("takes the level the art is named for, from 1 to 99", () => {
     for (const level of [1, 5, 99]) {
-      expect(pictureSourcesOf(withLevel(level), ENDPOINTS).scorePanel).toEqual({ level });
+      expect(pictureSourcesOf(withLevel(level), ENDPOINTS, null).scorePanel).toEqual({ level });
     }
   });
 
   test("refuses a level that is not a whole number from 1 to 99", () => {
     for (const level of [0, 100, 1.5, -5, Number.NaN]) {
-      expect([level, pictureSourcesOf(withLevel(level), ENDPOINTS).scorePanel]).toEqual([
+      expect([level, pictureSourcesOf(withLevel(level), ENDPOINTS, null).scorePanel]).toEqual([
         level,
         "unexpectedSrc",
       ]);
@@ -127,21 +162,22 @@ describe("pictureSourcesOf, the どんメダル plate", () => {
 
   test("takes the id my page asks for, and where the season stands", () => {
     expect(
-      pictureSourcesOf(withPlate(`imgsrc_tokenplate.php?id=${ID}`), ENDPOINTS).medalPlate,
+      pictureSourcesOf(withPlate(`imgsrc_tokenplate.php?id=${ID}`), ENDPOINTS, null).medalPlate,
     ).toEqual({ id: ID, progress: "collecting" });
     expect(
       pictureSourcesOf(
         withPlate(`https://hiroba.test/imgsrc_tokenplate.php?id=${ID}`, { kind: "complete" }),
         ENDPOINTS,
+        null,
       ).medalPlate,
     ).toEqual({ id: ID, progress: "complete" });
   });
 
   test("a page with no plate, or a plate with no picture, has none", () => {
-    expect(pictureSourcesOf(profile("imgsrc_titleplate.php"), ENDPOINTS).medalPlate).toBe(
+    expect(pictureSourcesOf(profile("imgsrc_titleplate.php"), ENDPOINTS, null).medalPlate).toBe(
       "notShown",
     );
-    expect(pictureSourcesOf(withPlate(null), ENDPOINTS).medalPlate).toBe("notShown");
+    expect(pictureSourcesOf(withPlate(null), ENDPOINTS, null).medalPlate).toBe("notShown");
   });
 
   test("refuses any other source, rather than correct it", () => {
@@ -162,7 +198,7 @@ describe("pictureSourcesOf, the どんメダル plate", () => {
       "data:image/png;base64,AAAA",
       "http://[",
     ]) {
-      expect([src, pictureSourcesOf(withPlate(src), ENDPOINTS).medalPlate]).toEqual([
+      expect([src, pictureSourcesOf(withPlate(src), ENDPOINTS, null).medalPlate]).toEqual([
         src,
         "unexpectedSrc",
       ]);
@@ -179,18 +215,18 @@ describe("pictureSourcesOf, the My Don portrait", () => {
   });
 
   test("takes the portrait my page shows, on the picture host, by the page's own number", () => {
-    expect(pictureSourcesOf(withPortrait(PORTRAIT), WITH_HOST).myDon).toEqual({ v: "" });
+    expect(pictureSourcesOf(withPortrait(PORTRAIT), WITH_HOST, null).myDon).toEqual({ v: "" });
     expect(
-      pictureSourcesOf(withPortrait(PORTRAIT.replace("v=", "v=2026.09-a")), WITH_HOST).myDon,
+      pictureSourcesOf(withPortrait(PORTRAIT.replace("v=", "v=2026.09-a")), WITH_HOST, null).myDon,
     ).toEqual({ v: "2026.09-a" });
   });
 
   test("a page that shows none has none", () => {
-    expect(pictureSourcesOf(withPortrait(null), WITH_HOST).myDon).toBe("notShown");
+    expect(pictureSourcesOf(withPortrait(null), WITH_HOST, null).myDon).toBe("notShown");
   });
 
   test("holds no source to a picture host there is none of", () => {
-    expect(pictureSourcesOf(withPortrait(PORTRAIT), ENDPOINTS).myDon).toBe("unexpectedSrc");
+    expect(pictureSourcesOf(withPortrait(PORTRAIT), ENDPOINTS, null).myDon).toBe("unexpectedSrc");
   });
 
   test("refuses any other source, rather than correct it", () => {
@@ -212,7 +248,7 @@ describe("pictureSourcesOf, the My Don portrait", () => {
       "data:image/png;base64,AAAA",
       "http://[",
     ]) {
-      expect([src, pictureSourcesOf(withPortrait(src), WITH_HOST).myDon]).toEqual([
+      expect([src, pictureSourcesOf(withPortrait(src), WITH_HOST, null).myDon]).toEqual([
         src,
         "unexpectedSrc",
       ]);

@@ -1,5 +1,6 @@
 import { Stack } from "@mui/material";
 
+import { panelCharts } from "../know-yourself/known-charts";
 import { MedalCard } from "../my-page/medal-card";
 import { OverviewHeader } from "../my-page/overview-header";
 import { PanelCard } from "../my-page/panel-card";
@@ -19,7 +20,7 @@ const HIDDEN = { display: "none" } as const;
 /** My page under the song search, which asks Hiroba nothing, so it stays when my page fails. */
 export function OverviewPage({ data }: { readonly data: PageData }) {
   const { screen } = data.session;
-  const { catalogue, lane, i18n, touchFirst, toast, navigate } = data;
+  const { catalogue, lane, i18n, touchFirst, toast, navigate, listed, scores } = data;
   const portrait: OpenAction = { open: () => navigate("costume"), byLongPress: touchFirst };
   const namePlate: OpenAction = { open: () => navigate("nameTitle"), byLongPress: touchFirst };
   return (
@@ -42,7 +43,18 @@ export function OverviewPage({ data }: { readonly data: PageData }) {
             lane={lane}
             i18n={i18n}
             snapshot={(snapshotLane) => (
-              <ProfileSnapshot profile={screen.profile} lane={snapshotLane} i18n={i18n} />
+              <ProfileSnapshot
+                profile={screen.profile}
+                change={data.todaysChange}
+                charts={
+                  listed === null
+                    ? []
+                    : panelCharts(listed, catalogue.songs, screen.profile.panel.countLevel)
+                }
+                changes={(scores.view?.scores ?? []).flatMap((score) => score.changes)}
+                lane={snapshotLane}
+                i18n={i18n}
+              />
             )}
           />
         ) : undefined
@@ -53,13 +65,14 @@ export function OverviewPage({ data }: { readonly data: PageData }) {
           {screen.name === "profile" ? (
             <>
               <MyPageFailure data={data} />
-              {screen.kept && (
+              {screen.kept && !data.session.myPageInTheBackground && (
                 <StatusNote id="profile-kept">
                   {i18n.t("profile.lastRead", { time: i18n.dateTime(screen.profile.fetchedAt) })}
                 </StatusNote>
               )}
               <OverviewHeader
                 profile={screen.profile}
+                change={data.todaysChange}
                 lane={lane}
                 i18n={i18n}
                 portrait={portrait}

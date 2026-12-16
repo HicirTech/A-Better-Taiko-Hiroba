@@ -1,10 +1,10 @@
 import { useMemo } from "react";
+import { clearSegments } from "../profile/segments";
 import { FoldCard } from "../ui/fold-card";
 import { byStars, type GroupKey, groupId } from "./groups";
 import type { KnownChart } from "./known-charts";
 import { clearCounts, wallOf } from "./ladder";
 import type { PageParts } from "./page-parts";
-import { clearSegments } from "./segments";
 import { ShareRows } from "./share-rows";
 
 /** Each star level's crowns, the first level the player is stuck at, and the charts to close. */
