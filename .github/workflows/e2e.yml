@@ -47,6 +47,11 @@ jobs:
           Add-Type -AssemblyName System.Windows.Forms
           [System.Windows.Forms.Screen]::AllScreens | ForEach-Object { "$($_.DeviceName) bounds $($_.Bounds) work area $($_.WorkingArea)" }
 
+      # The stand-in's names are in the public DNS, whose lost answers left sign-ins blank.
+      - name: Stand-in's hosts
+        shell: pwsh
+        run: bun gui/scripts/e2e/hosts-file.ts | Add-Content "$env:SystemRoot\System32\drivers\etc\hosts"
+
       # The run drives the app against the local stand-in; nothing reaches the real sites.
       - name: E2E
         shell: bash
