@@ -126,15 +126,31 @@ export async function connect(url: string) {
     socket.send(JSON.stringify({ id, method, params }));
     return new Promise((resolve) => waiting.set(id, resolve as (result: unknown) => void));
   };
-  const send = async <T = unknown>(method: string, params: Record<string, unknown>) =>
+  const valueIn = async <T = unknown>(method: string, params: Record<string, unknown>) =>
     (await call<{ result?: { value?: unknown } } | undefined>(method, params))?.result?.value as T;
-  return {
-    send,
-    call,
-    evaluate<T = unknown>(expression: string): Promise<T> {
-      return send<T>("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
-    },
+  const evaluate = <T = unknown>(expression: string): Promise<T> =>
+    valueIn<T>("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+  const send = async <T = unknown>(method: string, params: Record<string, unknown>) => {
+    // A page's move lies over the window and takes a press made meanwhile: each waits it out.
+    if (params.type === "mousePressed" || params.type === "touchStart") {
+      await waitFor("the window's move to end", async () =>
+        (await evaluate<boolean>(`document.documentElement.matches(":active-view-transition")`))
+          ? undefined
+          : true,
+      );
+    }
+    return valueIn<T>(method, params);
   };
+  return { send, call, evaluate };
+}
+
+/** Whether every part of a check held; the run's output names those that did not. */
+export function allHeld(check: string, parts: Readonly<Record<string, boolean>>): boolean {
+  const lost = Object.keys(parts).filter((part) => parts[part] !== true);
+  if (lost.length > 0) {
+    console.error(`${check}: not ${lost.join(", not ")}`);
+  }
+  return lost.length === 0;
 }
 
 export function pageHelpers(page: Page) {

@@ -30,4 +30,13 @@ describe("the stand-in's addresses", () => {
     expect(mockAddressOf(origins.mockEnvironment)).toEqual(onTheLan);
     expect(origins.appEnvironment.ABTH_DEV_IDP_HOST).toBe("id.192.168.0.2.sslip.io:8918");
   });
+
+  test("name every host the app is pointed at, for a hosts file", () => {
+    const { hostNames, idpAuth, offsiteHost, appEnvironment } = mockOrigins(DEV_ADDRESS);
+    const pointedAt = [idpAuth, offsiteHost, ...Object.values(appEnvironment)]
+      .map((address) => new URL(address.includes("://") ? address : `http://${address}`))
+      .map(({ hostname }) => hostname);
+
+    expect([...new Set(pointedAt)].sort()).toEqual([...hostNames].sort());
+  });
 });
