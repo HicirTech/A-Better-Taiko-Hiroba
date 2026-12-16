@@ -15,7 +15,7 @@ import { TITLE_PLATE } from "../mock-pictures";
 import { chartPicturePath, SONG_CATALOGUE_PATH } from "../mock-song-catalogue";
 import { en, PHONE_TALL, TOP_BAND_PX } from "./config";
 import type { Ctx, LaneSection } from "./context";
-import { pageHelpers, same, settle, waitFor } from "./harness";
+import { allHeld, pageHelpers, same, settle, waitFor } from "./harness";
 import { hitsOn } from "./stand-in";
 
 /** The stand-in's one picture of 1005's inner chart. */
@@ -515,7 +515,7 @@ async function songSearch(ctx: Ctx) {
       const detailsKept = await exists("#song-details-title");
       await press("Escape");
       await gone("#song-details");
-      return menuOnTop && menuShut && detailsKept;
+      return allHeld("menuSwipesOverTheDetails", { menuOnTop, menuShut, detailsKept });
     } finally {
       await touchEmulated(false);
     }

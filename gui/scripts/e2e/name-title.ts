@@ -19,6 +19,7 @@ import {
   waitForSeen,
   withoutPictureBytes,
 } from "./harness";
+import { readMyPageAgain } from "./my-page-reads";
 import { nameTitleHelpers, SAVE, UNLISTED_TITLE } from "./name-title-helpers";
 import {
   AJAX_HEADERS,
@@ -671,9 +672,7 @@ async function nameTitleWrites(ctx: Ctx) {
   tokens.push(await (await fetch(`${HIROBA}${CONTROL.lastToken}`)).text());
   results.sessionGoneAfterTitleSaveDropsTheSession = titleDropped;
   await fetch(`${HIROBA}${CONTROL.profile}?reset=1`);
-  await click("#read-again");
-  await Bun.sleep(300);
-  await until("Last updated");
+  await readMyPageAgain(page);
   await resetLog();
 
   const handedOut = (await (await fetch(`${HIROBA}${CONTROL.tickets}`)).json()) as string[];

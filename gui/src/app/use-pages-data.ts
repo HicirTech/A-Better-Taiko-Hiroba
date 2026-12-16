@@ -68,7 +68,7 @@ export function usePagesData({
   const pickable = usePickableSongs(port, sessionGone);
   const { forget: forgetPickable } = pickable;
   const scores = useScores(port, sessionGone);
-  const { load: loadScores, forget: forgetScores } = scores;
+  const { bring: bringScores, forget: forgetScores } = scores;
   const listed = useListedCharts(port, scores.view);
   const ratingData = useRatingData(port, startingRating, scores);
   // The editors live here so what they read from Hiroba is kept across pages; their edits are not.
@@ -151,8 +151,8 @@ export function usePagesData({
     if (!profileShown) {
       return;
     }
-    return whenIdle(() => loadScores());
-  }, [profileShown, loadScores]);
+    return whenIdle(bringScores);
+  }, [profileShown, bringScores]);
 
   return {
     writing,
