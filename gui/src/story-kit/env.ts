@@ -71,6 +71,10 @@ function handed(way: PictureWay, png: Uint8Array, name: string): Promise<"done">
 /** The desktop's ways out for a picture: the clipboard, or a file. */
 export const STORY_COPY_OR_SAVE: SystemShare = { ways: ["copy", "save"], hand: handed };
 
+/** The ways out a story's picture has on a touch screen (a phone's) or a computer. */
+export const storyShareOf = (touchFirst: boolean): SystemShare =>
+  touchFirst ? STORY_SHARE_OR_SAVE : STORY_COPY_OR_SAVE;
+
 /** Android's ways out for a picture: the system's share sheet, or a file in Documents. */
 export const STORY_SHARE_OR_SAVE: SystemShare = { ways: ["share", "save"], hand: handed };
 

@@ -49,6 +49,8 @@ export interface PartPanelProps {
   readonly wide: boolean;
   /** A save is running: nothing here can be picked. */
   readonly held: boolean;
+  /** An earlier launch's editor, to look at until it is read again. */
+  readonly kept: boolean;
   readonly onPickColour: (part: ColourPart, id: number) => void;
   readonly onPickItem: (part: SlotPart, id: number) => void;
 }
@@ -62,6 +64,7 @@ export function PartPanel({
   part,
   wide,
   held,
+  kept,
   onPickColour,
   onPickItem,
 }: PartPanelProps) {
@@ -70,7 +73,7 @@ export function PartPanel({
       id={PARTS_PANEL_ID}
       role="tabpanel"
       aria-labelledby={partTabId(part)}
-      inert={held}
+      inert={held || kept}
       sx={held ? HELD_STILL : undefined}
     >
       {isSlotPart(part) ? (

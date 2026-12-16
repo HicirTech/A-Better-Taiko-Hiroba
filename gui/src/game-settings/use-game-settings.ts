@@ -1,9 +1,10 @@
 import type { GameSettingKey } from "@abth/core";
 import type { PlainMessageKey } from "@abth/i18n";
-import { useCallback, useReducer } from "react";
+import { useCallback, useEffect, useReducer } from "react";
 import type { PictureLane } from "../pictures/picture-lane";
 import { FAILURE_MESSAGE, SESSION_GONE } from "../shared/read-failure-message";
 import { afterRefresh } from "../shared/reads/after-refresh";
+import { showsKept } from "../shared/reads/kept-read";
 import type { ReadStatus } from "../shared/reads/read-run";
 import { useReadRun } from "../shared/reads/use-read-run";
 import type { HirobaSessionPort, ReadFailure } from "../shared/session-port";
@@ -16,6 +17,7 @@ import {
   reduceGameSettings,
   UNREAD,
 } from "./game-settings-state";
+import { KEPT_GAME_SETTINGS } from "./kept-game-settings";
 
 export interface GameSettingsOptions {
   readonly port: HirobaSessionPort;
@@ -30,6 +32,8 @@ export interface GameSettingsEditor {
   readonly reading: boolean;
   readonly writing: boolean;
   readonly canRead: boolean;
+  /** What it shows is the settings page as an earlier launch read it. */
+  readonly kept: boolean;
   /** Reads the settings page, after Hiroba's own refresh when `refreshFirst`. */
   read(refreshFirst?: boolean): Promise<void>;
   /** Drops everything of the settings when a session ends or begins. */
@@ -65,8 +69,16 @@ export function useGameSettings({
   const forget = useCallback(() => {
     session.bump();
     reads.forget();
+    KEPT_GAME_SETTINGS.forget();
     dispatch({ type: "forget" });
   }, [session, reads]);
+  // Each page Hiroba gives, read or written back, is kept for the next launch to show at once.
+  const lastRead = step.name === "ready" ? step.view : null;
+  useEffect(() => {
+    if (lastRead !== null) {
+      KEPT_GAME_SETTINGS.keep(lastRead);
+    }
+  }, [lastRead]);
   const dropEdits = useCallback(() => {
     reads.settle();
     dispatch({ type: "draftDropped" });
@@ -76,7 +88,8 @@ export function useGameSettings({
     [],
   );
 
-  const mayRead = step.name === "unread" || canReadGameSettingsAgain(step);
+  const unread = step.name === "unread";
+  const mayRead = unread || canReadGameSettingsAgain(step);
   const read = useCallback(
     async (refreshFirst?: boolean) => {
       // One read at a time, also under StrictMode's double effects, which would ask Hiroba twice.
@@ -84,13 +97,13 @@ export function useGameSettings({
         return;
       }
 
-      dispatch({ type: "readStarted" });
+      dispatch({ type: "readStarted", kept: unread ? KEPT_GAME_SETTINGS.load() : null });
       const open = () => port.openGameSettings();
       await reads.run(() => (refreshFirst ? afterRefresh(port, open) : open()), {
         keep: (result) => dispatch({ type: "readEnded", result }),
       });
     },
-    [mayRead, session, reads, port],
+    [unread, mayRead, session, reads, port],
   );
 
   const save = async () => {
@@ -116,6 +129,7 @@ export function useGameSettings({
     reading: step.name === "loading",
     writing: isWritingGameSettings(step),
     canRead: canReadGameSettingsAgain(step),
+    kept: showsKept(step),
     read,
     forget,
     pick,

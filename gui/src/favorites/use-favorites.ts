@@ -1,8 +1,9 @@
 import type { PlainMessageKey } from "@abth/i18n";
-import { useCallback, useReducer } from "react";
+import { useCallback, useEffect, useReducer } from "react";
 import type { PictureLane } from "../pictures/picture-lane";
 import { FAILURE_MESSAGE, SESSION_GONE } from "../shared/read-failure-message";
 import { afterRefresh } from "../shared/reads/after-refresh";
+import { showsKept } from "../shared/reads/kept-read";
 import { type ReadStatus, readsIdle } from "../shared/reads/read-run";
 import { useReadRun } from "../shared/reads/use-read-run";
 import type {
@@ -26,6 +27,7 @@ import {
   type SavingWrite,
   UNREAD,
 } from "./favorites-state";
+import { KEPT_FAVORITES } from "./kept-favorites";
 
 export interface FavoritesOptions {
   readonly port: HirobaSessionPort;
@@ -40,6 +42,8 @@ export interface FavoritesEditor {
   readonly reading: boolean;
   readonly writing: boolean;
   readonly canRead: boolean;
+  /** What it shows are the two editors as an earlier launch read them. */
+  readonly kept: boolean;
   /** Reads the two editors, after Hiroba's own refresh when `refreshFirst`. */
   read(refreshFirst?: boolean): Promise<void>;
   /** Drops everything of the favourites when a session ends or begins. */
@@ -82,8 +86,16 @@ export function useFavorites({ port, lane, onSessionGone }: FavoritesOptions): F
     session.bump();
     reads.forget();
     clearHistory();
+    KEPT_FAVORITES.forget();
     dispatch({ type: "forget" });
   }, [session, reads, clearHistory]);
+  // Each pair of editors Hiroba gives, read or written back, is kept for the next launch to show.
+  const lastRead = step.name === "ready" ? step.view : null;
+  useEffect(() => {
+    if (lastRead !== null) {
+      KEPT_FAVORITES.keep(lastRead);
+    }
+  }, [lastRead]);
   const dropEdits = useCallback(() => {
     reads.settle();
     dispatch({ type: "draftDropped" });
@@ -93,7 +105,8 @@ export function useFavorites({ port, lane, onSessionGone }: FavoritesOptions): F
     [],
   );
 
-  const mayRead = step.name === "unread" || canReadFavoritesAgain(step);
+  const unread = step.name === "unread";
+  const mayRead = unread || canReadFavoritesAgain(step);
   const read = useCallback(
     async (refreshFirst?: boolean) => {
       // One read at a time, also under StrictMode's double effects, which would ask Hiroba twice.
@@ -101,14 +114,14 @@ export function useFavorites({ port, lane, onSessionGone }: FavoritesOptions): F
         return;
       }
 
-      dispatch({ type: "readStarted" });
+      dispatch({ type: "readStarted", kept: unread ? KEPT_FAVORITES.load() : null });
       const open = () => port.openFavorites();
       await reads.run(() => (refreshFirst ? afterRefresh(port, open) : open()), {
         keep: (result) => dispatch({ type: "readEnded", result }),
       });
       await refreshHistory();
     },
-    [mayRead, session, reads, port, refreshHistory],
+    [unread, mayRead, session, reads, port, refreshHistory],
   );
 
   const write = async <S>(
@@ -165,7 +178,7 @@ export function useFavorites({ port, lane, onSessionGone }: FavoritesOptions): F
     // Read now, whatever was read before: the folder is replaced as it stands on Hiroba, and a read
     // on its way, such as the Favourites page's first, ends before this one starts.
     await readsIdle(reads);
-    dispatch({ type: "readStarted" });
+    dispatch({ type: "readStarted", kept: null });
     const read = await reads.run(() => port.openFavorites(), {
       keep: (result) => dispatch({ type: "readEnded", result }),
     });
@@ -188,6 +201,7 @@ export function useFavorites({ port, lane, onSessionGone }: FavoritesOptions): F
     reading: step.name === "loading",
     writing: isWritingFavorites(step),
     canRead: canReadFavoritesAgain(step),
+    kept: showsKept(step),
     read,
     forget,
     pickSong,

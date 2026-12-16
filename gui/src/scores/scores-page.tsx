@@ -1,19 +1,14 @@
 import { fold } from "@abth/core";
 import type { Translator } from "@abth/i18n";
 import { Stack, Typography } from "@mui/material";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useMemo } from "react";
 import type { PictureLane } from "../pictures/picture-lane";
 import {
   type ListedScore,
   listedOf,
   matchesScore,
   matchesSearch,
-  type ScoreFilter,
-  type ScoreSort,
-  type SortChoice,
-  sortOf,
   sortScores,
-  startingFilter,
 } from "../shared/scores/score-order";
 import type { ScoresState } from "../shared/scores/use-scores";
 import type { ScoresStop, ScoreView } from "../shared/session-port";
@@ -23,13 +18,13 @@ import {
   GENRE_LABEL,
   LEVEL_DIFFICULTY,
 } from "../shared/song-catalogue/genre-look";
-import type { ShownDifficulty } from "../shared/song-catalogue/shown-difficulty";
 import type { SongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
 import { PLAY_ROW_PX, PlayRow } from "../songs/play-row";
 import { useRemovedNote } from "../songs/removed-song";
-import { ScoreDetails } from "../songs/score-details";
 import { SetNameDialog } from "../songs/set-name-dialog";
+import { SongDetails, type SongDetailsSetting } from "../songs/song-details";
 import { useAddToSet } from "../songs/use-add-to-set";
+import { useSongDetails } from "../songs/use-song-details";
 import { FrameTop, PAGE_HEIGHT } from "../ui/frame-top";
 import type { ItemAction, Point } from "../ui/item-actions";
 import { ItemMenu, useItemMenu, useItemPress } from "../ui/item-menu";
@@ -40,6 +35,7 @@ import { SearchField } from "../ui/search-field";
 import { StatusNote } from "../ui/status-note";
 import { AddToSetDialog } from "./add-to-set-dialog";
 import { ScoreFilters } from "./score-filters";
+import type { ScoresLook } from "./use-scores-look";
 
 const chartOf = ({ songNo, level }: ScoreView) => `${songNo}/${level}`;
 const listedChart = (listed: ListedScore) => chartOf(listed.score);
@@ -50,8 +46,8 @@ export function ScoresPage({
   catalogue,
   lane,
   keptSets,
-  shownDifficulty,
-  startingSort,
+  look,
+  songDetails,
   touchFirst,
   wide,
   modalLook,
@@ -60,13 +56,12 @@ export function ScoresPage({
   readonly scores: ScoresState;
   /** taiko.wiki's song list: the names in the player's language, and each chart's stars. */
   readonly catalogue: SongCatalogue;
+  /** How a chart opens its song's details, on its scores. */
+  readonly songDetails: SongDetailsSetting;
   readonly lane: PictureLane;
   /** The sets kept on this device, which a chart's song can go into. */
   readonly keptSets: FavoriteSets;
-  /** The difficulty the filter starts on, as Settings chose it. */
-  readonly shownDifficulty: ShownDifficulty;
-  /** The sort the page starts on, as Settings chose it. */
-  readonly startingSort: SortChoice;
+  readonly look: ScoresLook;
   /** A touch screen: a pull reads, and a long press opens a chart's menu. */
   readonly touchFirst: boolean;
   /** The window is wide enough for the side panel. */
@@ -75,12 +70,10 @@ export function ScoresPage({
   readonly i18n: Translator;
 }) {
   const { t, number, locale } = i18n;
-  const { view, reading, song, failure, readSong } = scores;
-  const [query, setQuery] = useState("");
+  const { view, reading, failure } = scores;
+  const { query, filter, sort } = look;
   const deferred = useDeferredValue(query);
-  const [filter, setFilter] = useState<ScoreFilter>(() => startingFilter(shownDifficulty));
-  const [sort, setSort] = useState<ScoreSort | null>(() => sortOf(startingSort));
-  const [opened, setOpened] = useState<string | null>(null);
+  const details = useSongDetails(catalogue.songs, songDetails.keeping, catalogue.state);
   const toSet = useAddToSet<ListedScore>(keptSets, i18n);
   const { adding } = toSet;
   const rowActions = (one: ListedScore): readonly ItemAction[] => [
@@ -105,7 +98,6 @@ export function ScoresPage({
       ),
     [listed, filter, folded, sort, names],
   );
-  const openedScore = listed.find((one) => listedChart(one) === opened) ?? null;
   const settled = view !== null && !reading && failure === null;
   return (
     <>
@@ -116,7 +108,7 @@ export function ScoresPage({
             query={query}
             i18n={i18n}
             hint={t("picker.searchHint")}
-            onQuery={setQuery}
+            onQuery={look.search}
           />
         </FrameTop>
       )}
@@ -149,8 +141,8 @@ export function ScoresPage({
             sort={sort}
             lane={lane}
             i18n={i18n}
-            onFilter={(part) => setFilter((now) => ({ ...now, ...part }))}
-            onSort={setSort}
+            onFilter={look.narrow}
+            onSort={look.sortBy}
           />
         )}
         {rows.length > 0 && shown.length === 0 && (
@@ -167,22 +159,23 @@ export function ScoresPage({
               place={place}
               touchFirst={touchFirst}
               i18n={i18n}
-              onOpen={one.score.removed ? removedNote.tell : () => setOpened(listedChart(one))}
+              onOpen={
+                one.score.removed
+                  ? removedNote.tell
+                  : () =>
+                      details.open(one.score.songNo, LEVEL_DIFFICULTY[one.score.level], "scores")
+              }
               onMenu={(at) => menu.open(one, at)}
             />
           )}
         </RowList>
         {removedNote.note}
-        <ScoreDetails
-          listed={openedScore}
-          lane={lane}
-          reading={reading}
-          readingSong={song !== null && song.songNo === openedScore?.score.songNo}
-          touchFirst={touchFirst}
-          modalLook={modalLook}
-          i18n={i18n}
-          onReadSong={(score) => void readSong(score)}
-          onClose={() => setOpened(null)}
+        <SongDetails
+          {...songDetails}
+          opened={details.opened}
+          song={details.song}
+          onClose={details.close}
+          onShown={details.keep}
         />
         <ItemMenu
           id="scores-row-menu"

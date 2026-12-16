@@ -1,9 +1,9 @@
-import { type ChartRating, chartKey } from "@abth/core";
+import { type ChartChange, type ChartRating, chartKey } from "@abth/core";
 import type { PlainMessageKey, Translator } from "@abth/i18n";
 import { Box } from "@mui/material";
 
 import type { PictureLane } from "../pictures/picture-lane";
-import type { RatingFormats } from "../shared/rating-data/rating-formats";
+import { changeWords, type RatingFormats } from "../shared/rating-data/rating-formats";
 import { listedOf } from "../shared/scores/score-order";
 import type { ScoreView } from "../shared/session-port";
 import type { SongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
@@ -20,13 +20,28 @@ const FOUR_COLUMNS = {
   columnGap: 2,
 } as const;
 // As wide as V2's widest constant line, "Const. 15.50", so a row reads the same in either rating.
+// A mark adds nothing to it, so every list stays in line: a long one runs into the row's margin.
+const FIGURES_PX = 72;
 const LEAD = {
   flexShrink: 0,
-  width: 72,
   display: "flex",
-  flexDirection: "column",
-  alignItems: "flex-end",
-  justifyContent: "center",
+  alignItems: "center",
+  gap: 0.5,
+  "& .rating-figures": {
+    width: FIGURES_PX,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-end",
+    justifyContent: "center",
+  },
+  // A mark stands just left of its figure, in the figure's own line.
+  "& .rating-value-line": { display: "flex", alignItems: "baseline", gap: 0.5, flexShrink: 0 },
+  "& .rating-change": {
+    color: "primary.main",
+    fontSize: textSize("caption"),
+    fontWeight: "fontWeightBold",
+    whiteSpace: "nowrap",
+  },
   "& .rating-value": { typography: "figure" },
   "& .rating-meta": { color: "text.secondary", fontSize: textSize("caption"), lineHeight: 1.35 },
 } as const;
@@ -44,6 +59,8 @@ export interface RatedListProps {
   readonly i18n: Translator;
   /** Four side by side, as Rating's snapshot is wide; a page lists one under another. */
   readonly columns?: 1 | 4;
+  /** How each chart moved from the record before, by its key; none for a record with none. */
+  readonly changes?: ReadonlyMap<string, ChartChange> | undefined;
   /** What a press on a chart's row opens; none leaves the rows to be read. */
   readonly onOpen?: ((chart: ChartRating) => void) | undefined;
 }
@@ -59,8 +76,13 @@ export function RatedList({
   formats,
   i18n,
   columns = 1,
+  changes,
   onOpen,
 }: RatedListProps) {
+  const markOf = (chart: ChartRating) => {
+    const change = changes?.get(chartKey(chart));
+    return change === undefined ? null : moveWords(change, formats, i18n.t);
+  };
   return (
     charts.length > 0 && (
       <Box component="section" aria-labelledby={`${id}-heading`}>
@@ -76,6 +98,7 @@ export function RatedList({
                   key={chartKey(chart)}
                   chart={chart}
                   score={score}
+                  mark={markOf(chart)}
                   catalogue={catalogue}
                   lane={lane}
                   order={index}
@@ -92,10 +115,22 @@ export function RatedList({
   );
 }
 
+/** The words a chart's move shows as, or none where it did not move. */
+function moveWords(change: ChartChange, formats: RatingFormats, t: Translator["t"]): string | null {
+  if (change.kind === "cameIn") {
+    return t("rating.cameIn");
+  }
+  if (change.kind === "wentOut") {
+    return t("rating.wentOut");
+  }
+  return changeWords(formats, change.by);
+}
+
 /** A rated chart: its rating, constant and accuracy, then its row; a press opens its details. */
 function RatedRow({
   chart,
   score,
+  mark,
   catalogue,
   lane,
   order,
@@ -105,6 +140,8 @@ function RatedRow({
 }: {
   readonly chart: ChartRating;
   readonly score: ScoreView;
+  /** The words of its move from the record before; none where it did not move. */
+  readonly mark: string | null;
   readonly catalogue: SongCatalogue;
   readonly lane: PictureLane;
   readonly order: number;
@@ -129,12 +166,21 @@ function RatedRow({
       data-level={score.level}
       lead={
         <Box component="span" className="rating-lead" sx={LEAD}>
-          <span className="rating-value">{formats.figure.format(chart.figures.rating)}</span>
-          <span className="rating-meta">
-            {t("rating.constant", { value: formats.constant.format(chart.constant) })}
-          </span>
-          <span className="rating-meta">
-            {t("rating.accuracy", { value: formats.figure.format(chart.accuracy * 100) })}
+          <span className="rating-figures">
+            <span className="rating-value-line">
+              {mark !== null && (
+                <span className="rating-change" lang={i18n.locale}>
+                  {mark}
+                </span>
+              )}
+              <span className="rating-value">{formats.figure.format(chart.figures.rating)}</span>
+            </span>
+            <span className="rating-meta">
+              {t("rating.constant", { value: formats.constant.format(chart.constant) })}
+            </span>
+            <span className="rating-meta">
+              {t("rating.accuracy", { value: formats.figure.format(chart.accuracy * 100) })}
+            </span>
           </span>
         </Box>
       }

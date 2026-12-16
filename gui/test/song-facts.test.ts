@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import type { Difficulty } from "@abth/core";
 
-import { bpmText, openingChart } from "../src/songs/song-facts";
+import { bpmText, offeredCharts, openingChart } from "../src/songs/song-facts";
 
 describe("bpmText", () => {
   test.each<[min: number, max: number, wobbles: boolean, text: string]>([
@@ -15,9 +16,40 @@ describe("bpmText", () => {
   });
 });
 
+describe("offeredCharts", () => {
+  const LEVELS = { easy: 3, normal: 5, hard: 6, oni: 7, ura: null };
+
+  test("offers the song list's charts, easiest first, with their stars", () => {
+    expect(offeredCharts(LEVELS, [])).toEqual([
+      { difficulty: "easy", stars: 3 },
+      { difficulty: "normal", stars: 5 },
+      { difficulty: "hard", stars: 6 },
+      { difficulty: "oni", stars: 7 },
+    ]);
+  });
+
+  test("offers a played chart the list lacks in its place, with no stars", () => {
+    expect(offeredCharts(LEVELS, ["oni", "ura"]).map(({ difficulty }) => difficulty)).toEqual([
+      "easy",
+      "normal",
+      "hard",
+      "oni",
+      "ura",
+    ]);
+    expect(offeredCharts(LEVELS, ["ura"]).at(-1)).toEqual({ difficulty: "ura", stars: null });
+  });
+
+  test("offers only the played charts of a song the list does not have", () => {
+    expect(offeredCharts(null, ["ura", "hard"])).toEqual([
+      { difficulty: "hard", stars: null },
+      { difficulty: "ura", stars: null },
+    ]);
+  });
+});
+
 describe("openingChart", () => {
-  const WITH_INNER = { easy: 3, normal: 5, hard: 6, oni: 7, ura: 8 };
-  const NO_INNER = { ...WITH_INNER, ura: null };
+  const WITH_INNER: readonly Difficulty[] = ["easy", "normal", "hard", "oni", "ura"];
+  const NO_INNER = WITH_INNER.filter((difficulty) => difficulty !== "ura");
 
   test("opens on the inner chart for Extreme when the song has one", () => {
     expect(openingChart(WITH_INNER, "oni")).toBe("ura");
@@ -33,12 +65,11 @@ describe("openingChart", () => {
   });
 
   test("opens on the hardest chart a song has when it lacks the one shown first", () => {
-    expect(openingChart({ ...NO_INNER, hard: null }, "hard")).toBe("oni");
+    expect(openingChart(["easy", "normal", "oni"], "hard")).toBe("oni");
   });
 
   test("opens on none for a song with no charts", () => {
-    const none = { easy: null, normal: null, hard: null, oni: null, ura: null };
-    expect(openingChart(none, "oni")).toBeNull();
+    expect(openingChart([], "oni")).toBeNull();
   });
 
   test("opens on the chart asked for, Extreme too where the song has an inner one", () => {

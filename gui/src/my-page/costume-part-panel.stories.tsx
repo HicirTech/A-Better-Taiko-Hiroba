@@ -7,7 +7,7 @@ import { STORY_LANE } from "../story-kit/story-pictures";
 import { WideWindow } from "../story-kit/wide-window";
 import { PartPanel, type PartPanelProps } from "./costume-part-panel";
 
-type Args = Pick<PartPanelProps, "part" | "held" | "onPickColour" | "onPickItem">;
+type Args = Pick<PartPanelProps, "part" | "held" | "kept" | "onPickColour" | "onPickItem">;
 
 const meta = {
   title: "Fields/PartPanel",
@@ -26,7 +26,7 @@ const meta = {
       )}
     </WideWindow>
   ),
-  args: { part: "costume3", held: false, onPickColour: fn(), onPickItem: fn() },
+  args: { part: "costume3", held: false, kept: false, onPickColour: fn(), onPickItem: fn() },
   argTypes: {
     part: {
       control: "select",

@@ -1,5 +1,5 @@
 // The song lists, which need no window, so the main process and the Android shell share them.
-export { ABTH_CDN_URL, cdnChartPath, cdnDensityPath } from "./abth-cdn";
+export { ABTH_CDN_URL, cdnChartPath, cdnDensityPath, cdnV1SupplementPath } from "./abth-cdn";
 export {
   CHART_PICTURE_HOSTS,
   CHINESE_NAMES_URL,

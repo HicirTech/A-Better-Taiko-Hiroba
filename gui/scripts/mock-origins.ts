@@ -65,6 +65,10 @@ export function mockOrigins(address: MockAddress) {
   const refusingHost = `refuses.${ip}.sslip.io:${idpPort}`;
   return {
     ...address,
+    /** The stand-in's names, for a hosts file: the public DNS is not asked for them then. */
+    hostNames: ["hiroba", "id", "auth.id", "img", "refuses", "offsite"].map(
+      (name) => `${name}.${ip}.sslip.io`,
+    ),
     hirobaHostName,
     idpHostName,
     hiroba,

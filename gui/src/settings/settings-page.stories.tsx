@@ -7,6 +7,10 @@ import type { SortChoice } from "../shared/scores/score-order";
 import { DEFAULT_STARTING_SORT } from "../shared/scores/starting-sort";
 import { DEFAULT_CHART_SOURCE } from "../shared/song-catalogue/chart-source";
 import { DEFAULT_SHOWN } from "../shared/song-catalogue/shown-difficulty";
+import {
+  DEFAULT_DAY_START,
+  DEFAULT_TODAYS_CHANGE,
+} from "../shared/todays-change/todays-change-choices";
 import { appearanceOf, i18nOf, localeOf, type StoryGlobals } from "../story-kit/env";
 import { STORY_PROFILE } from "../story-kit/profile";
 import { AppearanceSection } from "./appearance-section";
@@ -24,6 +28,8 @@ function Page({ account, globals }: Args & { readonly globals: StoryGlobals }) {
   const [sort, setSort] = useState<SortChoice>(DEFAULT_STARTING_SORT);
   const [rating, setRating] = useState<RatingSystem>(DEFAULT_STARTING_RATING);
   const [source, setSource] = useState(DEFAULT_CHART_SOURCE);
+  const [changeShown, setChangeShown] = useState(DEFAULT_TODAYS_CHANGE);
+  const [dayStart, setDayStart] = useState(DEFAULT_DAY_START);
   return (
     <SettingsPage
       i18n={i18n}
@@ -45,6 +51,10 @@ function Page({ account, globals }: Args & { readonly globals: StoryGlobals }) {
       onStartingRating={setRating}
       chartSource={source}
       onChartSource={setSource}
+      todaysChangeShown={changeShown}
+      onTodaysChangeShown={setChangeShown}
+      dayStart={dayStart}
+      onDayStart={setDayStart}
       updates={{
         version: "0.5.1",
         check: "idle",

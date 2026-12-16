@@ -613,7 +613,7 @@ describe("createCapacitorPort's pictures", () => {
     };
   }
 
-  test("asks for the My Don off Hiroba once, keeps it across launches, and anew after Read again", async () => {
+  test("asks for the My Don off Hiroba, and anew after each read of my page, a launch's first too", async () => {
     const { wear, launch } = myDonOnMyPage();
     const first = await launch();
     const read = await first.readProfile();
@@ -628,15 +628,20 @@ describe("createCapacitorPort's pictures", () => {
     expect(after).not.toEqual(before);
     expect(await first.readPicture(MY_DON)).toEqual(after);
 
+    // Changed at the arcade before the app opens again.
+    wear([12, 12, 7, 0, 0, 68, 0, 0]);
     const relaunched = await launch();
     await relaunched.readProfile();
-    expect(await relaunched.readPicture(MY_DON)).toEqual(after);
+    const atLaunch = await relaunched.readPicture(MY_DON);
+    expect(atLaunch.ok && [atLaunch.value.width, atLaunch.value.height]).toEqual([290, 290]);
+    expect(atLaunch).not.toEqual(after);
     expect(native.httpRequests.map(({ url }) => url)).toEqual([
       `${HIROBA}/mypage_top.php`,
       PORTRAIT,
       `${HIROBA}/mypage_top.php`,
       PORTRAIT,
       `${HIROBA}/mypage_top.php`,
+      PORTRAIT,
     ]);
     expect(native.httpRequests[1]?.headers).toMatchObject({ Referer: `${HIROBA}/` });
     expect(native.httpRequests[1]?.headers).not.toHaveProperty("Cookie");

@@ -15,6 +15,9 @@ const SKILLS: readonly (readonly [PlainMessageKey, number])[] = [
   ["rating.figure.complex", 6.8],
 ];
 
+/** How far each skill moved since the record before: some up, one down, one not at all. */
+const MOVED: readonly number[] = [0.4, 0.15, 0, -0.35, 0.6, 0.05];
+
 const meta = {
   title: "Stats/RatingRadar",
   tags: ["rating"],
@@ -36,3 +39,24 @@ type Story = StoryObj<typeof meta>;
 
 /** The player's skills, each a spoke of the radar, its value at the spoke's end. */
 export const Skills: Story = {};
+
+/** Over the shape of the record before, each skill's change under its value. */
+export const AgainstAnEarlierShape: Story = {
+  render: (_args, { globals }) => {
+    const i18n = i18nOf(globals);
+    const signed = new Intl.NumberFormat(i18n.locale, { signDisplay: "exceptZero" });
+    return (
+      <Box sx={{ maxWidth: 360 }}>
+        <RatingRadar
+          figures={SKILLS.map(([name, value]) => ({ name: i18n.t(name), value }))}
+          format={(value) => i18n.number(value)}
+          before={SKILLS.map(([name, value], place) => ({
+            name: i18n.t(name),
+            value: value - (MOVED[place] ?? 0),
+          }))}
+          change={(by) => (by === 0 ? null : signed.format(by))}
+        />
+      </Box>
+    );
+  },
+};

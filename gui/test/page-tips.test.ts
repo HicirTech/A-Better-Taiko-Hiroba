@@ -30,6 +30,8 @@ describe("dueTips", () => {
       "overview.readAgain",
       "overview.songSearch",
       "overview.share",
+      "overview.todaysChange",
+      "overview.shareOverTime",
     ]);
     expect(idsOf(dueTips("overview", COMPUTER, new Set()))).toEqual([
       "app.readAgainKeys",
@@ -38,7 +40,17 @@ describe("dueTips", () => {
       "overview.readAgain",
       "overview.songSearch",
       "overview.share",
+      "overview.todaysChange",
+      "overview.shareOverTime",
     ]);
+  });
+
+  test("tells what the shared picture draws over time after the older share tip, at the button", () => {
+    expect(dueTips("overview", PHONE, new Set(["app.menuSwipe", "app.scan"])).at(-1)).toEqual({
+      id: "overview.shareOverTime",
+      at: ["#overview-share"],
+      words: "tips.overview.shareOverTime",
+    });
   });
 
   test("tells the navigation's tips on the Overview alone, once", () => {

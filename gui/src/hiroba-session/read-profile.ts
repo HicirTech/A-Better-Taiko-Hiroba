@@ -75,7 +75,7 @@ export async function readOwnProfile(
   return ok({
     view: profileView(parsed.value, dan),
     taikoNo: parsed.value.taikoNo,
-    pictures: pictureSourcesOf(parsed.value, endpoints),
+    pictures: pictureSourcesOf(parsed.value, endpoints, dan),
   });
 }
 

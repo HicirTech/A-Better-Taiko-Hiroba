@@ -24,6 +24,7 @@ const picture = (
     <ChartPicture
       url={FIRST_PICTURE}
       label={i18n.t("details.picture", { difficulty: i18n.t("difficulty.oni"), n: 1, count: 1 })}
+      name="abth-chart-1001-oni-1"
       port={port}
       i18n={i18n}
       onOpen={args.onOpen}

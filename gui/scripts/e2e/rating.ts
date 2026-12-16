@@ -66,10 +66,11 @@ async function rating(ctx: Ctx) {
     page.evaluate<number[]>(
       `[...document.querySelectorAll("#${list} .rating-value")].map((cell) => Number(cell.textContent))`,
     );
+  // Each skill reads as its name, its value, and its change since the record before where it moved.
   const radarNames = async () =>
     ((await attribute("#rating-radar", "aria-label")) ?? "")
       .split(", ")
-      .map((part) => part.replace(/ [\d.]+$/, ""));
+      .map((part) => part.replace(/ [\d.]+( [+-][\d.]+)?$/, ""));
   const shows = async (system: string) =>
     (await attribute(`#rating-system-${system}`, "aria-pressed")) === "true";
   const totalShown = () =>
@@ -102,13 +103,14 @@ async function rating(ctx: Ctx) {
   await click("#rating-best .song-open");
   const opened = await waitFor(
     "the score's details",
-    async () => (await exists("#score-details-title")) || undefined,
+    async () => (await exists("#song-details-title")) || undefined,
   );
+  const onTheScores = (await attribute("#song-details-tab-scores", "aria-selected")) === "true";
   await press("Escape");
   await waitFor("the details shut", async () =>
-    (await exists("#score-details")) ? undefined : true,
+    (await exists("#song-details")) ? undefined : true,
   );
-  results.ratingRowOpensItsScoreDetails = opened === true;
+  results.ratingRowOpensItsScoreDetails = opened === true && onTheScores;
 
   // Read again reads the scores, after Hiroba's refresh, and the rating data again.
   const refreshes = await refreshHits();

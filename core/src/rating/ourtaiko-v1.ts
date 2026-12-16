@@ -144,6 +144,16 @@ export function rateOurTaikoV1(scores: readonly RatedScore[], data: OurTaikoV1Da
 
 const xOf = (constant: number): number => X_OF_CONSTANT.get(constant) ?? LOWEST_X;
 
+/** Whether the chart was measured beyond its constant: a new one's constant comes first. */
+const hasRadar = (chart: OurTaikoV1Chart): boolean =>
+  [
+    chart.composite,
+    chart.averageDensity,
+    chart.instantDensity,
+    chart.separation,
+    chart.tempoChange,
+  ].some((measure) => measure > 0);
+
 /** What a play of the chart at an accuracy from 0.75 to 1 rates in V1. */
 export const ratingAtV1 = (chart: OurTaikoV1Chart, accuracy: number): number =>
   blend(xOf(chart.constant), curvedAccuracy(accuracy));
@@ -158,7 +168,10 @@ function rateChart(score: RatedScore, chart: OurTaikoV1Chart): ChartRating | nul
   const x = xOf(chart.constant);
   const y = curvedAccuracy(accuracy);
   const rating = ratingAtV1(chart, accuracy);
-  const skill = (raw: number) => Math.sqrt((rating * raw * SCALE_TOP) / 100);
+  // With no radar these skills are unknown, not zero.
+  const measured = hasRadar(chart);
+  const skill = (raw: number) =>
+    measured ? Math.sqrt((rating * raw * SCALE_TOP) / 100) : Number.NaN;
   // A chart measured with no density has no stamina or speed: its formula divides by zero.
   const skills = Object.entries({
     power: Math.sqrt(rating * x),

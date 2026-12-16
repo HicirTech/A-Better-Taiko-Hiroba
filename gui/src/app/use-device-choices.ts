@@ -6,6 +6,12 @@ import {
   keepShownDifficulty,
   keptShownDifficulty,
 } from "../shared/song-catalogue/shown-difficulty";
+import {
+  keepDayStart,
+  keepTodaysChange,
+  keptDayStart,
+  keptTodaysChange,
+} from "../shared/todays-change/todays-change-choices";
 import { useKeptChoice } from "./use-kept-choice";
 
 /** Settings' choices, read as the window opens and kept again as each one changes. */
@@ -17,6 +23,11 @@ export function useDeviceChoices(): DeviceChoices {
   const [startingSort, onStartingSort] = useKeptChoice(keptStartingSort, keepStartingSort);
   const [startingRating, onStartingRating] = useKeptChoice(keptStartingRating, keepStartingRating);
   const [chartSource, onChartSource] = useKeptChoice(keptChartSource, keepChartSource);
+  const [todaysChangeShown, onTodaysChangeShown] = useKeptChoice(
+    keptTodaysChange,
+    keepTodaysChange,
+  );
+  const [dayStart, onDayStart] = useKeptChoice(keptDayStart, keepDayStart);
   return {
     shownDifficulty,
     onShownDifficulty,
@@ -26,5 +37,9 @@ export function useDeviceChoices(): DeviceChoices {
     onStartingRating,
     chartSource,
     onChartSource,
+    todaysChangeShown,
+    onTodaysChangeShown,
+    dayStart,
+    onDayStart,
   };
 }

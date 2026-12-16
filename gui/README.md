@@ -290,9 +290,12 @@ turns off Android backup and device transfer for all of its data, so none of it 
 that way.
 
 **The profile last read.** Each good read of your page is kept beside the session, until the
-session ends, so that a launch that cannot read Hiroba opens on your profile as last read. It is
-`kept-profile.json` in the data folder on the desktop, and `abth.keptProfile` in the page's own
-storage on Android and iOS. It keeps nothing of the どんメダル.
+session ends, so that a launch opens at once on your profile as last read while Hiroba is read again
+in the background, and stays on it when Hiroba cannot be read. It is `kept-profile.json` in the data
+folder on the desktop, and `abth.keptProfile` in the page's own storage on Android and iOS. It keeps
+nothing of the どんメダル. The last reads of the costume editor, the favourites and the game settings
+are kept the same way, in the page's own storage (`abth.keptCostume`, `abth.keptFavorites`,
+`abth.keptGameSettings`), and shown, not edited, until their pages are read again.
 
 ### Pictures
 
@@ -334,6 +337,7 @@ them by hand, delete the `pictures` folder, or clear the Android app's data.
 | Rating history | `rating-history.json` | `abth-rating-history` |
 | Costume history | `costume-history.json` | `abth-costume-history` |
 | Favourites folder history | `folder-history.json` | `abth-folder-history` |
+| Crowns and score ranks as my page counted them lately | `my-page-counts.json` | `abth-my-page-counts` |
 | What the pipelines did | `pipelines` | `abth-pipelines` |
 | Note densities | `densities` | `abth-densities` |
 | Charts drawn on the device | `drawn-charts` | `abth-drawn-charts` |
@@ -352,9 +356,10 @@ Data that does not read is never written over: a save first keeps it aside, as
 The page's own storage (`localStorage`) holds, on both platforms:
 
 - the settings: `abth.locale`, `abth.theme`, `abth.themeMode`, `abth.shownDifficulty`,
-  `abth.scoresSort`, `abth.chartSource` and `abth.ratingSystem`;
-- the page last shown, `abth.page`, the song searches, `abth.songSearches`, and the tips seen,
-  `abth.tipsSeen`;
+  `abth.scoresSort`, `abth.chartSource`, `abth.ratingSystem`, `abth.todaysChange` and
+  `abth.dayStart`;
+- the page last shown, `abth.page`, the song's details left open over it, `abth.openDetails`, the
+  song searches, `abth.songSearches`, and the tips seen, `abth.tipsSeen`;
 - the favourite sets, `abth.favoriteSets`, with sets that do not read kept aside in
   `abth.favoriteSets.unreadable`;
 - when updates were last checked and told, `abth.update.checkedAt` and `abth.update.shown`;

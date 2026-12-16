@@ -7,7 +7,7 @@ export {
   type OurTaikoV1Data,
   rateOurTaikoV1,
 } from "./ourtaiko-v1";
-export { parseOurTaikoV1Data } from "./ourtaiko-v1-data";
+export { parseOurTaikoV1Data, withV1Supplement } from "./ourtaiko-v1-data";
 export {
   OURTAIKO_V2_FIGURES,
   type OurTaikoV2Chart,
@@ -15,6 +15,7 @@ export {
   rateOurTaikoV2,
 } from "./ourtaiko-v2";
 export { parseOurTaikoV2Data } from "./ourtaiko-v2-data";
+export { type ChartChange, type RatingChanges, ratingChanges } from "./rating-changes";
 export { parseRatingData, type RatingData, ratePlayer } from "./rating-data";
 export {
   MAX_RATING_SNAPSHOTS,
@@ -24,6 +25,7 @@ export {
   type RatingHistory,
   type RatingSnapshot,
   readStoredRatingHistory,
+  scoreBefore,
   snapshotOf,
   withSnapshot,
 } from "./rating-history";
