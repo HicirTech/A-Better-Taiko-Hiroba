@@ -1,33 +1,45 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "notes": {
     "en": [
-      "A Game settings page, after Favourites, changes what Hiroba's own settings page holds: your region and who sees your profile, the score panel and Dan-i, the default play options such as speed, song skip, note position, voice and drum sound, song select, and choosing by difficulty; Sync to Hiroba sends the changes in one go and reads them back, as on every other page",
-      "Know yourself suggests charts to play next in three cards of up to 30 each: A little harder, charts not yet cleared just above your level; Scores in comfort, charts nearly counting in your rating; and For the joy of it, at the tempo and density you play most, charts never played among them unless you untick them. They follow your default rating, are worked out on the device from the scores it keeps and ask Hiroba for nothing, and a card's charts can go to a set",
-      "When Hiroba cannot be reached, the app opens on your profile as last read, saying so and when, and the other pages show what the device keeps; that profile is put away once Hiroba answers again, and deleted when you sign out",
-      "Inside, the app's code was put in order, so that a new feature touches fewer files; nothing you see changes because of it",
-      "Fixes: a read of the scores no longer stops at a song Hiroba has taken off its lists, whose played charts stay in Scores, Rating and Know yourself marked Removed, asking Hiroba nothing; and on Android the cookies of a costume preview are now saved, as after every other call to Hiroba"
+      "The Overview's score panel shows in yellow, over each crown and score rank count, what today added to it or took from it, and so does the picture you share; a day starts at 8:00, and Settings' new Overview section changes the hour or hides the change",
+      "Once your scores have changed on two days or more, the picture you share from the Overview also draws your crowns and score ranks over the last 30 days",
+      "Rating looks back: slide under your rating over time to any record kept, and see the rating, the six skills and the charts as they stood, with what changed since the record before; a chart new to its list is marked New, one that left the 20 that count Out, and the others by how far their rating moved. The picture you share shows the newest record's changes",
+      "The V1 rating now counts the Extreme and Extreme (Ura) charts OurTaiko has yet to publish: ABTH CDN fills them in with FumenDB's constants, by its operator's leave, so your V1 rating may move once though you played nothing new",
+      "A song's details and your scores on it are one view now, turned between Song details and Scores at its foot, or by a sideways swipe on a touch screen. A chart's picture opened full screen can be saved as well: long-press it to save or share it, or right-click it on a computer to save it",
+      "When the app opens again, it shows the page you left at once, and the song's details you had open, from what your device keeps, while Hiroba is read again in the background; a page that changes Hiroba can be looked at meanwhile, and edited once it has been read",
+      "On Android the app now fills the whole screen, and the theme's background reaches under the status bar, where Hiroba's theme used to leave a white strip",
+      "Fixes: your name plate is fetched again after a new dan, and your My Don each time the app opens, for a costume changed at the arcade; Scores keeps its search, filters and sort through Read again; and what a read of your scores said, such as that no chart was played since the last, stays until you open another page"
     ],
     "ja": [
-      "お気に入りの次に「ゲーム設定」ページができました。国・地域とプロフィールの公開先、成績パネルと段位、はやさ・演奏スキップ・音符位置調整・ボイス・音色などのデフォルト演奏オプション、選曲、「むずかしさからえらぶ」と、ひろばの設定ページの内容を変えられます。ほかのページと同じく「ひろばに同期」でまとめて送り、読み込み直して確かめます",
-      "自分を知るで、次に遊ぶ譜面を 3 つのカードで最大 30 譜面ずつ提案します。「少し上の譜面」はまだクリアしていない、レベルを少し上回る譜面、「無理なくスコアアップ」はもう少しでレーティング対象に入る譜面、「気ままに楽しむ」はよく遊ぶテンポと密度に近い譜面で、チェックを外さない限り未プレイの譜面も入ります。最初のレーティングに沿って、端末に残したスコアから端末上で選ぶので、ひろばへの読み込みは増えません。カードの譜面はセットに追加できます",
-      "ひろばにつながらないときは、前回読み込んだプロフィールで開き、そのことと読み込んだ日時を表示します。ほかのページは端末に残っている内容を表示します。このプロフィールは、ひろばが応答すると表示をやめ、ログアウトすると削除します",
-      "アプリのコードを内部で整理し、新しい機能で変えるファイルが少なくて済むようにしました。見た目や動きは変わりません",
-      "修正：ひろばの一覧から消えた曲でスコアの読み込みが止まらなくなりました。その曲の遊んだ譜面はスコアデータ、レーティング、自分を知るに「配信終了」と示して残り、ひろばには何も問い合わせません。Android では、きせかえのプレビューのあとも、ほかの読み込みと同じく Cookie を保存します"
+      "概要のスコアパネルで、王冠とスコアランクの数の上に、今日の増減を黄色で表示します。共有する画像にも入ります。一日は 8:00 に始まり、設定に新しくできた「概要」で、時刻を変えたり、増減を隠したりできます",
+      "スコアの変化が 2 日分以上たまると、概要から共有する画像に、ここ 30 日の王冠とスコアランクの推移も描きます",
+      "レーティングで、以前の記録を振り返れます。「レーティングの推移」の下のスライダーで記録を選ぶと、そのときのレーティング、6 つの能力、譜面を、一つ前の記録からの変化と一緒に表示します。新しく入った譜面には「新規」、対象の 20 曲から外れた譜面には「対象外」、ほかの譜面にはレーティングの増減が付きます。共有する画像には、最新の記録の変化が入ります",
+      "V1 レーティングで、OurTaiko 未収録の「おに」と「おに裏」の譜面も計算するようになりました。譜面とかデータベースの定数を、運営者の許可を得て ABTH CDN から読み込みます。このため、新しくプレイしていなくても、V1 レーティングが一度変わることがあります",
+      "曲の詳細とその曲のスコアが 1 つの画面になりました。下の「曲の詳細」と「スコアデータ」で切り替え、タッチ画面では左右のスワイプでも切り替えられます。全画面で開いた譜面の画像も、長押しで保存や共有、パソコンでは右クリックで保存ができるようになりました",
+      "アプリを開き直すと、前に見ていたページと、開いていた曲の詳細を、端末に残っている内容ですぐに表示し、その間にバックグラウンドでひろばを読み込み直します。ひろばの内容を変えるページは、読み込みが終わるまでは見るだけで、終わると編集できます",
+      "Android では、アプリが画面全体に広がり、ステータスバーの背景もテーマの色になりました。ひろばのテーマで残っていた白い帯はなくなりました",
+      "修正：段位が変わるとネームプレートを、アプリを開くたびにマイどんを読み込み直すので、ゲームセンターで着替えたあとも新しい姿が表示されます。スコアデータの検索、絞り込み、並べ替えは、「再読み込み」をしてもそのまま残ります。前回からあそんだ曲が増えていないなど、スコアの読み込みの結果は、別のページを開くまで表示したままになります"
     ],
     "zh-Hans": [
-      "新增「游戏设定」页面，位于「收藏」之后，可以修改广场设定页面里的内容：国家／地区和个人资料公开对象、成绩面板与段位、速度、演奏跳过、音符位置调整、语音、音色等默认演奏选项、选歌，以及按难度选歌；和其他页面一样，按「同步到广场」一次发送全部修改，再读回确认",
-      "自我认知用三张卡片推荐接下来玩的谱面，每张卡片最多 30 个谱面：「稍难一点」是还没通关、比你的水平稍高的谱面，「轻松提分」是差一点就能计入 Rating 的谱面，「纯粹享受」是接近你最常玩的速度和烈度的谱面，除非取消勾选，也包括没玩过的谱面。推荐按默认 Rating、在设备上根据保存的成绩算出，不会向广场请求任何内容；每张卡片的谱面都可以加入套装",
-      "连不上广场时，应用会打开上次读到的个人资料，并注明这一点和读取时间；其他页面显示设备上保存的内容。广场恢复响应后就不再显示这份资料，退出登录时会把它删除",
-      "应用的代码在内部做了一次整理，以后加新功能要改的文件更少；你看到的界面和功能都不会因此改变",
-      "修复：读取成绩不会再卡在广场已不再列出的歌曲上；这些歌玩过的谱面会保留在成绩、Rating 和自我认知中，标为「已移除」，也不会为它们向广场请求任何内容。Android 上，换装预览之后也会像其他请求一样保存 Cookie"
+      "概览的成绩面板会在每个王冠和成绩排名的数字上方，用黄色标出今天的增减，分享的图片里也有；一天从 8:00 开始，在设置新增的「概览」一节里可以改时间，也可以隐藏增减",
+      "成绩在两天或更多天里有过变化后，从概览分享的图片还会画出最近 30 天王冠和成绩排名的变化",
+      "Rating 可以回看了：拖动「Rating 变化」下面的滑条，选任意一次保留的记录，就能看到当时的 Rating、六项能力和谱面，以及它们比前一次记录的变化；新进列表的谱面标「新上榜」，从计入的 20 首里掉出来的标「跌出」，其他谱面标出 Rating 的增减。分享的图片显示最新一次记录的变化",
+      "V1 Rating 现在也计入 OurTaiko 还没收录的魔王和魔王(里)谱面：定数来自谱面数据库，经运营方许可由 ABTH CDN 提供。所以即使没有新的游玩，你的 V1 Rating 也可能会变动一次",
+      "歌曲详情和你在这首歌上的成绩合成了一个页面，用底部的「歌曲详情」和「成绩」切换，触屏上也可以左右滑动。全屏打开的谱面图也能保存了：长按可以保存或分享，电脑上按右键可以保存",
+      "重新打开应用时，会立即用设备上保存的内容显示你离开时的页面，以及当时打开的歌曲详情，同时在后台重新读取广场；会修改广场内容的页面这时可以先看，读取完就能编辑",
+      "Android 上应用现在铺满整个屏幕，状态栏的背景也跟随主题；使用广场主题时，那里不再留下一条白边",
+      "修复：段位变化后会重新读取名牌，每次打开应用会重新读取小咚，在机台上换的服装也能显示出来；在成绩页按「重新读取」后，搜索、筛选和排序都会保留；读取成绩后的提示，例如没有新的游玩记录，会一直留到你打开别的页面"
     ],
     "zh-Hant": [
-      "新增「遊戲設定」頁面，位於「收藏」之後，可以修改廣場設定頁面裏的內容：國家／地區和個人資料公開對象、成績面板與段位、速度、演奏跳過、音符位置調整、語音、音色等預設演奏選項、選歌，以及按難度選歌；和其他頁面一樣，按「同步到廣場」一次送出全部修改，再讀回確認",
-      "自我認知用三張卡片推薦接下來玩的譜面，每張卡片最多 30 個譜面：「稍難一點」是還沒通關、比你的水平稍高的譜面，「輕鬆提分」是差一點就能計入 Rating 的譜面，「純粹享受」是接近你最常玩的速度和烈度的譜面，除非取消勾選，也包括沒玩過的譜面。推薦按預設 Rating、在裝置上根據儲存的成績算出，不會向廣場發出任何請求；每張卡片的譜面都可以加入套裝",
-      "連不上廣場時，應用程式會開啟上次讀到的個人資料，並註明這一點和讀取時間；其他頁面顯示裝置上儲存的內容。廣場恢復回應後就不再顯示這份資料，登出時會把它刪除",
-      "應用程式內部做了一次整理，以後加新功能要改的檔案更少；你看到的介面和功能都不會因此改變",
-      "修正：讀取成績不會再卡在廣場已不再列出的歌曲上；這些歌玩過的譜面會保留在成績、Rating 和自我認知中，標為「已移除」，也不會為它們向廣場發出任何請求。Android 上，換裝預覽之後也會像其他請求一樣儲存 Cookie"
+      "概覽的成績面板會在每個王冠和成績排名的數字上方，用黃色標出今日的增減，分享的圖片裏也有；一天由 8:00 開始，在設定新增的「概覽」一節裏可以更改時間，也可以隱藏增減",
+      "成績在兩天或更多日子有過變化後，從概覽分享的圖片還會畫出最近 30 天王冠和成績排名的變化",
+      "Rating 可以回看了：拖動「Rating 變化」下面的滑桿，選任何一次保留的記錄，就能看到當時的 Rating、六項能力和譜面，以及它們比前一次記錄的變化；新進列表的譜面標「新上榜」，從計入的 20 首裏跌出來的標「跌出」，其他譜面標出 Rating 的增減。分享的圖片顯示最新一次記錄的變化",
+      "V1 Rating 現在也計入 OurTaiko 未收錄的魔王和魔王(裏)譜面：定數來自譜面資料庫，由 ABTH CDN 在營運者許可下提供。所以即使沒有新的遊玩，你的 V1 Rating 也可能會變動一次",
+      "歌曲詳情和你在這首歌上的成績合成了一個頁面，用底部的「歌曲詳情」和「成績」切換，觸控螢幕上也可以左右滑動。全螢幕開啟的譜面圖也能儲存了：長按可以儲存或分享，電腦上按右鍵可以儲存",
+      "重新開啟應用程式時，會立即用裝置上儲存的內容顯示你離開時的頁面，以及當時開啟的歌曲詳情，同時在背景重新讀取廣場；會修改廣場內容的頁面這時可以先看，讀取完就能編輯",
+      "Android 上應用程式現在鋪滿整個螢幕，狀態列的背景也跟隨主題；使用廣場主題時，那裏不再留下一條白邊",
+      "修正：段位變化後會重新讀取名牌，每次開啟應用程式會重新讀取小咚，在機台上換的服裝也能顯示出來；在成績頁按「重新讀取」後，搜尋、篩選和排序都會保留；讀取成績後的提示，例如沒有新的遊玩記錄，會一直留到你開啟別的頁面"
     ]
   }
 }
