@@ -1,19 +1,14 @@
 import { fold } from "@abth/core";
 import type { Translator } from "@abth/i18n";
 import { Stack, Typography } from "@mui/material";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useMemo } from "react";
 import type { PictureLane } from "../pictures/picture-lane";
 import {
   type ListedScore,
   listedOf,
   matchesScore,
   matchesSearch,
-  type ScoreFilter,
-  type ScoreSort,
-  type SortChoice,
-  sortOf,
   sortScores,
-  startingFilter,
 } from "../shared/scores/score-order";
 import type { ScoresState } from "../shared/scores/use-scores";
 import type { ScoresStop, ScoreView } from "../shared/session-port";
@@ -23,7 +18,6 @@ import {
   GENRE_LABEL,
   LEVEL_DIFFICULTY,
 } from "../shared/song-catalogue/genre-look";
-import type { ShownDifficulty } from "../shared/song-catalogue/shown-difficulty";
 import type { SongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
 import { PLAY_ROW_PX, PlayRow } from "../songs/play-row";
 import { useRemovedNote } from "../songs/removed-song";
@@ -41,6 +35,7 @@ import { SearchField } from "../ui/search-field";
 import { StatusNote } from "../ui/status-note";
 import { AddToSetDialog } from "./add-to-set-dialog";
 import { ScoreFilters } from "./score-filters";
+import type { ScoresLook } from "./use-scores-look";
 
 const chartOf = ({ songNo, level }: ScoreView) => `${songNo}/${level}`;
 const listedChart = (listed: ListedScore) => chartOf(listed.score);
@@ -51,8 +46,7 @@ export function ScoresPage({
   catalogue,
   lane,
   keptSets,
-  shownDifficulty,
-  startingSort,
+  look,
   songDetails,
   touchFirst,
   wide,
@@ -67,10 +61,7 @@ export function ScoresPage({
   readonly lane: PictureLane;
   /** The sets kept on this device, which a chart's song can go into. */
   readonly keptSets: FavoriteSets;
-  /** The difficulty the filter starts on, as Settings chose it. */
-  readonly shownDifficulty: ShownDifficulty;
-  /** The sort the page starts on, as Settings chose it. */
-  readonly startingSort: SortChoice;
+  readonly look: ScoresLook;
   /** A touch screen: a pull reads, and a long press opens a chart's menu. */
   readonly touchFirst: boolean;
   /** The window is wide enough for the side panel. */
@@ -80,10 +71,8 @@ export function ScoresPage({
 }) {
   const { t, number, locale } = i18n;
   const { view, reading, failure } = scores;
-  const [query, setQuery] = useState("");
+  const { query, filter, sort } = look;
   const deferred = useDeferredValue(query);
-  const [filter, setFilter] = useState<ScoreFilter>(() => startingFilter(shownDifficulty));
-  const [sort, setSort] = useState<ScoreSort | null>(() => sortOf(startingSort));
   const details = useSongDetails(catalogue.songs, songDetails.keeping, catalogue.state);
   const toSet = useAddToSet<ListedScore>(keptSets, i18n);
   const { adding } = toSet;
@@ -119,7 +108,7 @@ export function ScoresPage({
             query={query}
             i18n={i18n}
             hint={t("picker.searchHint")}
-            onQuery={setQuery}
+            onQuery={look.search}
           />
         </FrameTop>
       )}
@@ -152,8 +141,8 @@ export function ScoresPage({
             sort={sort}
             lane={lane}
             i18n={i18n}
-            onFilter={(part) => setFilter((now) => ({ ...now, ...part }))}
-            onSort={setSort}
+            onFilter={look.narrow}
+            onSort={look.sortBy}
           />
         )}
         {rows.length > 0 && shown.length === 0 && (

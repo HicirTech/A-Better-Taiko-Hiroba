@@ -11,6 +11,7 @@ import type { NavEntry } from "../navigation/nav-entry";
 import type { Page } from "../navigation/pages";
 import type { PictureLane } from "../pictures/picture-lane";
 import type { SystemLink, SystemShare, SystemToast } from "../platform";
+import type { ScoresLook } from "../scores/use-scores-look";
 import type { ReadStatus } from "../shared/reads/read-run";
 import type { SortChoice } from "../shared/scores/score-order";
 import type { HirobaSessionPort, ReadFailure } from "../shared/session-port";
@@ -83,6 +84,7 @@ export interface PageData extends PageState, DeviceChoices {
   readonly version: string;
   readonly updates: UpdateReminder;
   readonly session: SessionView;
+  readonly scoresLook: ScoresLook;
   readonly editor: CostumeEditor;
   readonly titleEditor: TitleEditor;
   readonly nameEditor: NameEditor;

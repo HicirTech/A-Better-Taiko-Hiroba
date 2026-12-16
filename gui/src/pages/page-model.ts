@@ -4,6 +4,7 @@ import type { PickableReading } from "../favorites/use-pickable-songs";
 import type { NameEditor } from "../name-title/use-name-editor";
 import type { TitleEditor } from "../name-title/use-title-editor";
 import type { RatingDataState } from "../rating/use-rating-data";
+import type { ScoresLook } from "../scores/use-scores-look";
 import type { ScoresState } from "../shared/scores/use-scores";
 import type {
   ListedChartsView,
@@ -62,6 +63,7 @@ export interface PageState {
   /** A write to Hiroba runs, from any editor. */
   readonly writing: boolean;
   readonly scores: ScoresState;
+  readonly scoresLook: Pick<ScoresLook, "reset">;
   readonly listed: ListedChartsView | null;
   readonly ratingData: RatingDataState;
   readonly catalogue: SongCatalogue;

@@ -47,6 +47,7 @@ function pageState(overrides: Record<string, unknown> = {}) {
       step: { name: "ready" },
       dropEdits: call("gameSettings.drop"),
     },
+    scoresLook: { reset: call("scoresLook.reset") },
     keptSets: { reload: call("sets.reload") },
     keptSearches: { reload: call("searches.reload") },
     songSearchOpen: false,
@@ -197,6 +198,7 @@ describe("PAGE_MODELS", () => {
     }
 
     expect(calls).toEqual([
+      "scoresLook.reset",
       "costume.drop",
       "title.drop",
       "name.drop",

@@ -13,6 +13,7 @@ import type { DeviceChoices, PageData } from "../pages/page";
 import { PAGE_REGISTRY } from "../pages/registry";
 import type { PictureLane } from "../pictures/picture-lane";
 import { useRatingData } from "../rating";
+import { useScoresLook } from "../scores/use-scores-look";
 import { useScores } from "../shared/scores/use-scores";
 import type { HirobaSessionPort } from "../shared/session-port";
 import { useFavoriteSets } from "../shared/sets/use-favorite-sets";
@@ -28,6 +29,7 @@ export type PagesData = Pick<
   PageData,
   | "writing"
   | "scores"
+  | "scoresLook"
   | "listed"
   | "ratingData"
   | "catalogue"
@@ -59,16 +61,20 @@ export function usePagesData({
   readonly page: Page;
   readonly session: Session;
   /** Settings' choices the data is read and shown by. */
-  readonly choices: Pick<DeviceChoices, "startingRating" | "todaysChangeShown" | "dayStart">;
+  readonly choices: Pick<
+    DeviceChoices,
+    "shownDifficulty" | "startingSort" | "startingRating" | "todaysChangeShown" | "dayStart"
+  >;
 }): PagesData {
   const { screen, sessionGone, noSession } = session;
-  const { startingRating, todaysChangeShown, dayStart } = choices;
+  const { shownDifficulty, startingSort, startingRating, todaysChangeShown, dayStart } = choices;
   const detailsKeeping = useKeptDetails({ page, noSession });
   const profileShown = screen.name === "profile";
   const pickable = usePickableSongs(port, sessionGone);
   const { forget: forgetPickable } = pickable;
   const scores = useScores(port, sessionGone);
   const { bring: bringScores, forget: forgetScores } = scores;
+  const scoresLook = useScoresLook(shownDifficulty, startingSort);
   const listed = useListedCharts(port, scores.view);
   const ratingData = useRatingData(port, startingRating, scores);
   // The editors live here so what they read from Hiroba is kept across pages; their edits are not.
@@ -157,6 +163,7 @@ export function usePagesData({
   return {
     writing,
     scores,
+    scoresLook,
     listed,
     ratingData,
     catalogue,

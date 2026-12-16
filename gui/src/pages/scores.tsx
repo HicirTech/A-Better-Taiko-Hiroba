@@ -24,6 +24,7 @@ export const SCORES_MODEL: PageModel = {
   namesSongs: true,
   needsSongs: true,
   opens: ({ scores, keptSets }) => [scores.load, keptSets.reload],
+  leaves: ({ scoresLook }) => [scoresLook.reset],
   waits: ({ scores }) => scores.view === null,
   reading: scoresRead,
   readAgain: readScores,
@@ -72,8 +73,7 @@ export const SCORES_PAGE: PageEntry = {
       catalogue={data.catalogue}
       lane={data.lane}
       keptSets={data.keptSets}
-      shownDifficulty={data.shownDifficulty}
-      startingSort={data.startingSort}
+      look={data.scoresLook}
       songDetails={songDetailsOf(data)}
       touchFirst={data.touchFirst}
       wide={data.wide}

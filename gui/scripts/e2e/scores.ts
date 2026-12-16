@@ -33,6 +33,7 @@ const scoresKeys = [
   "hirobaReadsBesideAWalk",
   "recentPlaysKeptAfterSignOut",
   "difficultyFilterTakesSeveral",
+  "filterKeptThroughARead",
   "scoresSortedByScore",
   "settingsSortOpensScoresOnIt",
   "scoresSearchInTheTopBand",
@@ -111,13 +112,6 @@ async function scores(ctx: Ctx) {
   const rowOf = (charted: string) => rowInView("#scores-list", isChart(charted));
   const rowsAre = (count: number) =>
     waitFor(`${count} score rows`, async () => (await shownRows()).length === count || undefined);
-  // A read slow enough for the skeleton draws the page anew, on Settings' difficulty again.
-  const everyRowIs = async (count: number) => {
-    if (await exists("#scores-difficulty .MuiChip-deleteIcon")) {
-      await mousePress("#scores-difficulty .MuiChip-deleteIcon", "left");
-    }
-    await rowsAre(count);
-  };
   // Every read the player asks for starts with Hiroba's own refresh.
   const readAfter = async (ask: () => Promise<unknown>) => {
     const refreshes = await refreshHits();
@@ -193,7 +187,8 @@ async function scores(ctx: Ctx) {
       (await shownRows()).map((row) => row.chart),
       newestFirst,
     );
-  await everyRowIs(shown);
+  await mousePress("#scores-difficulty .MuiChip-deleteIcon", "left");
+  await rowsAre(shown);
   results.firstReadTakesEveryScore =
     (await hitsOn(SCORE_LIST)) === 8 &&
     firstAsked.length === shown &&
@@ -203,7 +198,7 @@ async function scores(ctx: Ctx) {
   await history("replay=5&play=1");
   await readAgain();
   const laterAsked = await takeAsked();
-  await everyRowIs(shown + 1);
+  await rowsAre(shown + 1);
   results.laterReadDetailsWhatWasPlayed =
     same(sorted(laterAsked), sorted([chart(5), chart(shown + 1)])) &&
     (await hitsOn(SCORE_LIST)) === 8 &&
@@ -373,6 +368,17 @@ async function scores(ctx: Ctx) {
     same(sorted((await shownRows()).map((row) => row.chart)), sorted(easyOrNormal)) &&
     (await difficultyChip()) ===
       difficultyNamed(en.t("difficulty.easy"), en.t("difficulty.normal"));
+
+  // Held until its skeleton stands in for the page, a read again gives the page back as it was.
+  await history("hold=1&forget=1");
+  await click("#read-again");
+  await waitFor("the skeleton", async () => (await exists("#page-skeleton")) || undefined);
+  await history("hold=0");
+  await settled();
+  results.filterKeptThroughARead =
+    (await difficultyChip()) ===
+      difficultyNamed(en.t("difficulty.easy"), en.t("difficulty.normal")) &&
+    same(sorted((await shownRows()).map((row) => row.chart)), sorted(easyOrNormal));
   await mousePress("#scores-difficulty .MuiChip-deleteIcon", "left");
   await rowsAre(shown + 2);
 
