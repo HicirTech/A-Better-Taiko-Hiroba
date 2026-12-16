@@ -1,6 +1,7 @@
 import { Box, Drawer } from "@mui/material";
 
 import { NavigationLook } from "../theme/navigation-look";
+import { SAFE_BOTTOM, SAFE_TOP } from "../ui/frame-top";
 import { STILL } from "../ui/window-move";
 import {
   type FootRef,
@@ -29,6 +30,8 @@ export function SidePanel({
             "& .MuiDrawer-paper": {
               width: PANEL_WIDTH_PX,
               boxSizing: "border-box",
+              pt: SAFE_TOP,
+              pb: SAFE_BOTTOM,
               viewTransitionName: STILL.nav,
             },
           }}

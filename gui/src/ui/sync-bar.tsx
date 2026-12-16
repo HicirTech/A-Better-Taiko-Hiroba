@@ -2,7 +2,7 @@ import type { Translator } from "@abth/i18n";
 import { Box, Button, Paper, Skeleton } from "@mui/material";
 import type { ReactNode } from "react";
 
-import { PAGE_BOTTOM_PX, PAGE_HEIGHT } from "./frame-top";
+import { PAGE_BOTTOM, PAGE_HEIGHT, SAFE_BOTTOM } from "./frame-top";
 import { ProgressBar } from "./progress-bar";
 import { publishHeightOf } from "./publish-height";
 
@@ -18,9 +18,12 @@ const BAR_REF = publishHeightOf(BAR_HEIGHT);
 /** The bar's height while a page shows one, else 0: for what must stay clear of it. */
 export const SYNC_BAR_HEIGHT = `var(${BAR_HEIGHT}, 0px)`;
 
+// The bar's height holds the bottom inset; with no bar the inset alone keeps clear.
+const CLEAR_OF_BARS = `max(${SYNC_BAR_HEIGHT}, ${SAFE_BOTTOM})`;
+
 /** Keeps a snackbar's gap at the window's foot, as Material sets it, above the bar. */
 export const ABOVE_SYNC_BAR = {
-  bottom: { xs: `calc(${SYNC_BAR_HEIGHT} + 8px)`, sm: `calc(${SYNC_BAR_HEIGHT} + 24px)` },
+  bottom: { xs: `calc(${CLEAR_OF_BARS} + 8px)`, sm: `calc(${CLEAR_OF_BARS} + 24px)` },
 } as const;
 
 /** A text button in the bar, such as the costume's History: one line, snug on a narrow phone. */
@@ -39,7 +42,7 @@ export const SYNC_BAR_PAGE = {
 const BAR = {
   // Flush with the window's foot: the bar, the page's last child, takes back the frame's bottom
   // room by a negative margin (a Stack's child may not have one).
-  mb: `-${PAGE_BOTTOM_PX}px`,
+  mb: `calc(-1 * ${PAGE_BOTTOM})`,
   // Sticky, not fixed: it takes the column's width and clears the navigation unmeasured.
   position: "sticky",
   bottom: 0,
@@ -47,7 +50,7 @@ const BAR = {
   zIndex: "appBar",
   mt: "auto",
   p: `${BAR_PADDING_PX}px`,
-  pb: `calc(${BAR_PADDING_PX}px + env(safe-area-inset-bottom, 0px))`,
+  pb: `calc(${BAR_PADDING_PX}px + ${SAFE_BOTTOM})`,
   [WHEN_SNUG]: { px: 1 },
 } as const;
 const BUTTONS = {

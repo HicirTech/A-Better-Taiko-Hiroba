@@ -144,7 +144,7 @@ export function LargeModal({
             outline: "none",
             ...size,
             ...(fills && !whole ? { height: `calc(${ROOM})` } : {}),
-            ...(phone && !picture ? { pt: SAFE_TOP } : {}),
+            ...(phone && !picture ? { pt: SAFE_TOP, pb: SAFE_BOTTOM } : {}),
             // The dark theme lightens a raised panel; a picture's stays black.
             ...(picture
               ? { position: "relative", bgcolor: "common.black", backgroundImage: "none" }

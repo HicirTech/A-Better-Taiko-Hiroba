@@ -20,6 +20,7 @@ import {
   keptThemeName,
 } from "./theme/appearance";
 import { FollowMode } from "./theme/follow-mode";
+import { KeepBarIcons } from "./theme/system-bar-icons";
 import { ErrorBoundary } from "./ui/error-boundary";
 import { WindowCrash } from "./ui/window-crash";
 
@@ -51,6 +52,7 @@ async function windowContent(): Promise<WindowContent> {
     const platform = await connectPlatform({ closeLabel: () => shown.t("signIn.closeBrowser") });
     return (appearance) => (
       <ErrorBoundary fallback={(error) => crashed(crashCodeOf("window", error))}>
+        {platform?.bars !== undefined && <KeepBarIcons bars={platform.bars} />}
         <Shell platform={platform} onShown={onShown} appearance={appearance} />
       </ErrorBoundary>
     );
