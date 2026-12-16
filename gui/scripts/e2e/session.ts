@@ -18,6 +18,7 @@ import {
 import type { AfterSection, Ctx, LaneSection } from "./context";
 import { costumeHelpers, type HistoryEntry } from "./costume-helpers";
 import { pageHelpers, same, waitFor, waitForSeen } from "./harness";
+import { readMyPageAgain } from "./my-page-reads";
 import { overviewHelpers } from "./overview";
 import {
   editorHits,
@@ -589,9 +590,7 @@ async function signedOutReopen(ctx: Ctx) {
   await plateShown();
   const platesUnconfirmed = (await platesSettled()).length;
   results.unconfirmedPlateAskedAgain = (await platesAfterSignOutAndIn()) === platesUnconfirmed + 1;
-  await running.click("#read-again");
-  await Bun.sleep(300);
-  await running.until("Last updated");
+  await readMyPageAgain(running.page);
   const platesBeforeSignOut = (await platesSettled()).length;
   results.playerPicturesKeptAtSignOut = (await platesAfterSignOutAndIn()) === platesBeforeSignOut;
   results.historyKeptAcrossSignOutAndIn = same(
