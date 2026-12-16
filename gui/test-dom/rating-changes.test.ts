@@ -66,9 +66,24 @@ const radarOf = (before?: readonly RadarFigure[]) =>
     ),
   ).container;
 
+const CHARTS = ["1", "2", "3", "4", "5"].map((songNo, place) => chartOf(songNo, 10 - place));
+const listOf = (changes: ReadonlyMap<string, ChartChange>) =>
+  render(
+    createElement(RatedList, {
+      id: "rated",
+      heading: "rating.best",
+      charts: CHARTS,
+      scoreOf: new Map(CHARTS.map((chart) => [chartKey(chart), scoreOf(chart.songNo)])),
+      catalogue: NO_SONG_LIST,
+      lane: writeLane().lane,
+      formats: FORMATS,
+      i18n: EN,
+      changes,
+    }),
+  ).container;
+
 describe("a record's charts against the record before", () => {
   test("are marked left of their figures as they moved, and not where the move rounds to none", () => {
-    const charts = ["1", "2", "3", "4", "5"].map((songNo, place) => chartOf(songNo, 10 - place));
     const changes = new Map<string, ChartChange>([
       ["1/4", { kind: "cameIn" }],
       ["2/4", { kind: "wentOut" }],
@@ -76,25 +91,12 @@ describe("a record's charts against the record before", () => {
       ["4/4", { kind: "stayed", by: -0.05 }],
       ["5/4", { kind: "stayed", by: 0.001 }],
     ]);
-    const { container } = render(
-      createElement(RatedList, {
-        id: "rated",
-        heading: "rating.best",
-        charts,
-        scoreOf: new Map(charts.map((chart) => [chartKey(chart), scoreOf(chart.songNo)])),
-        catalogue: NO_SONG_LIST,
-        lane: writeLane().lane,
-        formats: FORMATS,
-        i18n: EN,
-        changes,
-      }),
-    );
+    const container = listOf(changes);
 
-    const marks = charts.map(
+    const marks = CHARTS.map(
       ({ songNo }) =>
-        container.querySelector(
-          `[data-song-no="${songNo}"] .rating-value-line .rating-change .MuiChip-label`,
-        )?.textContent ?? null,
+        container.querySelector(`[data-song-no="${songNo}"] .rating-value-line .rating-change`)
+          ?.textContent ?? null,
     );
 
     expect(marks).toEqual(["New", "Out", "+0.12", "-0.05", null]);
@@ -104,6 +106,19 @@ describe("a record's charts against the record before", () => {
     expect(line("1")?.lastElementChild?.className).toBe("rating-value");
     expect(line("5")?.children).toHaveLength(1);
     expect(container.querySelectorAll(".rating-change")).toHaveLength(4);
+  });
+
+  test("keep the room of a list with no mark, so the lists under one another stay in line", () => {
+    const roomOf = (list: HTMLElement) =>
+      [...list.querySelectorAll(".rating-figures")].map((figures) => {
+        const { width, minWidth } = getComputedStyle(figures);
+        return { width, minWidth };
+      });
+
+    const marked = roomOf(listOf(new Map([["1/4", { kind: "cameIn" }]])));
+
+    expect(marked).toHaveLength(CHARTS.length);
+    expect(marked).toEqual(roomOf(listOf(new Map())));
   });
 });
 

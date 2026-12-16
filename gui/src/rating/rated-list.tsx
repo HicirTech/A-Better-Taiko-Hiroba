@@ -9,7 +9,6 @@ import type { ScoreView } from "../shared/session-port";
 import type { SongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
 import { PlayRow } from "../songs/play-row";
 import { textSize } from "../theme/app-theme";
-import { LabelChip } from "../ui/label-chip";
 import { SectionTitle } from "../ui/section-title";
 
 const LIST = { listStyle: "none", m: 0, p: 0 } as const;
@@ -21,31 +20,30 @@ const FOUR_COLUMNS = {
   columnGap: 2,
 } as const;
 // As wide as V2's widest constant line, "Const. 15.50", so a row reads the same in either rating.
-const FIGURES_MIN_PX = 72;
-// The widest mark and its gap: every row of a list with marks keeps it, so the rows stay in line.
-const MARK_ROOM_PX = 56;
-const FIGURES = {
-  minWidth: FIGURES_MIN_PX,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "flex-end",
-  justifyContent: "center",
-} as const;
+// A mark adds nothing to it, so every list stays in line: a long one runs into the row's margin.
+const FIGURES_PX = 72;
 const LEAD = {
   flexShrink: 0,
   display: "flex",
   alignItems: "center",
   gap: 0.5,
-  "& .rating-figures": FIGURES,
+  "& .rating-figures": {
+    width: FIGURES_PX,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-end",
+    justifyContent: "center",
+  },
   // A mark stands just left of its figure, in the figure's own line.
-  "& .rating-value-line": { display: "flex", alignItems: "center", gap: 0.5, flexShrink: 0 },
-  "& .rating-change": { display: "inline-flex", flexShrink: 0 },
+  "& .rating-value-line": { display: "flex", alignItems: "baseline", gap: 0.5, flexShrink: 0 },
+  "& .rating-change": {
+    color: "primary.main",
+    fontSize: textSize("caption"),
+    fontWeight: "fontWeightBold",
+    whiteSpace: "nowrap",
+  },
   "& .rating-value": { typography: "figure" },
   "& .rating-meta": { color: "text.secondary", fontSize: textSize("caption"), lineHeight: 1.35 },
-} as const;
-const MARKED_LEAD = {
-  ...LEAD,
-  "& .rating-figures": { ...FIGURES, minWidth: FIGURES_MIN_PX + MARK_ROOM_PX },
 } as const;
 
 export interface RatedListProps {
@@ -81,11 +79,10 @@ export function RatedList({
   changes,
   onOpen,
 }: RatedListProps) {
-  const chipOf = (chart: ChartRating) => {
+  const markOf = (chart: ChartRating) => {
     const change = changes?.get(chartKey(chart));
-    return change === undefined ? null : changeChip(change, formats, i18n.t);
+    return change === undefined ? null : moveWords(change, formats, i18n.t);
   };
-  const marked = charts.some((chart) => chipOf(chart) !== null);
   return (
     charts.length > 0 && (
       <Box component="section" aria-labelledby={`${id}-heading`}>
@@ -101,8 +98,7 @@ export function RatedList({
                   key={chartKey(chart)}
                   chart={chart}
                   score={score}
-                  chip={chipOf(chart)}
-                  marked={marked}
+                  mark={markOf(chart)}
                   catalogue={catalogue}
                   lane={lane}
                   order={index}
@@ -120,11 +116,7 @@ export function RatedList({
 }
 
 /** The words a chart's move shows as, or none where it did not move. */
-function changeChip(
-  change: ChartChange,
-  formats: RatingFormats,
-  t: Translator["t"],
-): string | null {
+function moveWords(change: ChartChange, formats: RatingFormats, t: Translator["t"]): string | null {
   if (change.kind === "cameIn") {
     return t("rating.cameIn");
   }
@@ -138,8 +130,7 @@ function changeChip(
 function RatedRow({
   chart,
   score,
-  chip,
-  marked,
+  mark,
   catalogue,
   lane,
   order,
@@ -150,9 +141,7 @@ function RatedRow({
   readonly chart: ChartRating;
   readonly score: ScoreView;
   /** The words of its move from the record before; none where it did not move. */
-  readonly chip: string | null;
-  /** Some row of its list has a mark, so this one keeps room for one too. */
-  readonly marked: boolean;
+  readonly mark: string | null;
   readonly catalogue: SongCatalogue;
   readonly lane: PictureLane;
   readonly order: number;
@@ -176,12 +165,12 @@ function RatedRow({
       data-song-no={score.songNo}
       data-level={score.level}
       lead={
-        <Box component="span" className="rating-lead" sx={marked ? MARKED_LEAD : LEAD}>
+        <Box component="span" className="rating-lead" sx={LEAD}>
           <span className="rating-figures">
             <span className="rating-value-line">
-              {chip !== null && (
+              {mark !== null && (
                 <span className="rating-change" lang={i18n.locale}>
-                  <LabelChip label={chip} outline="default" />
+                  {mark}
                 </span>
               )}
               <span className="rating-value">{formats.figure.format(chart.figures.rating)}</span>
