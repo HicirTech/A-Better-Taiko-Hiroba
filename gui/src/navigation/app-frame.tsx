@@ -3,7 +3,7 @@ import { createContext, type ReactNode, useState } from "react";
 
 import type { SystemBack } from "../platform";
 import { BackClosersContext, BackModesContext, OnScreenBackContext } from "../ui/back-closers";
-import { BELOW_TOP_BAND, PAGE_BOTTOM, SAFE_TOP } from "../ui/frame-top";
+import { BELOW_TOP_BAND, PAGE_BOTTOM, SAFE_TOP, WINDOW_HEIGHT } from "../ui/frame-top";
 import { MenuOpenContext, MenuOpenerContext } from "../ui/menu-open";
 import { PipelinesShownContext } from "../ui/pipelines-shown";
 import type { SwipeDirection } from "../ui/swipe-gesture";
@@ -91,7 +91,7 @@ export function AppFrame({
             {onScreenBack.shown && back !== undefined && (
               <BackButton wide={wide} i18n={i18n} onPress={() => press(back)} />
             )}
-            <Box sx={{ display: "flex", minHeight: "100vh" }}>
+            <Box sx={{ display: "flex", minHeight: WINDOW_HEIGHT }}>
               {navigation &&
                 (wide ? (
                   <SidePanel

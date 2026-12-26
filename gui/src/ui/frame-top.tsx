@@ -12,8 +12,10 @@ export const SAFE_BOTTOM = "env(safe-area-inset-bottom, 0px)";
 export const BELOW_TOP_BAND = `calc(${TOP_BAND_PX}px + ${SAFE_TOP})`;
 /** The frame's room under the page's last row, clear of the system's bottom bar. */
 export const PAGE_BOTTOM = `calc(${PAGE_BOTTOM_PX}px + ${SAFE_BOTTOM})`;
+/** The window's height with Safari's toolbar out: `vh` counts the room beneath it as well. */
+export const WINDOW_HEIGHT = "100svh";
 /** The window's room for a page: below the top band and above the frame's bottom room. */
-export const PAGE_HEIGHT = `calc(100vh - ${BELOW_TOP_BAND} - ${PAGE_BOTTOM})`;
+export const PAGE_HEIGHT = `calc(${WINDOW_HEIGHT} - ${BELOW_TOP_BAND} - ${PAGE_BOTTOM})`;
 // MUI's sm width: a narrow window's column need not stretch across it.
 export const COLUMN_MAX_WIDTH_PX = 600;
 
