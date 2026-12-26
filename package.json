@@ -14,6 +14,7 @@
     "dev": "bun gui/scripts/dev-desktop.ts",
     "build:web": "bun --bun vite build gui",
     "build:electron": "bun gui/scripts/build-electron.ts",
+    "build:page": "bun --bun gui/scripts/build-page.ts",
     "build": "bun run build:web && bun run build:electron",
     "start": "electron gui",
     "e2e": "bun gui/scripts/e2e/run.ts",
