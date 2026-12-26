@@ -34,7 +34,7 @@ const VIEW: ProfileView = {
   fetchedAt: "2026-09-27T00:00:00.000Z",
 };
 const SOURCES: PictureSources = {
-  titlePlate: { form: "bare", title: "サンプルの称号", dan: 9 },
+  titlePlate: { title: "サンプルの称号", dan: 9 },
   scorePanel: { level: 5 },
   medalPlate: { id: MEDAL_PLATE_ID, progress: "collecting" },
   myDon: { v: "1.2" },
@@ -101,7 +101,7 @@ describe("keptProfileIn", () => {
     ["a read time that is no time", ["view", "fetchedAt"], "yesterday"],
     ["a dan board past 達人", ["view", "dan", "board"], 20],
     ["a dan label that is no PNG", ["view", "dan", "picture", "src"], "https://example.test/a.png"],
-    ["a title plate of a form it does not know", ["pictures", "titlePlate", "form"], "byName"],
+    ["a title plate with no title", ["pictures", "titlePlate", "title"], undefined],
     ["a score panel past its art", ["pictures", "scorePanel", "level"], 100],
     ["a My Don version that adds to its address", ["pictures", "myDon", "v"], "1&fn=mydon_1"],
     ["a reason for no picture it does not know", ["pictures", "myDon"], "notKept"],

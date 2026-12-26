@@ -365,15 +365,15 @@ describe("createPictureReader, a picture read again", () => {
 
 describe("createPictureReader, the title plate", () => {
   const PLATE = { kind: "titlePlate" } as const;
-  const PLATE_URL = `${ORIGIN}/imgsrc_titleplate.php`;
   const OWNER = "000000000000";
+  const PLATE_URL = `${ORIGIN}/imgsrc_titleplate.php?taiko_no=${OWNER}`;
   const TITLE = "サンプルの称号";
   const DAN = 9;
   const readState = (title = TITLE, owner = OWNER, dan: PlateDan = DAN): PictureReadState => ({
     ...STATE,
     owner,
     sources: {
-      titlePlate: { form: "bare", title, dan },
+      titlePlate: { title, dan },
       scorePanel: PANEL,
       medalPlate: "notShown",
       myDon: "notShown",
@@ -386,10 +386,10 @@ describe("createPictureReader, the title plate", () => {
   const keyOf = (title: string, owner = OWNER, dan: PlateDan = DAN) => ({
     scope: "player" as const,
     player: owner,
-    name: `v1/titleplate/bare/${dan}/${encodeURIComponent(title)}`,
+    name: `v1/titleplate/byTaikoNo/${dan}/${encodeURIComponent(title)}`,
   });
 
-  test("asks once, as my page does, for the bare plate, after a pause outside the queue", async () => {
+  test("asks once, by the player's number, from my page, after a pause outside the queue", async () => {
     const { reader, sent, events } = setUp({ state: readState(), answer: plateOf(TITLE) });
     const read = await reader.read(PLATE);
     expect(sent.map(({ request }) => request)).toEqual([
@@ -402,7 +402,7 @@ describe("createPictureReader, the title plate", () => {
         },
       },
     ]);
-    expect(events).toEqual(["sleep 37", "pipeline", "send "]);
+    expect(events).toEqual(["sleep 37", "pipeline", `send ?taiko_no=${OWNER}`]);
     expect(read.ok && decode(read.value.src)).toEqual(titlePlatePng(TITLE));
     expect(read.ok && [read.value.width, read.value.height]).toEqual([
       TITLE_PLATE.width,
@@ -410,41 +410,14 @@ describe("createPictureReader, the title plate", () => {
     ]);
   });
 
-  test("asks for the public form, by the page's own number, when my page wrote that", async () => {
-    const { reader, sent } = setUp({
-      state: {
-        ...readState(),
-        sources: {
-          titlePlate: { form: "byTaikoNo", title: TITLE, dan: DAN },
-          scorePanel: PANEL,
-          medalPlate: "notShown",
-          myDon: "notShown",
-        },
-      },
-      answer: plateOf(TITLE),
-    });
-    expect((await reader.read(PLATE)).ok).toBe(true);
-    expect(sent.map(({ request }) => request.url)).toEqual([`${PLATE_URL}?taiko_no=${OWNER}`]);
-  });
-
-  test("keeps the public form at once: it is the same with a session or without one", async () => {
+  test("never shows a plate kept without the number, which may be the blank one", async () => {
     const store = createMemoryPictureStore();
-    const { reader } = setUp({
-      store,
-      state: {
-        ...readState(),
-        sources: {
-          titlePlate: { form: "byTaikoNo", title: TITLE, dan: DAN },
-          scorePanel: PANEL,
-          medalPlate: "notShown",
-          myDon: "notShown",
-        },
-      },
-      answer: plateOf(TITLE),
-    });
-    await reader.read(PLATE);
-    const name = `v1/titleplate/byTaikoNo/${DAN}/${encodeURIComponent(TITLE)}`;
-    expect(await store.get({ ...keyOf(TITLE), name })).toEqual(titlePlatePng(TITLE));
+    const older = `v1/titleplate/bare/${DAN}/${encodeURIComponent(TITLE)}`;
+    await store.put({ ...keyOf(TITLE), name: older }, blankPlatePng());
+    const { reader, sent } = setUp({ store, state: readState(), answer: plateOf(TITLE) });
+    const read = await reader.read(PLATE);
+    expect(sent).toHaveLength(1);
+    expect(read.ok && decode(read.value.src)).toEqual(titlePlatePng(TITLE));
   });
 
   test("sends nothing before my page is read, when it showed none, or one of another form", async () => {
@@ -476,7 +449,6 @@ describe("createPictureReader, the title plate", () => {
     await reader.read(PLATE);
     await reader.read(PLATE);
     expect(sent).toHaveLength(1);
-    await reader.confirm(OWNER);
     expect(await store.get(keyOf(TITLE))).toEqual(titlePlatePng(TITLE));
     reader.forget();
     await reader.read(PLATE);
@@ -500,11 +472,9 @@ describe("createPictureReader, the title plate", () => {
       answer: async (request) => png(request.url, titlePlatePng(TITLE)),
     });
     await reader.read(PLATE);
-    await reader.confirm(OWNER);
     setState(readState(TITLE, OWNER, DAN));
     await reader.read(PLATE);
     expect(sent).toHaveLength(2);
-    await reader.confirm(OWNER);
     expect(await store.get(keyOf(TITLE, OWNER, DAN))).toEqual(titlePlatePng(TITLE));
     setState(readState(TITLE, OWNER, "none"));
     await reader.read(PLATE);
@@ -519,7 +489,6 @@ describe("createPictureReader, the title plate", () => {
     setState(readState(other));
     expect((await reading).ok).toBe(true);
     expect(sent).toHaveLength(1);
-    await reader.confirm(OWNER);
     expect(await store.get(keyOf(TITLE))).toBeNull();
     expect(await store.get(keyOf(other))).toEqual(titlePlatePng(other));
   });
@@ -588,27 +557,7 @@ describe("createPictureReader, the title plate", () => {
     );
   });
 
-  test("the blank plate a lost session gets is a PNG like any other: nothing tells it apart", async () => {
-    const { reader } = setUp({
-      state: readState(),
-      answer: async () => png(PLATE_URL, blankPlatePng()),
-    });
-    expect((await reader.read(PLATE)).ok).toBe(true);
-  });
-
-  test("keeps a bare plate only once a later read confirms it, and answers repeats till then", async () => {
-    const store = createMemoryPictureStore();
-    const { reader, sent } = setUp({ store, state: readState(), answer: plateOf(TITLE) });
-    await reader.read(PLATE);
-    const again = await reader.read(PLATE);
-    expect(sent).toHaveLength(1);
-    expect(again.ok && decode(again.value.src)).toEqual(titlePlatePng(TITLE));
-    expect(await store.get(keyOf(TITLE))).toBeNull();
-    await reader.confirm(OWNER);
-    expect(await store.get(keyOf(TITLE))).toEqual(titlePlatePng(TITLE));
-  });
-
-  test("fetches a kept plate again when it no longer passes, and keeps the new one once confirmed", async () => {
+  test("fetches a kept plate again when it no longer passes, and keeps the new one", async () => {
     const store = createMemoryPictureStore();
     // A file cut short: fewer bytes than any plate has.
     await store.put(keyOf(TITLE), titlePlatePng(TITLE).subarray(0, 512));
@@ -616,36 +565,7 @@ describe("createPictureReader, the title plate", () => {
     const read = await reader.read(PLATE);
     expect(sent).toHaveLength(1);
     expect(read.ok && decode(read.value.src)).toEqual(titlePlatePng(TITLE));
-    await reader.confirm(OWNER);
     expect(await store.get(keyOf(TITLE))).toEqual(titlePlatePng(TITLE));
-  });
-
-  test("a plate fetched as the session ended unseen is not kept past it", async () => {
-    const store = createMemoryPictureStore();
-    let body = blankPlatePng();
-    const { reader, sent } = setUp({
-      store,
-      state: readState(),
-      answer: async (request) => png(request.url, body),
-    });
-    // Hiroba ended the session after the read and before the plate: a blank plate comes.
-    expect((await reader.read(PLATE)).ok).toBe(true);
-    reader.forget();
-    await reader.confirm(OWNER);
-    body = titlePlatePng(TITLE);
-    const read = await reader.read(PLATE);
-    expect(sent).toHaveLength(2);
-    expect(read.ok && decode(read.value.src)).toEqual(titlePlatePng(TITLE));
-    expect(await store.get(keyOf(TITLE))).toBeNull();
-  });
-
-  test("a read of another player's page keeps none of the plates before it", async () => {
-    const store = createMemoryPictureStore();
-    const { reader } = setUp({ store, state: readState(), answer: plateOf(TITLE) });
-    await reader.read(PLATE);
-    await reader.confirm("111111111111");
-    await reader.confirm(OWNER);
-    expect(await store.get(keyOf(TITLE))).toBeNull();
   });
 });
 

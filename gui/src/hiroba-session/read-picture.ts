@@ -9,7 +9,7 @@ import {
   type PictureView,
   type PictureWant,
 } from "../shared/session-port";
-import { createPictureCache, pictureId } from "./picture-cache";
+import { keptPicture, pictureId } from "./picture-cache";
 import { type PictureReadState, type PictureRequest, requestOf } from "./picture-requests";
 import type { HirobaEndpoints } from "./types";
 
@@ -65,14 +65,12 @@ export interface PictureReaderOptions {
 export interface PictureReader {
   /** Checks `want` again (Android has no process boundary); from the store, or one shared GET. */
   read(want: unknown, again?: boolean): Promise<Result<PictureView, PictureFailure>>;
-  /** After a good read of my page: keeps the bare plates fetched this session as `owner`'s. */
-  confirm(owner: string): Promise<void>;
   /** A read of my page is going out: the My Don portrait is fetched anew, for a costume changed
    * anywhere since, at the arcade too. */
   myPageAsked(): void;
   /** A costume write applied: the My Don portrait kept is fetched anew when next asked for. */
   costumeChanged(): void;
-  /** Drops pictures on their way and unconfirmed plates; called whenever the session goes. */
+  /** Drops pictures on their way; called whenever the session goes. */
   forget(): void;
 }
 
@@ -93,7 +91,6 @@ export function createPictureReader(options: PictureReaderOptions): PictureReade
   /** Bumped by forget(): a fetch from before it keeps nothing. */
   let generation = 0;
   let lastFetchEnded = Number.NEGATIVE_INFINITY;
-  const cache = createPictureCache(store);
   // How often the portrait may have changed this run, and as of which change the kept one was
   // fetched. They outlive the session: a change concerns whoever signs in next.
   let myDonChanges = 0;
@@ -125,7 +122,7 @@ export function createPictureReader(options: PictureReaderOptions): PictureReade
     request: PictureRequest,
     failure: Result<never, PictureFailure>,
   ): Promise<Result<PictureView, PictureFailure>> => {
-    const before = stale ? await cache.kept(request) : null;
+    const before = stale ? await keptPicture(store, request) : null;
     return before === null ? failure : ok(before);
   };
 
@@ -134,7 +131,7 @@ export function createPictureReader(options: PictureReaderOptions): PictureReade
     request: PictureRequest,
     failure: Result<never, PictureFailure>,
   ): Promise<Result<PictureView, PictureFailure>> => {
-    const before = await cache.kept(request);
+    const before = await keptPicture(store, request);
     return before === null || failure.ok ? failure : err({ ...failure.error, kept: before });
   };
 
@@ -160,7 +157,7 @@ export function createPictureReader(options: PictureReaderOptions): PictureReade
         return failed(want.kind, request);
       }
       const stale = isStale(request);
-      const view = stale || again ? null : await cache.kept(request);
+      const view = stale || again ? null : await keptPicture(store, request);
       if (view !== null) {
         budgetUsed -= 1;
         return ok(view);
@@ -192,9 +189,7 @@ export function createPictureReader(options: PictureReaderOptions): PictureReade
         const refusal: PngRefusal = isErr(checked) ? checked.error : { why: "notPngBytes" };
         return notCome(failed(request.kind, refusal.why, sent.value, request, refusal));
       }
-      if (since === generation && request.keptAfterRead) {
-        cache.hold(request.key, checked.value.bytes);
-      } else if (since === generation) {
+      if (since === generation) {
         try {
           await store.put(request.key, checked.value.bytes);
           if (request.kind === "myDon") {
@@ -222,7 +217,7 @@ export function createPictureReader(options: PictureReaderOptions): PictureReade
         return failed(want.kind, request);
       }
       const stale = isStale(request);
-      const view = stale || again ? null : await cache.kept(request);
+      const view = stale || again ? null : await keptPicture(store, request);
       if (view !== null) {
         return ok(view);
       }
@@ -245,9 +240,6 @@ export function createPictureReader(options: PictureReaderOptions): PictureReade
       inFlight.set(id, fetching);
       return fetching;
     },
-    confirm(owner) {
-      return cache.confirm(owner);
-    },
     myPageAsked() {
       myDonChanges += 1;
     },
@@ -257,7 +249,6 @@ export function createPictureReader(options: PictureReaderOptions): PictureReade
     forget() {
       generation += 1;
       inFlight.clear();
-      cache.forget();
     },
   };
 }

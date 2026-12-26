@@ -121,7 +121,7 @@ export const sentAsPlanned = (log: string[], before: string[], run: string[]) =>
   );
 };
 
-export type PlateAsked = { query: string; referer: string | null; session: boolean };
+export type PlateAsked = { query: string; referer: string | null };
 export const platesAsked = async () =>
   (await (await fetch(`${HIROBA}${CONTROL.titleplates}`)).json()) as PlateAsked[];
 export const platesSettled = async () => {
@@ -151,9 +151,10 @@ export const myDonsSettled = async () => {
   }
   return last;
 };
-export const askedAsMyPage = (plates: PlateAsked[]) =>
+export const askedByNumber = (plates: PlateAsked[]) =>
   plates.every(
-    (plate) => plate.query === "" && plate.referer === `${HIROBA}/mypage_top.php` && plate.session,
+    ({ query, referer }) =>
+      query === "?taiko_no=000000000000" && referer === `${HIROBA}/mypage_top.php`,
   );
 export const previewQueries = async () =>
   (await (await fetch(`${HIROBA}${CONTROL.previews}`)).json()) as string[];

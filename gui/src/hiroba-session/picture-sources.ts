@@ -49,9 +49,6 @@ const NO_SOURCE = { notShown: true, unexpectedSrc: true } as const satisfies Rec
 const isNoSource = (value: string): value is NoPictureSource => Object.hasOwn(NO_SOURCE, value);
 
 export interface TitlePlateSource {
-  /** `bare` is the plate of whoever holds the session; `byTaikoNo` names the page's own taiko
-   * number and needs no session. */
-  readonly form: "bare" | "byTaikoNo";
   /** The title drawn over the plate, "" for none: in the key, so a changed title is a new plate. */
   readonly title: string;
   /** The dan my page's label read, which Hiroba draws the plate's dan box after: in the key too. */
@@ -145,10 +142,8 @@ function keptSourceIn<S>(
   return isRecord(value) ? sourceIn(value) : null;
 }
 
-const titlePlateIn = ({ form, title, dan }: Record<string, unknown>): TitlePlateSource | null =>
-  (form === "bare" || form === "byTaikoNo") && typeof title === "string"
-    ? { form, title, dan: keptPlateDan(dan) }
-    : null;
+const titlePlateIn = ({ title, dan }: Record<string, unknown>): TitlePlateSource | null =>
+  typeof title === "string" ? { title, dan: keptPlateDan(dan) } : null;
 
 // A plate kept before the dan was in its key has none: a plate of its own, fetched once more.
 const keptPlateDan = (dan: unknown): PlateDan =>
@@ -231,11 +226,7 @@ function titlePlateOf(
   } catch {
     return "unexpectedSrc";
   }
-  if (asked === bare) {
-    return { form: "bare", title: profile.title, dan: plateDanOf(dan) };
-  }
-  if (asked === `${bare}?taiko_no=${profile.taikoNo}`) {
-    return { form: "byTaikoNo", title: profile.title, dan: plateDanOf(dan) };
-  }
-  return "unexpectedSrc";
+  return asked === bare || asked === `${bare}?taiko_no=${profile.taikoNo}`
+    ? { title: profile.title, dan: plateDanOf(dan) }
+    : "unexpectedSrc";
 }

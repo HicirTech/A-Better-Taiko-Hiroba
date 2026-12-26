@@ -29,7 +29,7 @@ const keptFor = (taikoNo: string, hours: number): KeptProfile =>
     taikoNo,
     view: viewAt(hours),
     pictures: {
-      titlePlate: { form: "bare", title: "", dan: "none" },
+      titlePlate: { title: "", dan: "none" },
       scorePanel: { level: 5 },
       medalPlate: "notShown",
       myDon: { v: "1.2" },

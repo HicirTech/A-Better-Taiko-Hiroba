@@ -74,9 +74,6 @@ export interface PictureRequest {
   /** The checks the answer passes, among them where it must come from. */
   readonly rules: PngRules & { readonly at: AskedPlace };
   readonly key: PictureKey;
-  /** Kept only once a later read of my page finds the session good: for a session it has ended,
-   * Hiroba draws the bare plate blank, a PNG no check can tell apart. */
-  readonly keptAfterRead: boolean;
 }
 
 type Refusal = "notOffered" | "notRead" | "notShown" | "unexpectedSrc" | "noHost";
@@ -101,8 +98,6 @@ function costumeItemRequest(
       player: null,
       name: `${PICTURE_EPOCH}/item/${want.slot}/${want.id}`,
     },
-    // A session gone gets a 43-byte GIF, which no check lets through.
-    keptAfterRead: false,
   };
 }
 
@@ -114,22 +109,19 @@ function titlePlateRequest(
   if (typeof plate === "string") {
     return plate;
   }
-  // Bare is the plate of whoever holds the session; the other form names the taiko number.
-  const query = plate.form === "bare" ? "" : `?taiko_no=${owner}`;
   return {
     kind: "titlePlate",
-    url: `${origin}${TITLE_PLATE_PATH}${query}`,
+    // By number, which needs no session: for one not up yet, Hiroba draws the bare plate blank.
+    url: `${origin}${TITLE_PLATE_PATH}?taiko_no=${owner}`,
     referer: `${origin}/mypage_top.php`,
     rules: { ...PLATE_RULES, at: { origin, path: TITLE_PLATE_PATH } },
-    // Per player. The title, the dan and the form are in the name: a changed title or dan is a plate
-    // of its own, as Hiroba draws the dan's box after it, and the two forms may draw differently.
+    // Per player. The title and the dan are in the name: a changed one is a plate of its own, as
+    // Hiroba draws the dan's box after it. One kept under the older `bare` may be a blank plate.
     key: {
       scope: "player",
       player: owner,
-      name: `${PICTURE_EPOCH}/titleplate/${plate.form}/${plate.dan}/${encodeURIComponent(plate.title)}`,
+      name: `${PICTURE_EPOCH}/titleplate/byTaikoNo/${plate.dan}/${encodeURIComponent(plate.title)}`,
     },
-    // Only the bare form depends on the session; the public one is the same without it.
-    keptAfterRead: plate.form === "bare",
   };
 }
 
@@ -157,7 +149,6 @@ function iconRequest(want: SharedIconWant, origin: string): PictureRequest {
     rules: { ...ICON_RULES, at: { origin, path } },
     // Shared and kept for good: static art that names no player, the same without a session.
     key: { scope: "shared", player: null, name: `${PICTURE_EPOCH}/${name}` },
-    keptAfterRead: false,
   };
 }
 
@@ -176,7 +167,6 @@ function scorePanelRequest(
     rules: { ...PANEL_RULES, at: { origin, path } },
     // Shared and kept for good: static art that names no player, the same without a session.
     key: { scope: "shared", player: null, name: `${PICTURE_EPOCH}/panel/${panel.level}` },
-    keptAfterRead: false,
   };
 }
 
@@ -200,7 +190,6 @@ function medalPlateRequest(
       player: owner,
       name: `${PICTURE_EPOCH}/tokenplate/${plate.id}/${plate.progress}`,
     },
-    keptAfterRead: false,
   };
 }
 
@@ -226,7 +215,6 @@ function myDonRequest(
     // Per player, and only the last one fetched: a changed costume leaves it behind, so it is
     // fetched anew then.
     key: { scope: "player", player: owner, name: `${PICTURE_EPOCH}/mydon` },
-    keptAfterRead: false,
   };
 }
 

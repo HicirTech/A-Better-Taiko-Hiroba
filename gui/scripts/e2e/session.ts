@@ -290,6 +290,7 @@ const reopenKeys = [
   "backgroundReadSaid",
   "detailsReopenedOnTheSameChartAndTab",
   "scoresDrawnBeforeMyPageAnswers",
+  "ownPlateDrawnBeforeMyPageAnswers",
   "readsOnReopen",
   "editorNotReadOnReopen",
   "plateOncePerDevice",
@@ -313,6 +314,15 @@ async function reopen(ctx: Ctx) {
   const { medalPlateShown, myDonShownOn, panelArtShownOn, shownOnReopen, signOut } =
     sessionHelpers(ctx);
 
+  // A new title just before the app closes: its plate is fetched once.
+  const plateNow = () => pageHelpers(ctx.app.page).attribute("#title-plate-image", "src");
+  const plateBefore = await plateNow();
+  await fetch(`${HIROBA}${CONTROL.variant}?title=other`);
+  await readMyPageAgain(running.page);
+  const plate = await waitForSeen("the new title's plate", running.page, async () => {
+    const shown = await plateNow();
+    return shown === null || shown === plateBefore ? undefined : shown;
+  });
   await panelArtShownOn(running);
   const panelArtFetches = await hitsOn(PANEL_ART);
   await legendIconsShownOn(running);
@@ -385,6 +395,12 @@ async function reopen(ctx: Ctx) {
   results.scoresDrawnBeforeMyPageAnswers =
     !(await reopened.exists("#page-skeleton")) && (await myPageHits()) === readsBeforeReopen + 1;
   await running.goTo("overview");
+  results.ownPlateDrawnBeforeMyPageAnswers =
+    (await waitForSeen(
+      "title plate picture",
+      running.page,
+      async () => (await plateNow()) ?? undefined,
+    )) === plate && (await myPageHits()) === readsBeforeReopen + 1;
   await fetch(`${HIROBA}${CONTROL.holdRead}?on=0`);
   await reopened.shown("#medal");
   results.readsOnReopen = (await myPageHits()) - readsBeforeReopen;
@@ -474,7 +490,6 @@ const signedOutReopenKeys = [
   "scorePanelSurvivesSignOut",
   "legendIconsSurviveSignOut",
   "myDonFetchedOnceAtSignIn",
-  "unconfirmedPlateAskedAgain",
   "playerPicturesKeptAtSignOut",
   "historyKeptAcrossSignOutAndIn",
   "historyPickShowsThePictureAtOnceAsksNothing",
@@ -561,7 +576,6 @@ async function signedOutReopen(ctx: Ctx) {
   results.legendIconsSurviveSignOut = (await iconsSettled()) === iconFetches;
   await myDonShownOn(running);
   results.myDonFetchedOnceAtSignIn = (await myDonsSettled()) === myDonsSignedOut + 1;
-  // An unconfirmed plate is asked again: Hiroba draws a blank one for a session it ended unseen.
   const plateShown = () =>
     waitForSeen(
       "title plate picture",
@@ -588,9 +602,6 @@ async function signedOutReopen(ctx: Ctx) {
     async () => (await platesAsked()).length > platesBeforeThird || undefined,
   );
   await plateShown();
-  const platesUnconfirmed = (await platesSettled()).length;
-  results.unconfirmedPlateAskedAgain = (await platesAfterSignOutAndIn()) === platesUnconfirmed + 1;
-  await readMyPageAgain(running.page);
   const platesBeforeSignOut = (await platesSettled()).length;
   results.playerPicturesKeptAtSignOut = (await platesAfterSignOutAndIn()) === platesBeforeSignOut;
   results.historyKeptAcrossSignOutAndIn = same(
