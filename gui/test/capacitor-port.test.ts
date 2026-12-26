@@ -2,7 +2,14 @@ import { beforeEach, describe, expect, test } from "bun:test";
 
 import { createCostumeEditor } from "../scripts/mock-costume";
 import { mockPlay, recentPlaysPage } from "../scripts/mock-history";
-import { myDonPng, TITLE_PLATE, thumbnailPng, titlePlatePng } from "../scripts/mock-pictures";
+import {
+  blankPlatePng,
+  myDonPng,
+  TITLE_PLATE,
+  thumbnailPng,
+  titlePlatePng,
+} from "../scripts/mock-pictures";
+import { pngDataUrl } from "../src/shared/png-answer";
 import { native, nativeBase64 } from "./capacitor-fakes";
 import {
   CLOSE_LABEL,
@@ -428,11 +435,13 @@ describe("createCapacitorPort's pictures", () => {
         return myPageAnswer();
       }
       if (pathname === "/imgsrc_titleplate.php") {
+        // Without the number, Hiroba draws the plate blank for a session not up yet.
+        const own = searchParams.get("taiko_no") === "000000000000";
         return {
           status: 200,
           url: asked,
           headers: { "Content-Type": "image/png" },
-          data: nativeBase64(titlePlatePng("サンプルの称号")),
+          data: nativeBase64(own ? titlePlatePng("サンプルの称号") : blankPlatePng()),
         };
       }
       return {
@@ -510,7 +519,7 @@ describe("createCapacitorPort's pictures", () => {
     ]);
   });
 
-  test("asks for the title plate only once my page is read, as my page does, and once", async () => {
+  test("asks for the title plate only once my page is read, by the player's number, and once", async () => {
     answerAsHiroba();
     const port = await createCapacitorPort({
       closeLabel: () => CLOSE_LABEL,
@@ -530,7 +539,7 @@ describe("createCapacitorPort's pictures", () => {
     expect(await port.readPicture(PLATE)).toEqual(plate);
     expect(native.httpRequests.map(({ url }) => url)).toEqual([
       `${HIROBA}/mypage_top.php`,
-      `${HIROBA}/imgsrc_titleplate.php`,
+      `${HIROBA}/imgsrc_titleplate.php?taiko_no=000000000000`,
     ]);
     expect(native.httpRequests[1]?.headers).toMatchObject({
       Referer: `${HIROBA}/mypage_top.php`,
@@ -545,7 +554,6 @@ describe("createCapacitorPort's pictures", () => {
     });
     await port.readProfile();
     const plate = await port.readPicture(PLATE);
-    await port.readProfile();
     await signOutAndIn(port);
     expect(await port.readPicture(PLATE)).toEqual({
       ok: false,
@@ -557,27 +565,31 @@ describe("createCapacitorPort's pictures", () => {
       "/mypage_top.php",
       "/imgsrc_titleplate.php",
       "/mypage_top.php",
-      "/mypage_top.php",
     ]);
   });
 
-  test("asks again after a sign-in for a plate no later read confirmed", async () => {
+  test("opened again, draws the player's own plate before my page has answered, and keeps it", async () => {
     answerAsHiroba();
-    const port = await createCapacitorPort({
-      closeLabel: () => CLOSE_LABEL,
-      signedInFlag: memoryFlag(true),
-    });
-    await port.readProfile();
-    await port.readPicture(PLATE);
-    await signOutAndIn(port);
-    await port.readProfile();
-    expect((await port.readPicture(PLATE)).ok).toBe(true);
-    expect(native.httpRequests.map(({ url }) => new URL(url).pathname)).toEqual([
-      "/mypage_top.php",
-      "/imgsrc_titleplate.php",
-      "/mypage_top.php",
-      "/imgsrc_titleplate.php",
-    ]);
+    const storage = memoryStorage();
+    const indexedDb = createFakeIndexedDb();
+    const launch = () =>
+      createCapacitorPort({
+        closeLabel: () => CLOSE_LABEL,
+        signedInFlag: memoryFlag(true),
+        indexedDb: indexedDb.factory,
+        storage,
+      });
+    await (await launch()).readProfile();
+
+    const reopened = await launch();
+    await reopened.keptProfile();
+    const plate = await reopened.readPicture(PLATE);
+    await reopened.readProfile();
+    const again = await launch();
+    await again.keptProfile();
+
+    expect(plate.ok && plate.value.src).toBe(pngDataUrl(titlePlatePng("サンプルの称号")));
+    expect(await again.readPicture(PLATE)).toEqual(plate);
   });
 
   const PORTRAIT = "https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_000000000000";

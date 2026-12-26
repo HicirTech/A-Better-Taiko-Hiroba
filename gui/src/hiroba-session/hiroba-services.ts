@@ -286,7 +286,6 @@ export function createHirobaServices(parts: HirobaServiceParts): HirobaServices 
           await stores.profile.save(keptProfileOf(read.value));
           await counts.keep(read.value.taikoNo, read.value.view, earlier);
         }
-        await pictures.confirm(read.value.taikoNo);
         return ok(read.value.view);
       },
       keptProfile: async () => {
