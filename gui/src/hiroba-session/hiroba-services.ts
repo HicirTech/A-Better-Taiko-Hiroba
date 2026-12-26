@@ -270,7 +270,8 @@ export function createHirobaServices(parts: HirobaServiceParts): HirobaServices 
         if (options?.renewsPortrait !== false) {
           pictures.myPageAsked();
         }
-        const read = await readOwnProfile(hiroba, endpoints);
+        const earlier = await stores.profile.load();
+        const read = await readOwnProfile(hiroba, endpoints, undefined, earlier);
         if (!read.ok && sessionEnded(read.error)) {
           await forget();
         } else {
@@ -282,7 +283,6 @@ export function createHirobaServices(parts: HirobaServiceParts): HirobaServices 
         owner = read.value.taikoNo;
         sources = read.value.pictures;
         if (signedIn()) {
-          const earlier = await stores.profile.load();
           await stores.profile.save(keptProfileOf(read.value));
           await counts.keep(read.value.taikoNo, read.value.view, earlier);
         }

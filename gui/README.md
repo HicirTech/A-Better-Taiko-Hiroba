@@ -291,9 +291,10 @@ that way.
 
 **The profile last read.** Each good read of your page is kept beside the session, until the
 session ends, so that a launch opens at once on your profile as last read while Hiroba is read again
-in the background, and stays on it when Hiroba cannot be read. It is `kept-profile.json` in the data
-folder on the desktop, and `abth.keptProfile` in the page's own storage on Android and iOS. It keeps
-nothing of the どんメダル. The last reads of the costume editor, the favourites and the game settings
+in the background, and stays on it when Hiroba cannot be read. When a read brings your page but not
+the label of your dan, the dan last read stays. It is `kept-profile.json` in the data folder on the
+desktop, and `abth.keptProfile` in the page's own storage on Android and iOS. It keeps nothing of the
+どんメダル. The last reads of the costume editor, the favourites and the game settings
 are kept the same way, in the page's own storage (`abth.keptCostume`, `abth.keptFavorites`,
 `abth.keptGameSettings`), and shown, not edited, until their pages are read again.
 

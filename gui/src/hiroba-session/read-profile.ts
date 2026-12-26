@@ -36,11 +36,18 @@ export interface OwnProfileRead {
   readonly pictures: PictureSources;
 }
 
+/** What the read before this one gives it: whose page that was, and its dan. */
+interface EarlierRead {
+  readonly taikoNo: string;
+  readonly view: Pick<ProfileView, "dan">;
+}
+
 /** Reads my page once, with no retry; whose it is and its pictures stay with the platform. */
 export async function readOwnProfile(
   transport: Transport,
   endpoints: HirobaEndpoints,
   now: () => Date = () => new Date(),
+  earlier: EarlierRead | null = null,
 ): Promise<Result<OwnProfileRead, ReadFailure>> {
   const sent = await transport.send({ method: "GET", url: myPageUrl(endpoints) });
   if (isErr(sent)) {
@@ -69,9 +76,10 @@ export async function readOwnProfile(
         : { kind },
     );
   }
-  // A dan label that does not arrive or does not read is shown as such; it never fails the read.
+  // A dan label that does not arrive or does not read never fails the read.
   const label = parsed.value.danLabelImageUrl;
-  const dan = label === null ? null : await readDan(transport, endpoints, label);
+  const lastDan = earlier?.taikoNo === parsed.value.taikoNo ? earlier.view.dan : null;
+  const dan = label === null ? null : await readDan(transport, endpoints, label, lastDan);
   return ok({
     view: profileView(parsed.value, dan),
     taikoNo: parsed.value.taikoNo,

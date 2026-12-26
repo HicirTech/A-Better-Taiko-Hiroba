@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 
 import { createCostumeEditor } from "../scripts/mock-costume";
+import { danLabelPng } from "../scripts/mock-dan-label";
 import { mockPlay, recentPlaysPage } from "../scripts/mock-history";
 import {
   blankPlatePng,
@@ -590,6 +591,45 @@ describe("createCapacitorPort's pictures", () => {
 
     expect(plate.ok && plate.value.src).toBe(pngDataUrl(titlePlatePng("サンプルの称号")));
     expect(await again.readPicture(PLATE)).toEqual(plate);
+  });
+
+  test("keeps the dan last read when its label does not arrive, on the next launch too", async () => {
+    const withDan = MY_PAGE.replace(
+      '<div style="height:24px;">サンプルどん</div>',
+      `<div><div>サンプルどん</div>
+        <div><img src="imgsrc_danlabel.php?taiko_no=000000000000"></div></div>`,
+    );
+    let labelArrives = true;
+    native.httpAnswer = async () => {
+      const asked = native.httpRequests.at(-1)?.url ?? "";
+      const isLabel = new URL(asked).pathname === "/imgsrc_danlabel.php";
+      if (isLabel && !labelArrives) {
+        throw Object.assign(new Error("timeout"), { code: "SocketTimeoutException" });
+      }
+      return {
+        status: 200,
+        url: asked,
+        headers: { "Content-Type": isLabel ? "image/png" : "text/html; charset=UTF-8" },
+        data: nativeBase64(isLabel ? danLabelPng(14) : withDan),
+      };
+    };
+    const storage = memoryStorage();
+    const launch = () =>
+      createCapacitorPort({
+        closeLabel: () => CLOSE_LABEL,
+        signedInFlag: memoryFlag(true),
+        storage,
+      });
+    const port = await launch();
+    const inFull = await port.readProfile();
+    labelArrives = false;
+    const withoutLabel = await port.readProfile();
+    const kept = await (await launch()).keptProfile();
+
+    const dan = { board: 14, picture: { src: pngDataUrl(danLabelPng(14)), width: 96, height: 40 } };
+    expect(inFull).toMatchObject({ ok: true, value: { dan } });
+    expect(withoutLabel).toMatchObject({ ok: true, value: { dan } });
+    expect(kept).toMatchObject({ dan });
   });
 
   const PORTRAIT = "https://img.taiko-p.jp/imgsrc.php?v=&kind=mydon&fn=mydon_000000000000";
