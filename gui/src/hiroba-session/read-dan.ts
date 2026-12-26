@@ -25,12 +25,13 @@ const NAMED_RANKS = [19, 18, 17, 16] as const;
 const MAX_PLATE_BYTES = 256 * 1024;
 export const TAIKO_NO = /^\d{12}$/;
 
-/** Reads the dan off the label my page shows with one GET; whatever goes wrong comes back as
- * `unreadable` with codes. The source holds the taiko number, so it is never named in them. */
+/** Reads the dan off the label my page shows with one GET, `lastDan` if none arrives; else
+ * `unreadable` with codes, never naming the source: it holds the taiko number. */
 export async function readDan(
   transport: Transport,
   endpoints: HirobaEndpoints,
   labelSrc: string,
+  lastDan: DanView | null,
 ): Promise<DanView> {
   let url: URL;
   try {
@@ -44,7 +45,10 @@ export async function readDan(
 
   const sent = await transport.send({ method: "GET", url: url.href });
   if (isErr(sent)) {
-    return unreadable(`dan=${sent.error.kind}`, null);
+    // On a poor network, as at an arcade, the dan last read beats none.
+    return lastDan !== null && "board" in lastDan
+      ? lastDan
+      : unreadable(`dan=${sent.error.kind}`, null);
   }
   const response = sent.value;
   // The type and the size only: the label's own reader says what else is wrong with its bytes.

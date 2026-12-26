@@ -138,7 +138,8 @@ const TITLES = {
   empty: "",
 } as const;
 let titlePlateAnswer: "png" | "blank" | "gif" = "png";
-const titlePlates: { query: string; referer: string | null; session: boolean }[] = [];
+const titlePlates: { query: string; referer: string | null }[] = [];
+let myPagesUnanswered = 0;
 let portraitAnswer: "png" | "gif" = "png";
 const portraits: { query: string; referer: string | null; cookies: string[] }[] = [];
 const PORTRAIT = `${IMG}/imgsrc.php?v=&kind=mydon&fn=mydon_${TAIKO_NO}`;
@@ -381,7 +382,9 @@ Bun.serve({
             "set-cookie": `_token_v2=${lastIssued}; Domain=.${HIROBA_HOST}; Path=/; Max-Age=2592000`,
           });
         }
+        myPagesUnanswered += 1;
         await readsHeld;
+        myPagesUnanswered -= 1;
         // My page carries forms (rename, 大好きな曲) with a token, so reading it issues a new one.
         return page(myPage(costume.issueTicket(session)));
       }
@@ -418,18 +421,17 @@ Bun.serve({
         );
       }
       case "/imgsrc_titleplate.php": {
-        // Drawn for the session: whoever holds it, wearing what my page shows now.
-        const signedIn = session?.cardChosen === true;
-        titlePlates.push({
-          query: new URL(request.url).search,
-          referer: request.headers.get("referer"),
-          session: signedIn,
-        });
+        const { search } = new URL(request.url);
+        titlePlates.push({ query: search, referer: request.headers.get("referer") });
         if (titlePlateAnswer === "gif") {
           return new Response(NO_LABEL_GIF, { headers: { "content-type": "image/gif" } });
         }
+        // By number it is public. Bare it is the session's, and blank beside a read of my page.
+        const drawn =
+          search === `?taiko_no=${TAIKO_NO}` ||
+          (search === "" && ask.signedIn && myPagesUnanswered === 0);
         const plate =
-          signedIn && titlePlateAnswer === "png" ? titlePlatePng(profile.title()) : blankPlatePng();
+          drawn && titlePlateAnswer === "png" ? titlePlatePng(profile.title()) : blankPlatePng();
         return new Response(plate, { headers: { "content-type": "image/png" } });
       }
       case "/imgsrc_tokenplate.php": {

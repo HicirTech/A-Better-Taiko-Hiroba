@@ -6,6 +6,7 @@ import { danLabelPng, NO_LABEL_GIF, unknownLabelPng } from "../scripts/mock-dan-
 import { danPlatePng } from "../scripts/mock-dan-plate";
 import { readOwnProfile } from "../src/hiroba-session";
 import { pngDataUrl } from "../src/shared/png-answer";
+import type { DanView } from "../src/shared/session-port";
 
 const ENDPOINTS = {
   hirobaOrigin: "https://hiroba.test",
@@ -200,7 +201,7 @@ describe("readOwnProfile", () => {
     }
     expect(own.value.taikoNo).toBe("000000000000");
     expect(own.value.pictures).toEqual({
-      titlePlate: { form: "bare", title: "サンプルの称号", dan: 14 },
+      titlePlate: { title: "サンプルの称号", dan: 14 },
       scorePanel: { level: 5 },
       medalPlate: { id: MEDAL_PLATE_ID, progress: "complete" },
       myDon: { v: "" },
@@ -301,6 +302,41 @@ describe("readOwnProfile's dan label", () => {
       dan: { unreadable: true, code: "dan=timedOut", picture: null },
       requests: 2,
     });
+  });
+
+  /** The dan and the plate's, read with a label that never arrives, after `earlier`. */
+  async function lostLabelAfter(earlier: { taikoNo: string; dan: DanView | null }) {
+    const lost = err({ kind: "timedOut" as const, url: LABEL_URL });
+    const read = await readOwnProfile(
+      fakeTransport(page(MY_PAGE_URL, MY_PAGE_EXCERPT), lost),
+      ENDPOINTS,
+      NOW,
+      { taikoNo: earlier.taikoNo, view: { dan: earlier.dan } },
+    );
+    return read.ok && { dan: read.value.view.dan, plate: read.value.pictures.titlePlate };
+  }
+  const EIGHTH_DAN = { board: 13, picture: labelPicture(danLabelPng(13)) } as const;
+  const UNREAD = { unreadable: true, code: "dan=timedOut", picture: null } as const;
+
+  test("a label that never arrives leaves the dan last read, and the plate drawn after it", async () => {
+    expect(await lostLabelAfter({ taikoNo: "000000000000", dan: EIGHTH_DAN })).toEqual({
+      dan: EIGHTH_DAN,
+      plate: { title: "サンプルの称号", dan: 13 },
+    });
+  });
+
+  test("another player's dan, or one that did not read, stands in for no label", async () => {
+    const older = { unreadable: true, code: "dan=unreachable", picture: null } as const;
+    for (const earlier of [
+      { taikoNo: "111111111111", dan: EIGHTH_DAN },
+      { taikoNo: "000000000000", dan: older },
+      { taikoNo: "000000000000", dan: null },
+    ]) {
+      expect(await lostLabelAfter(earlier)).toEqual({
+        dan: UNREAD,
+        plate: { title: "サンプルの称号", dan: "unread" },
+      });
+    }
   });
 
   test("Hiroba's 43-byte GIF at 200, its answer when it has nothing to draw, is no dan", async () => {

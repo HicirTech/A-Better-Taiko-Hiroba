@@ -16,7 +16,7 @@ import {
 import { readMyPageAgain } from "./my-page-reads";
 import { CROWN_SHARES, namesOf, overviewHelpers, PANEL_COUNTS, RANK_SHARES } from "./overview";
 import {
-  askedAsMyPage,
+  askedByNumber,
   hitsOn,
   ICON_PATHS,
   iconsSettled,
@@ -271,7 +271,7 @@ async function titlePlate(ctx: Ctx) {
     platesAtSignIn.length === 1 &&
     platesAfterRereads.length === 1 &&
     afterTitles.length === afterOther.length &&
-    askedAsMyPage(afterTitles);
+    askedByNumber(afterTitles);
 }
 
 const medalPlateKeys = [

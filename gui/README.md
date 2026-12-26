@@ -291,9 +291,10 @@ that way.
 
 **The profile last read.** Each good read of your page is kept beside the session, until the
 session ends, so that a launch opens at once on your profile as last read while Hiroba is read again
-in the background, and stays on it when Hiroba cannot be read. It is `kept-profile.json` in the data
-folder on the desktop, and `abth.keptProfile` in the page's own storage on Android and iOS. It keeps
-nothing of the どんメダル. The last reads of the costume editor, the favourites and the game settings
+in the background, and stays on it when Hiroba cannot be read. When a read brings your page but not
+the label of your dan, the dan last read stays. It is `kept-profile.json` in the data folder on the
+desktop, and `abth.keptProfile` in the page's own storage on Android and iOS. It keeps nothing of the
+どんメダル. The last reads of the costume editor, the favourites and the game settings
 are kept the same way, in the page's own storage (`abth.keptCostume`, `abth.keptFavorites`,
 `abth.keptGameSettings`), and shown, not edited, until their pages are read again.
 
@@ -308,7 +309,8 @@ those it showed and takes them from the device again, so it never shows the last
 next one's come. Thumbnails, the panel's art and the icons show no player and are kept for any
 account on the device; a plate is kept under its player, so no other account is given it. Only the
 checked PNG bytes are kept, under SHA-256 names: no URL, header, cookie, taiko number, title or
-medal id.
+medal id. Your title plate is asked for by your taiko number: without it, Hiroba draws the plate
+blank until it has taken up your session.
 
 - **Desktop:** one file per picture in `pictures` in the app's data folder:
   `v1\shared\<hash>.png` for a thumbnail, the panel's art or an icon, `v1\player\<hash>\<hash>.png` for a

@@ -45,31 +45,26 @@ const profile = (
 describe("pictureSourcesOf, the title plate", () => {
   test("takes the bare plate my page writes, with the title shown over it", () => {
     expect(pictureSourcesOf(profile("imgsrc_titleplate.php"), ENDPOINTS, null).titlePlate).toEqual({
-      form: "bare",
       title: "サンプルの称号",
       dan: "none",
     });
     expect(
       pictureSourcesOf(profile("https://hiroba.test/imgsrc_titleplate.php"), ENDPOINTS, null)
         .titlePlate,
-    ).toEqual({ form: "bare", title: "サンプルの称号", dan: "none" });
+    ).toEqual({ title: "サンプルの称号", dan: "none" });
   });
 
   test("keeps no title as the empty title, a plate of its own", () => {
     expect(
       pictureSourcesOf(profile("imgsrc_titleplate.php", ""), ENDPOINTS, null).titlePlate,
-    ).toEqual({
-      form: "bare",
-      title: "",
-      dan: "none",
-    });
+    ).toEqual({ title: "", dan: "none" });
   });
 
-  test("takes the public form only for the page's own taiko number, as the only query", () => {
+  test("takes a plate by number only for the page's own, as the only query", () => {
     expect(
       pictureSourcesOf(profile("imgsrc_titleplate.php?taiko_no=000000000000"), ENDPOINTS, null)
         .titlePlate,
-    ).toEqual({ form: "byTaikoNo", title: "サンプルの称号", dan: "none" });
+    ).toEqual({ title: "サンプルの称号", dan: "none" });
   });
 
   test("names the dan my page's label read, which the plate's dan box is drawn after", () => {
@@ -90,14 +85,14 @@ describe("pictureSourcesOf, the title plate", () => {
       myDon: { v: "" },
     });
 
-    expect(kept?.titlePlate).toEqual({ form: "bare", title: "サンプルの称号", dan: "unread" });
+    expect(kept?.titlePlate).toEqual({ title: "サンプルの称号", dan: "unread" });
     expect(
       keptSourcesIn({
         titlePlate: { form: "bare", title: "サンプルの称号", dan: 9 },
         scorePanel: { level: 5 },
         myDon: { v: "" },
       })?.titlePlate,
-    ).toEqual({ form: "bare", title: "サンプルの称号", dan: 9 });
+    ).toEqual({ title: "サンプルの称号", dan: 9 });
   });
 
   test("a page that shows no plate has none", () => {
