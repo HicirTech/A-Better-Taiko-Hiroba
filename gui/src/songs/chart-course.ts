@@ -13,7 +13,9 @@ export function courseOf(tja: string, difficulty: Difficulty): CourseSpecifier |
   const { courseSpecifiers } = getChartInfo(tja);
   return (
     courseSpecifiers.find(
-      (course) => course.playerSide === undefined && difficultyOf(course.difficulty) === difficulty,
+      ({ playerSide, difficulty: course }) =>
+        (playerSide === undefined || playerSide === "single") &&
+        difficultyOf(course) === difficulty,
     ) ?? null
   );
 }
