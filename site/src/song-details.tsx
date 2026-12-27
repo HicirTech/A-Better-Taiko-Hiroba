@@ -65,7 +65,7 @@ function DensityChart({
   );
 }
 
-/** The sites the song list's picture links lead to, by what their readers call them. */
+/** The sites ABTH CDN borrows pictures from, by what their readers call them. */
 const PICTURE_SITES: Readonly<Record<string, string>> = {
   "cdn.wikiwiki.jp": "太鼓の達人 譜面とかWiki",
   "file.taiko.wiki": "taiko.wiki",
@@ -75,23 +75,14 @@ const PICTURE_SITES: Readonly<Record<string, string>> = {
 function ChartMissing({
   site: { words, t },
   absent,
-  elsewhere,
   onRetry,
 }: {
   readonly site: Site;
   readonly absent: boolean;
-  readonly elsewhere: string | undefined;
   readonly onRetry: () => void;
 }) {
   if (absent) {
-    return (
-      <p className="note">
-        {t("details.noPicture")}{" "}
-        {elsewhere !== undefined && (
-          <a href={elsewhere}>{words.pictureOn(PICTURE_SITES[new URL(elsewhere).host] ?? "")}</a>
-        )}
-      </p>
-    );
+    return <p className="note">{t("details.noPicture")}</p>;
   }
   return (
     <div role="alert">
@@ -182,23 +173,31 @@ export function SongDetails({ site, song }: { readonly site: Site; readonly song
         <ChartMissing
           site={site}
           absent={unshown.absent}
-          elsewhere={facts?.pictures?.[0]}
           onRetry={() => {
             setUnshown(null);
             setAttempt(attempt + 1);
           }}
         />
       ) : (
-        <img
-          key={picture}
-          className="chart"
-          src={picture}
-          width="816"
-          alt={words.chartPicture(name, t(DIFFICULTY_LABEL[difficulty]))}
-          onError={() => {
-            isPictureAbsent(picture).then((absent) => setUnshown({ picture, absent }));
-          }}
-        />
+        <figure>
+          <img
+            key={picture}
+            className="chart"
+            src={picture}
+            width="816"
+            alt={words.chartPicture(name, t(DIFFICULTY_LABEL[difficulty]))}
+            onError={() => {
+              isPictureAbsent(picture).then((absent) => setUnshown({ picture, absent }));
+            }}
+          />
+          {facts?.pictureFrom !== undefined && (
+            <figcaption className="note">
+              <a href={facts.pictureFrom}>
+                {words.pictureFrom(PICTURE_SITES[new URL(facts.pictureFrom).host] ?? "")}
+              </a>
+            </figcaption>
+          )}
+        </figure>
       )}
     </article>
   );
