@@ -19,10 +19,12 @@ import {
   densityFile,
 } from "../../src/shared/song-catalogue/read-chart-density";
 import { webpOf } from "./encode";
+import { SOURCE_CREDITS } from "./song-list/published-list";
 import { workOf } from "./work-list";
 
 /** Read by the site's workflow, which builds again only when ESE's commit has moved. */
 const MANIFEST_PATH = "manifest.json";
+const SONG_LIST_FOLDER = "https://github.com/HicirTech/abth-cdn/tree/main/songs";
 
 /** What a build of ABTH CDN says of itself. */
 interface CdnManifest {
@@ -149,12 +151,16 @@ try {
 
 /** The site's front page: what it holds, where it comes from, and that it keeps no chart file. */
 function pageOf(manifest: CdnManifest): string {
+  const credits = Object.values(SOURCE_CREDITS)
+    .map(({ name, url }) => `<a href="${url}">${name}</a>`)
+    .join(", ");
   return `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ABTH CDN</title></head>
 <body>
 <h1>ABTH CDN</h1>
 <p>Chart pictures and note counts for <a href="https://github.com/HicirTech/A-Better-Taiko-Hiroba">A Better Taiko Hiroba</a>, drawn ahead of time from the charts of <a href="https://ese.tjadataba.se/ESE/ESE">ESE</a> (TJADB) with TJA Renderer. No chart file is kept here: only the drawings and the numbers.</p>
+<p>Its song list, kept in <a href="${SONG_LIST_FOLDER}">its repository</a>, is merged from ${credits}.</p>
 <p>${manifest.charts} drawings of ${manifest.songs} songs, from ESE's commit <code>${manifest.ese}</code>, built ${manifest.builtAt}.</p>
 </body>
 </html>
