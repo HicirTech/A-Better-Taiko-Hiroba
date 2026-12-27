@@ -1,0 +1,130 @@
+import type { SiteWords } from "./index";
+
+export const zhHant: SiteWords = {
+  title: "A Better Taiko Hiroba：更好用的鼓眾廣場",
+  about:
+    "免費開源的鼓眾廣場（ドンだーひろば）非官方應用程式，可以查成績、看 Rating、換裝和管理收藏，支援 Windows、macOS、Android 和 iPhone。",
+  menu: "主選單",
+  language: "語言",
+  guides: "使用說明",
+  search: "搜尋歌曲或使用說明",
+  results: "搜尋結果",
+  songs: "歌曲",
+  readingSongs: "正在載入歌曲列表…",
+  songsFailed: "歌曲列表載入不到。請檢查網絡，然後再搜尋一次。",
+  nothingFound: "找不到。試試換個寫法。",
+  left: "已移除",
+  headline: "更好用的鼓眾廣場",
+  lead: "在機舖拿出手機，就可以查成績、換裝、找歌。一打開就先顯示上次讀取的內容，網絡差也照樣看得到。",
+  download: "下載",
+  downloadFor: {
+    windows: "下載 Windows 版",
+    mac: "下載 macOS 版",
+    android: "下載 Android 版",
+    ios: "在 iPhone 上使用",
+  },
+  latest: (version, date) => `免費開源。最新版本 ${version}，${date}推出。`,
+  overviewOnPc: "電腦上的概覽頁：小咚、名牌、成績面板和各項統計",
+  overviewOnPhone: "手機上的概覽頁",
+  features: {
+    scores: {
+      title: "每張譜面的成績，一找就有",
+      words:
+        "最近玩過的排在最前。可以按難度、星級、分類篩選；點開一張譜面，良、可、不可的數目、最高分變化和日本全國排名都看得到。",
+      alt: "成績頁：最近遊玩的譜面，每行附有王冠、成績排名和星級",
+    },
+    rating: {
+      title: "計出 Rating，強項弱項一看便知",
+      words: "按 OurTaiko 的 V1 或 V2 計算，可以看到哪些譜面計入，以及 Rating 一直以來的變化。",
+      alt: "Rating 頁：總分、六項能力的雷達圖和計入的譜面",
+    },
+    costume: {
+      title: "先試穿，滿意才同步",
+      words: "替小咚換裝、選顏色，滿意了才儲存。穿過的配搭都留在歷史記錄裏，隨時可以換回去。",
+      alt: "換裝頁：小咚的預覽和可選的顏色",
+    },
+  },
+  downloadVersion: (version) => `下載 ${version}`,
+  needs: {
+    windows: "64 位元",
+    mac: "按 Mac 的處理器選擇",
+    android: "Android 8 或以上",
+    ios: "iOS 17.5 或以上，須自行簽署",
+  },
+  systems: { windows: "Windows", mac: "macOS", android: "Android", ios: "iPhone、iPad" },
+  files: {
+    setup: "安裝程式",
+    portable: "免安裝 zip",
+    arm: "Apple 晶片",
+    intel: "Intel",
+    apk: "下載 APK",
+    ipa: "下載 IPA",
+  },
+  web: {
+    title: "iPhone 和網頁版",
+    soon: "網頁版仍在準備，尚未開放。",
+    how: "它直接在你已登入的鼓眾廣場頁面裏運行，不用安裝 App，也不用每 7 天重新簽署。",
+    now: "現在想在 iPhone 上使用，要用自己的 Apple 帳戶簽署 IPA。免費帳戶已經足夠，但需要一部電腦。",
+    steps: [
+      "下載上面的 IPA。",
+      "在電腦上安裝 Sideloadly。Windows 還要安裝 iTunes 和 iCloud，兩者都要從 Apple 網站下載。",
+      "用連接線把 iPhone 接上電腦，解鎖後點一下「信任」。",
+      "把 IPA 拖進 Sideloadly，輸入 Apple ID，再按 Start。",
+      "在 iPhone 的「設定 > 私隱與保安」裏開啟「開發者模式」。",
+      "在「設定 > 一般 > VPN 與裝置管理」裏信任你的 Apple ID。",
+    ],
+    sideloadly: "下載 Sideloadly",
+  },
+  notes: "更新內容",
+  olderNotes: "較早的版本",
+  songTitle: "歌曲詳情",
+  songAbout: "太鼓之達人歌曲的星級、BPM、最大連段、譜面圖和烈度。",
+  readingSong: "正在載入歌曲…",
+  songFailed: "這首歌載入不到。請檢查網絡，然後重新載入頁面。",
+  noSong: "在上方搜尋欄輸入歌名，就可以找到歌曲。",
+  gone: "已從遊戲中移除",
+  difficulty: "難度",
+  maxCombo: "最大連段",
+  length: "時長",
+  branches: "譜面分歧",
+  yes: "有",
+  no: "無",
+  chartPicture: (name, difficulty) => `${name}（${difficulty}）的譜面圖`,
+  unofficial:
+    "本項目並非官方出品，與萬代南夢宮娛樂沒有任何關係。太鼓之達人和鼓眾廣場（ドンだーひろば）均屬萬代南夢宮娛樂所有。",
+  sources: "歌曲和譜面資料來自：",
+  licence: "原始碼以 MIT 授權條款公開。",
+  privacy: "你的資料只會在你的裝置和鼓眾廣場之間傳送。",
+  guide: {
+    scores: {
+      lead: "玩過的譜面全部都在這裏，最近玩的排在最前。",
+      alt: "成績頁：每行一張譜面，右邊是王冠、成績排名和星級",
+      sections: {
+        read: {
+          title: "讀取成績",
+          words: [
+            "在手機上把頁面往下拉；在電腦上按 F5，或按左下角的箭頭。第一次會讀取全部成績，需要幾分鐘；中途停了也不要緊，下次會接着讀取。",
+            "之後只會讀取新成績。想全部重新讀取，就往下拉住不放，或按住箭頭，維持 6 秒。",
+          ],
+        },
+        find: {
+          title: "搜尋、篩選和排序",
+          words: [
+            "輸入歌名的一部分就可以搜尋，日文、英文、中文都可以。",
+            "可以按難度、星級、最近遊玩和分類篩選。在手機上，這一行篩選項目可以左右滑動。",
+            "可以按歌名、分數、成績排名、王冠或最近遊玩排序。",
+          ],
+        },
+        details: {
+          title: "譜面詳情",
+          words: [
+            "點一下某一行就會打開詳情。左右滑動或點分頁，可以在成績和歌曲詳情之間切換。",
+            "歌曲詳情裏有 BPM、最大連段、烈度和譜面圖。點開譜面圖可以放大、儲存或分享。",
+            "長按某一行（在電腦上按右鍵），可以把這首歌加入套裝。",
+          ],
+          alt: "手機上的譜面詳情，正在顯示成績",
+        },
+      },
+    },
+  },
+};
