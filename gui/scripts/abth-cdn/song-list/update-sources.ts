@@ -16,6 +16,8 @@ export interface SourceRead<Id extends SourceId> {
 /** How one source is read, `everyMs` apart; `read` answers null when nothing in it has moved. */
 export interface SourceReader<Id extends SourceId> {
   readonly everyMs: number;
+  /** Whether songs kept earlier hold all that is kept now; those that do not are read at once. */
+  readonly isCurrent?: (kept: KeptSource<Id>) => boolean;
   read(kept: KeptSource<Id> | undefined, others: KeptSources): Promise<SourceRead<Id> | null>;
 }
 
@@ -35,19 +37,21 @@ export interface UpdatedSources {
 
 async function updated<Id extends SourceId>(
   id: Id,
-  { everyMs, read }: SourceReader<Id>,
+  { everyMs, isCurrent = () => true, read }: SourceReader<Id>,
   kept: KeptSource<Id> | undefined,
   others: KeptSources,
   now: Date,
 ): Promise<{ readonly kept: KeptSource<Id> | undefined; readonly line: string }> {
-  if (kept !== undefined && now.getTime() - Date.parse(kept.triedAt) < everyMs) {
-    return { kept, line: `${id}: not due, last read ${kept.readAt}` };
+  // Songs of an older shape help the next read, but are never listed.
+  const usable = kept !== undefined && isCurrent(kept) ? kept : undefined;
+  if (usable !== undefined && now.getTime() - Date.parse(usable.triedAt) < everyMs) {
+    return { kept: usable, line: `${id}: not due, last read ${usable.readAt}` };
   }
   const readAt = now.toISOString();
   try {
     const answer = await read(kept, others);
     if (answer === null) {
-      return { kept, line: `${id}: has not moved` };
+      return { kept: usable, line: `${id}: has not moved` };
     }
     const { songs, version } = answer;
     const least = Math.max(1, (kept?.songs.length ?? 0) * LEAST_SHARE);
@@ -61,7 +65,7 @@ async function updated<Id extends SourceId>(
   } catch (failure) {
     const why = failure instanceof Error ? failure.message : String(failure);
     return {
-      kept: kept && { ...kept, triedAt: readAt },
+      kept: usable && { ...usable, triedAt: readAt },
       line: `${id}: failed, its last read stays: ${why}`,
     };
   }

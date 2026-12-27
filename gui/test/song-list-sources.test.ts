@@ -453,6 +453,20 @@ describe("updateSources", () => {
     expect(updated.kept.ourtaiko).toBe(kept);
   });
 
+  test("reads songs kept in an older shape before they are due, and never lists them", async () => {
+    const fresh = { ...kept, triedAt: "2026-12-26T12:00:00.000Z" };
+    const readers = (read: SourceReaders["ourtaiko"]["read"]) =>
+      readersWith({ everyMs: DAILY_MS, isCurrent: () => false, read });
+
+    const read = readers(async () => ({ songs: china(101), version: null }));
+    const failing = readers(() => Promise.reject(new Error("answered 503")));
+
+    expect((await updateSources(read, { ourtaiko: fresh }, NOW)).kept.ourtaiko?.songs).toHaveLength(
+      101,
+    );
+    expect((await updateSources(failing, { ourtaiko: fresh }, NOW)).kept.ourtaiko).toBeUndefined();
+  });
+
   test("leaves a source that is not due unread", async () => {
     const fresh = { ...kept, triedAt: "2026-12-26T12:00:00.000Z" };
     const readers = readersWith({
