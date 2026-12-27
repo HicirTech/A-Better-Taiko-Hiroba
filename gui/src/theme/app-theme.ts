@@ -94,6 +94,8 @@ function createAppTheme(tokens: ThemeTokens): Theme {
             overflowY: "scroll",
             // A pull at the top reads again: no stretch or glow of the page's own competes with it.
             overscrollBehaviorY: "none",
+            // Safari lets two fingers enlarge the whole window, whatever the viewport tag says.
+            touchAction: "pan-x pan-y",
           },
           ...fontsByLanguageMark(tokens),
           // Only iOS knows this property. A long press there would select text or offer a picture.

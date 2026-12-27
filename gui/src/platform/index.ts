@@ -1,6 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 
 import { type HirobaSessionPort, settledPort } from "../shared/session-port";
+import { CAPACITOR_ENDPOINTS } from "./capacitor-sites";
 import { desktopLink } from "./desktop-link";
 import { type DesktopPictures, desktopShare } from "./desktop-share";
 import type { SystemBack } from "./system-back";
@@ -54,6 +55,20 @@ export async function connectPlatform({
       port: settledPort(abth),
       link: desktopLink,
       share: desktopShare(abthPictures),
+    };
+  }
+  if (window.location.origin === CAPACITOR_ENDPOINTS.hirobaOrigin) {
+    const [{ createPagePort }, { pageBack }, { pageShare }] = await Promise.all([
+      import("./page"),
+      import("./page-back"),
+      import("./page-share"),
+    ]);
+    const touchFirst = window.matchMedia("(pointer: coarse)").matches;
+    return {
+      port: settledPort(createPagePort()),
+      link: desktopLink,
+      share: pageShare(touchFirst),
+      ...(touchFirst ? { back: pageBack } : {}),
     };
   }
   const os = Capacitor.getPlatform();

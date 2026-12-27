@@ -1,6 +1,7 @@
 import type { Translator } from "@abth/i18n";
 import { Box, Button } from "@mui/material";
 
+import { WINDOW_HEIGHT } from "./frame-top";
 import { ReadFailureAlert } from "./read-failure-alert";
 import { WORDS_MAX_PX } from "./status-note";
 
@@ -19,7 +20,7 @@ export function WindowCrash({
     <Box
       id="window-crash"
       sx={{
-        minHeight: "100vh",
+        minHeight: WINDOW_HEIGHT,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
