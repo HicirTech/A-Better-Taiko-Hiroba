@@ -31,6 +31,9 @@ export interface EseFiles {
 const hasChart = ({ levels }: EseSong): boolean =>
   DIFFICULTIES.some((difficulty) => levels[difficulty] !== null);
 
+export const isCurrentEse = ({ version }: KeptSource<"ese">): boolean =>
+  version?.endsWith(` ${KEPT_SHAPE}`) ?? false;
+
 /** Every song file of ESE, those OurTaiko's map names under their numbers; null when neither moved. */
 export async function readEseSongs(
   ourtaiko: PoliteSite,

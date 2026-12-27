@@ -9,9 +9,10 @@ import { OFFICIAL_ORIGIN, readOfficialSongs } from "./song-list/official-songs";
 import { OURTAIKO_ORIGIN, readChinaSongs } from "./song-list/ourtaiko-songs";
 import { createPoliteSite, REAL_PARTS } from "./song-list/polite-site";
 import { chartFilesText, listText, reportText } from "./song-list/published-list";
-import { REAL_ESE, readEseSongs } from "./song-list/read-ese";
+import { isCurrentEse, REAL_ESE, readEseSongs } from "./song-list/read-ese";
 import { newsForTable, readTable } from "./song-list/read-table";
 import {
+  isCurrentTaikoWiki,
   readTaikoWikiSongs,
   TAIKO_WIKI_ORIGIN,
   TAIKO_WIKI_PICTURES_ORIGIN,
@@ -72,10 +73,12 @@ const read: SourceReaders = {
   },
   ese: {
     everyMs: DAILY_MS,
+    isCurrent: isCurrentEse,
     read: (kept: KeptSource<"ese"> | undefined) => readEseSongs(ourtaiko, REAL_ESE, kept),
   },
   taikoWiki: {
     everyMs: DAILY_MS,
+    isCurrent: isCurrentTaikoWiki,
     read: (kept: KeptSource<"taikoWiki"> | undefined) => readTaikoWikiSongs(taikoWiki, kept),
   },
 };

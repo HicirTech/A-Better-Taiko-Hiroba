@@ -33,13 +33,16 @@ const withBorrowablePictures = (song: CatalogueSong): CatalogueSong => {
   };
 };
 
+export const isCurrentTaikoWiki = ({ version }: KeptSource<"taikoWiki">): boolean =>
+  version === KEPT_SHAPE;
+
 /** taiko.wiki's songs: all at first, then those changed, over the ones kept. */
 export async function readTaikoWikiSongs(
   site: PoliteSite,
   kept: KeptSource<"taikoWiki"> | undefined,
 ): Promise<SourceRead<"taikoWiki">> {
   const address = new URL(SONG_CATALOGUE_URL);
-  if (kept?.version === KEPT_SHAPE) {
+  if (kept !== undefined && isCurrentTaikoWiki(kept)) {
     // A day back from the last read, so a song changed while it was on its way is read again.
     address.searchParams.set("after", String(Date.parse(kept.readAt) - DAY_MS));
   }
