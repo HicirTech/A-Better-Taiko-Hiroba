@@ -70,6 +70,21 @@
       "name": "@abth/i18n",
       "version": "0.0.0",
     },
+    "site": {
+      "name": "@abth/site",
+      "version": "0.0.0",
+      "dependencies": {
+        "@abth/core": "workspace:*",
+        "@abth/i18n": "workspace:*",
+        "react": "19.3.0",
+        "react-dom": "19.3.0",
+      },
+      "devDependencies": {
+        "@mui/material": "9.4.0",
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+      },
+    },
   },
   "packages": {
     "@abth/core": ["@abth/core@workspace:core"],
@@ -77,6 +92,8 @@
     "@abth/gui": ["@abth/gui@workspace:gui"],
 
     "@abth/i18n": ["@abth/i18n@workspace:i18n"],
+
+    "@abth/site": ["@abth/site@workspace:site"],
 
     "@adobe/css-tools": ["@adobe/css-tools@4.5.0", "", {}, "sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q=="],
 
