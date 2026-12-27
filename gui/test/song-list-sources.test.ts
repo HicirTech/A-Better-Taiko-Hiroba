@@ -6,7 +6,7 @@ import { parseOfficialPage, readOfficialSongs } from "../scripts/abth-cdn/song-l
 import { parseChinaSongs } from "../scripts/abth-cdn/song-list/ourtaiko-songs";
 import type { PoliteSite } from "../scripts/abth-cdn/song-list/polite-site";
 import { type EseRepository, readEseSongs } from "../scripts/abth-cdn/song-list/read-ese";
-import { readTable } from "../scripts/abth-cdn/song-list/read-table";
+import { newsForTable, readTable } from "../scripts/abth-cdn/song-list/read-table";
 import { readTaikoWikiSongs } from "../scripts/abth-cdn/song-list/taiko-wiki-songs";
 import {
   DAILY_MS,
@@ -135,6 +135,13 @@ describe("readTable", () => {
 
     expect(read).toBeNull();
     expect(wiki.asked).toEqual([]);
+  });
+
+  test("tells a run that does not read it which songs are worth a read", () => {
+    const wikiwiki = kept("1000", ...songs);
+
+    expect(newsForTable({ wikiwiki, ...official("三", "六百") }, NOW)).toBeNull();
+    expect(newsForTable({ wikiwiki, ...official("六百", "新曲") }, NOW)).toContain("新曲, #3");
   });
 
   test("reads only the first page for a song that is new", async () => {

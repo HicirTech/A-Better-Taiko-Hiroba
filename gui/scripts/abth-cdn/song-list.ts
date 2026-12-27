@@ -2,7 +2,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { createBrowserParts } from "./song-list/browser-parts";
 import { type KeptSource, type KeptSources, keptIn, keptText } from "./song-list/kept-sources";
 import { mergeSongs, type SourceId } from "./song-list/merge-songs";
 import { OFFICIAL_ORIGIN, readOfficialSongs } from "./song-list/official-songs";
@@ -10,19 +9,25 @@ import { OURTAIKO_ORIGIN, readChinaSongs } from "./song-list/ourtaiko-songs";
 import { createPoliteSite, REAL_PARTS } from "./song-list/polite-site";
 import { listText, reportText } from "./song-list/published-list";
 import { REAL_ESE, readEseSongs } from "./song-list/read-ese";
-import { readTable } from "./song-list/read-table";
+import { newsForTable, readTable } from "./song-list/read-table";
 import { readTaikoWikiSongs, TAIKO_WIKI_ORIGIN } from "./song-list/taiko-wiki-songs";
-import { DAILY_MS, updateSources, WEEKLY_MS } from "./song-list/update-sources";
+import { DAILY_MS, notAsked, type SourceReaders, updateSources } from "./song-list/update-sources";
 import { WIKIWIKI_ORIGIN } from "./song-list/wikiwiki-songs";
 
 // wikiwiki asks for a robot check after some twenty pages three seconds apart.
 const WIKIWIKI_GAP_MS = 60_000;
 const GAP_MS = 10_000;
 
-const { values } = parseArgs({ options: { dir: { type: "string" } } });
-const { dir } = values;
+const { values } = parseArgs({
+  options: {
+    dir: { type: "string" },
+    // wikiwiki does not answer a runner: this reads it by hand, and it alone.
+    wikiwiki: { type: "boolean", default: false },
+  },
+});
+const { dir, wikiwiki: byHand } = values;
 if (dir === undefined) {
-  throw new Error("usage: song-list.ts --dir <folder that holds the list and its sources>");
+  throw new Error("usage: song-list.ts --dir <folder of the list and its sources> [--wikiwiki]");
 }
 
 const pathOf = (id: SourceId): string => join(dir, "sources", `${id}.json`);
@@ -36,14 +41,18 @@ const isComplete = (kept: KeptSources): kept is Required<KeptSources> =>
   Object.values(kept).length === Object.keys(readers).length;
 
 const now = new Date();
-const browser = createBrowserParts();
-const wikiwiki = createPoliteSite(WIKIWIKI_ORIGIN, WIKIWIKI_GAP_MS, browser);
+// Loaded only for the run by hand, as Electron downloads its browser where it has none.
+const browser = byHand
+  ? (await import("./song-list/browser-parts")).createBrowserParts()
+  : undefined;
+const wikiwiki = createPoliteSite(WIKIWIKI_ORIGIN, WIKIWIKI_GAP_MS, browser ?? REAL_PARTS);
 const official = createPoliteSite(OFFICIAL_ORIGIN, GAP_MS, REAL_PARTS);
 const ourtaiko = createPoliteSite(OURTAIKO_ORIGIN, GAP_MS, REAL_PARTS);
 const taikoWiki = createPoliteSite(TAIKO_WIKI_ORIGIN, GAP_MS, REAL_PARTS);
-const readers = {
+const read: SourceReaders = {
   wikiwiki: {
-    everyMs: WEEKLY_MS,
+    // Whoever runs it decides when; it still asks for nothing unless a song has come or gone.
+    everyMs: 0,
     read: (kept: KeptSource<"wikiwiki"> | undefined, others: KeptSources) =>
       readTable(wikiwiki, kept, others, now),
   },
@@ -68,6 +77,10 @@ const readers = {
   },
 };
 
+const none = notAsked;
+const readers: SourceReaders = byHand
+  ? { ...read, official: none(), ourtaiko: none(), ese: none(), taikoWiki: none() }
+  : { ...read, wikiwiki: none() };
 const { kept, log } = await updateSources(
   readers,
   {
@@ -78,8 +91,10 @@ const { kept, log } = await updateSources(
     ...keptOf("taikoWiki"),
   },
   now,
-).finally(browser.close);
-console.log(log.join("\n"));
+).finally(() => browser?.close());
+const news = byHand ? null : newsForTable(kept, now);
+const report = news === null ? log : [...log, news];
+console.log(report.join("\n"));
 mkdirSync(join(dir, "sources"), { recursive: true });
 for (const [id, source] of Object.entries(kept)) {
   writeFileSync(pathOf(id as SourceId), keptText(source));
@@ -97,7 +112,7 @@ if (isComplete(kept)) {
     now,
   );
   writeFileSync(join(dir, "songs.json"), listText(merged, kept, now));
-  writeFileSync(join(dir, "report.json"), reportText(merged, log));
+  writeFileSync(join(dir, "report.json"), reportText(merged, report));
   console.log(
     `${merged.songs.length} songs, ${merged.unmatchedOfficial.length} official titles unmatched, ${merged.disagreements.length} disagreements`,
   );

@@ -2,9 +2,8 @@ import type { KeptSource, KeptSources } from "./kept-sources";
 import type { SourceId, SourceSongs } from "./merge-songs";
 
 const HOUR_MS = 60 * 60 * 1000;
-// Under a day and a week, as a scheduled run starts some minutes early or late.
+// Under a day, as a scheduled run starts some minutes early or late.
 export const DAILY_MS = 20 * HOUR_MS;
-export const WEEKLY_MS = (6 * 24 + 20) * HOUR_MS;
 
 /** A read that brings much less than the last one is taken as cut short. */
 const LEAST_SHARE = 0.9;
@@ -21,6 +20,12 @@ export interface SourceReader<Id extends SourceId> {
 }
 
 export type SourceReaders = { readonly [Id in SourceId]: SourceReader<Id> };
+
+/** Stands in for a source's reader in a run that leaves the source alone. */
+export const notAsked = <Id extends SourceId>(): SourceReader<Id> => ({
+  everyMs: Number.POSITIVE_INFINITY,
+  read: async () => null,
+});
 
 export interface UpdatedSources {
   readonly kept: KeptSources;

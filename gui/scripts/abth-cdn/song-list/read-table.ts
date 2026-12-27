@@ -39,6 +39,27 @@ const songsOf = (others: KeptSources): OtherSongs => ({
   taikoWiki: others.taikoWiki?.songs ?? [],
 });
 
+/** What the official list shows and the kept table lacks: a line for the run's log, or null. */
+export function newsForTable(kept: KeptSources, now: Date): string | null {
+  if (kept.wikiwiki === undefined || kept.official === undefined) {
+    return null;
+  }
+  const { waiting, gone } = newsOf(kept.wikiwiki, songsOf(kept), now);
+  const songs = [...waiting, ...gone.map((songNo) => `#${songNo}`)];
+  return songs.length === 0 ? null : `wikiwiki's table is worth a read, for ${songs.join(", ")}`;
+}
+
+/** Where the official list has moved past the table as last read. */
+function newsOf(
+  { songs, version }: KeptSource<"wikiwiki">,
+  others: OtherSongs,
+  now: Date,
+): { readonly waiting: readonly string[]; readonly gone: readonly string[] } {
+  const { waiting, missing } = partingOf(songs, others, now);
+  const before = new Set((version ?? "").split(" "));
+  return { waiting, gone: missing.filter((songNo) => !before.has(songNo)) };
+}
+
 /** wikiwiki's table, read only where the official list says it changed; null when nowhere. */
 export async function readTable(
   site: PoliteSite,
@@ -58,9 +79,7 @@ export async function readTable(
   if (others.official === undefined) {
     return null;
   }
-  const { waiting, missing } = partingOf(kept.songs, known, now);
-  const before = new Set((kept.version ?? "").split(" "));
-  const gone = missing.filter((songNo) => !before.has(songNo));
+  const { waiting, gone } = newsOf(kept, known, now);
   if (waiting.length === 0 && gone.length === 0) {
     return null;
   }
