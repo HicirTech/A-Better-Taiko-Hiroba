@@ -3,7 +3,13 @@ import { addressOf, downloadsOf, type ReleaseNotes } from "./releases";
 import type { Site } from "./words";
 
 const RECENT_RELEASES = 4;
-const FEATURES = ["scores", "rating", "costume"] as const;
+/** What the app does that Hiroba does not, each with the picture that shows it. */
+const FEATURES = [
+  ["offline", "scores"],
+  ["search", "overview-search"],
+  ["sets", "favorites-sets"],
+  ["suggest", "knowYourself-suggest"],
+] as const;
 
 /** Puts the reader's own system first, before the page is drawn. */
 const PICK_SYSTEM = `(()=>{const a=navigator.userAgent;const s=/Android/.test(a)?"android":/iPhone|iPad/.test(a)||(/Mac/.test(a)&&navigator.maxTouchPoints>1)?"ios":/Mac/.test(a)?"mac":/Windows/.test(a)?"windows":"";const c=document.querySelector('[data-system="'+s+'"]');if(!c)return;c.classList.add("yours");c.parentElement.prepend(c);const h=document.querySelector("#get");h.textContent=h.dataset[s];if(s==="ios")h.href="#web"})()`;
@@ -63,17 +69,17 @@ export function HomePage({
       </section>
 
       <section className="band features">
-        {FEATURES.map((name) => (
+        {FEATURES.map(([name, shot]) => (
           <article key={name}>
             <div>
               <h2>{features[name].title}</h2>
               <p>{features[name].words}</p>
             </div>
             <picture>
-              <source media="(max-width: 700px)" srcSet={`${shots}/${name}-phone.webp`} />
+              <source media="(max-width: 700px)" srcSet={`${shots}/${shot}-phone.webp`} />
               <img
                 className="window"
-                src={`${shots}/${name}-pc.webp`}
+                src={`${shots}/${shot}-pc.webp`}
                 width="1100"
                 height="720"
                 loading="lazy"

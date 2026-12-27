@@ -59,11 +59,11 @@ export function Layout({
             <img src="../icon.webp" alt="" width="40" height="40" />
             <span>A Better Taiko Hiroba</span>
           </a>
-          <div id="search">
+          <div id="site-search-bar">
             <input type="search" placeholder={words.search} aria-label={words.search} />
           </div>
           <nav aria-label={words.menu}>
-            <a href={guideAddress("scores")} aria-current={page === "guide" ? "page" : undefined}>
+            <a href={guideAddress("overview")} aria-current={page === "guide" ? "page" : undefined}>
               {words.guides}
             </a>
             <a href={REPOSITORY}>GitHub</a>

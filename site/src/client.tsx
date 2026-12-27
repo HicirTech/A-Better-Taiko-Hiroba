@@ -31,7 +31,7 @@ function ShownSong({ songs }: { readonly songs: readonly SiteSong[] }) {
   );
 }
 
-const search = document.getElementById("search");
+const search = document.getElementById("site-search-bar");
 if (search !== null) {
   // Words typed, and the cursor, from before this script came are kept.
   const early = search.querySelector("input");
@@ -50,6 +50,11 @@ if (song !== null) {
     () => root.render(<p className="note">{site.words.songFailed}</p>),
   );
 }
+
+// On a phone the guides' names run off the side: the one shown is brought into view.
+document
+  .querySelector(".guide nav [aria-current]")
+  ?.scrollIntoView({ block: "nearest", inline: "center" });
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-locale]")) {
   link.addEventListener("click", () => {

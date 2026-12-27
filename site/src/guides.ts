@@ -1,4 +1,5 @@
 import type { PlainMessageKey } from "@abth/i18n";
+import { PAGES, type Page } from "../../gui/src/navigation/pages";
 import type { Site } from "./words";
 
 interface SectionWords {
@@ -8,13 +9,10 @@ interface SectionWords {
   readonly alt?: string;
 }
 
-const GUIDE_IDS = ["scores"] as const;
-type GuideId = (typeof GUIDE_IDS)[number];
-
-/** A language's guides: each page of the app explained, part by part. */
+/** A language's guides: a page of the app without one does not compile. */
 export type GuideWords = Readonly<
   Record<
-    GuideId,
+    Page,
     {
       readonly lead: string;
       readonly alt: string;
@@ -24,14 +22,24 @@ export type GuideWords = Readonly<
 >;
 
 /** Each guide's name, as the app's menu says it. */
-const GUIDE_NAME: Readonly<Record<GuideId, PlainMessageKey>> = { scores: "nav.scores" };
+const GUIDE_NAME: Readonly<Record<Page, PlainMessageKey>> = {
+  overview: "nav.overview",
+  scores: "nav.scores",
+  rating: "nav.rating",
+  knowYourself: "nav.knowYourself",
+  costume: "nav.costume",
+  nameTitle: "nav.nameTitle",
+  favorites: "nav.favorites",
+  gameSettings: "nav.gameSettings",
+  settings: "nav.settings",
+};
 
 export interface GuideSection extends SectionWords {
   readonly id: string;
 }
 
 export interface Guide {
-  readonly id: GuideId;
+  readonly id: Page;
   readonly title: string;
   readonly lead: string;
   readonly alt: string;
@@ -40,8 +48,8 @@ export interface Guide {
 
 /** The guides in the site's language, which its pages show and its search reads alike. */
 export const guidesOf = ({ words, t }: Site): readonly Guide[] =>
-  GUIDE_IDS.map((id) => {
-    const { lead, alt, sections }: GuideWords[GuideId] = words.guide[id];
+  PAGES.map((id) => {
+    const { lead, alt, sections }: GuideWords[Page] = words.guide[id];
     return {
       id,
       title: t(GUIDE_NAME[id]),

@@ -314,8 +314,11 @@ footer {
 .guide article {
   max-width: 860px;
 }
+.guide section {
+  margin-top: 40px;
+}
 .guide article h2 {
-  margin: 1.6em 0 0.5em;
+  margin-bottom: 0.5em;
   font-size: 1.5rem;
 }
 .guide .lead {
@@ -332,7 +335,7 @@ footer {
   grid-template-columns: minmax(0, 1fr) 260px;
   gap: 32px;
 }
-#search {
+#site-search-bar {
   flex: 1 1 280px;
   max-width: 560px;
 }
@@ -340,7 +343,7 @@ search {
   display: block;
   position: relative;
 }
-#search input {
+#site-search-bar input {
   width: 100%;
   min-height: 48px;
   padding: 8px 20px 8px 48px;
@@ -558,7 +561,7 @@ footer p {
   max-width: 60em;
 }
 @media (max-width: 860px) {
-  .top #search {
+  .top #site-search-bar {
     order: 3;
     flex-basis: 100%;
     max-width: none;
