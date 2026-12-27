@@ -7,7 +7,7 @@ import { mergeSongs, type SourceId } from "./song-list/merge-songs";
 import { OFFICIAL_ORIGIN, readOfficialSongs } from "./song-list/official-songs";
 import { OURTAIKO_ORIGIN, readChinaSongs } from "./song-list/ourtaiko-songs";
 import { createPoliteSite, REAL_PARTS } from "./song-list/polite-site";
-import { listText, reportText } from "./song-list/published-list";
+import { chartFilesText, listText, reportText } from "./song-list/published-list";
 import { REAL_ESE, readEseSongs } from "./song-list/read-ese";
 import { newsForTable, readTable } from "./song-list/read-table";
 import { readTaikoWikiSongs, TAIKO_WIKI_ORIGIN } from "./song-list/taiko-wiki-songs";
@@ -70,10 +70,7 @@ const read: SourceReaders = {
   },
   taikoWiki: {
     everyMs: DAILY_MS,
-    read: async (kept: KeptSource<"taikoWiki"> | undefined) => ({
-      songs: await readTaikoWikiSongs(taikoWiki, kept),
-      version: null,
-    }),
+    read: (kept: KeptSource<"taikoWiki"> | undefined) => readTaikoWikiSongs(taikoWiki, kept),
   },
 };
 
@@ -112,7 +109,11 @@ if (isComplete(kept)) {
     now,
   );
   writeFileSync(join(dir, "songs.json"), listText(merged, kept, now));
+  writeFileSync(join(dir, "ese-charts.json"), chartFilesText(merged));
   writeFileSync(join(dir, "report.json"), reportText(merged, report));
+  for (const { songNo, title, why } of merged.doubtfulCharts) {
+    console.log(`#${songNo} ${title} stays untied to ESE: ${why}`);
+  }
   console.log(
     `${merged.songs.length} songs, ${merged.unmatchedOfficial.length} official titles unmatched, ${merged.disagreements.length} disagreements`,
   );

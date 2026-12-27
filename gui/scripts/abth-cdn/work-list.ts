@@ -6,7 +6,7 @@ export interface CdnWork {
   readonly path: string;
 }
 
-/** The songs OurTaiko's map names, by number, each with a path the apps would accept. */
+/** The songs a map in OurTaiko's shape names, by number, each with a path the apps would accept. */
 export function workOf(mappingText: string): readonly CdnWork[] {
   const mapping = mappingOf(mappingText);
   if (mapping === null) {

@@ -14,7 +14,11 @@ type EseChart = Omit<ChartFacts, "images">;
 
 /** What one of ESE's chart files says of its song. */
 export interface EseSong {
-  readonly songNo: string;
+  /** Its number by OurTaiko's map, or null for a file the map does not name. */
+  readonly songNo: string | null;
+  /** The file inside ESE, or null where the map still names one ESE has moved. */
+  readonly path: string | null;
+  readonly titles: readonly string[];
   readonly titleZh: string | null;
   readonly subtitle: string | null;
   readonly levels: Levels;
@@ -91,11 +95,13 @@ function chartsOf(tja: string): EseSong["charts"] {
 }
 
 /** The facts of one chart file; the file itself is not kept. */
-export function eseSongOf(songNo: string, tja: string): EseSong {
+export function eseSongOf(songNo: string | null, path: string, tja: string): EseSong {
   const { fields, levels, tempos } = headsOf(tja);
   const starsOf = (level: Level) => levels.get(level) ?? null;
   return {
     songNo,
+    path,
+    titles: ["TITLE", "TITLEJA"].flatMap((name) => fields.get(name) ?? []),
     titleZh: fields.get("TITLEZH") ?? null,
     // A subtitle's first two signs say how a simulator shows it.
     subtitle:

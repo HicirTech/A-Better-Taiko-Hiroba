@@ -18,7 +18,7 @@ export interface OfficialMatches {
 }
 
 /** A title by its letters and digits alone, as the sites differ in kana, accents and punctuation. */
-const bareKey = (title: string): string =>
+export const bareKey = (title: string): string =>
   fold(
     titleKey(title)
       .normalize("NFKD")
