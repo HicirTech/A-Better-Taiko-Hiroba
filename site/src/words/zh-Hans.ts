@@ -105,6 +105,7 @@ export const zhHans: SiteWords = {
   sources: "歌曲和谱面数据来自：",
   licence: "源代码以 MIT 许可证开源。",
   privacy: "你的数据只在你的设备和鼓众广场之间往来。",
+  analytics: "本网站使用 Cloudflare 的匿名访问统计，不使用 cookie。",
   onPhone: "手机上",
   onComputer: "电脑上",
   guideGroups: { first: "入门", pages: "各个页面", features: "功能" },

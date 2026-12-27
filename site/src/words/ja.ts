@@ -106,6 +106,8 @@ export const ja: SiteWords = {
   sources: "曲と譜面のデータの提供元：",
   licence: "ソースコードは MIT ライセンスで公開しています。",
   privacy: "データのやり取りは、お使いの端末とドンだーひろばの間だけです。",
+  analytics:
+    "このサイトは、Cloudflare Web Analytics で訪問数を匿名で集計しています。Cookie は使いません。",
   onPhone: "スマホの場合",
   onComputer: "パソコンの場合",
   guideGroups: { first: "はじめに", pages: "各ページ", features: "機能" },

@@ -105,6 +105,7 @@ export const zhHant: SiteWords = {
   sources: "歌曲和譜面資料來自：",
   licence: "原始碼以 MIT 授權條款公開。",
   privacy: "你的資料只會在你的裝置和鼓眾廣場之間傳送。",
+  analytics: "本網站使用 Cloudflare 的匿名瀏覽統計，不使用 cookie。",
   onPhone: "在手機上",
   onComputer: "在電腦上",
   guideGroups: { first: "入門", pages: "各個頁面", features: "功能" },
