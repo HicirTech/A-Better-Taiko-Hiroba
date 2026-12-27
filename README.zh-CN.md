@@ -5,6 +5,8 @@
 
 一套面向鼓众广场（日服）的客户端工具。目前支持桌面端、安卓端、iOS 端以及之后的命令行查看自己的太鼓游玩成绩、修改资料、显示小咚、切换收藏曲目、管理广场上的各项设定等。本工具设计上是完全在设备上运行，并直接与广场通信: 任何你的鼓众数据都不经过我们的任何服务器(因为我根本就没搭服务器)
 
+主页是 **[hiroba.dev](https://hiroba.dev/)**：各平台的下载、每个功能的使用说明，还能查歌、看谱面。
+
 ## 下载
 
 在 [Releases 页面](https://github.com/HicirTech/A-Better-Taiko-Hiroba/releases/latest)下载最新版本：Windows 有安装包和免安装的 zip，macOS 有磁盘映像（dmg，Apple 芯片和 Intel 各一个），安卓是 APK，iOS 是 IPA（安装方法见[下文](#在-ios-上安装)）。有新版本时，App 会提醒你。
