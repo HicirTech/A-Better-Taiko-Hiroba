@@ -295,7 +295,14 @@ test("eseSongOf reads names, levels, tempos and notes, a two-player chart left o
       hard: { maxCombo: 2, playTime: 1, branched: false },
       oni: { maxCombo: 8, playTime: 2.75, branched: false },
     },
+    twoPlayerOnly: [],
   });
+});
+
+test("eseSongOf names the charts that are for two players alone", () => {
+  const tja = "COURSE:Oni\nLEVEL:2\nSTYLE:Double\n#START P1\n1,\n#END\n#START P2\n2,\n#END";
+
+  expect(eseSongOf(null, "A.tja", tja)).toMatchObject({ charts: {}, twoPlayerOnly: ["oni"] });
 });
 
 describe("readEseSongs", () => {

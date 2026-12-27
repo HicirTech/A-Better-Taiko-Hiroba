@@ -28,8 +28,8 @@ export type SourceId = keyof SourceSongs;
 export type ListedChart = {
   readonly [Fact in keyof Omit<ChartFacts, "images">]: ChartFacts[Fact] | null;
 } & {
-  /** Where to see a chart ESE lacks, so that ABTH CDN draws none; absent when nowhere is known. */
-  readonly pictures?: readonly string[];
+  /** Another site's picture of a chart ESE lacks, which ABTH CDN borrows until ESE has it. */
+  readonly pictureFrom?: string;
 };
 
 /** Which source each of a song's facts came from; a fact nothing gives is absent. */
@@ -100,6 +100,23 @@ const otherName = (name: string | null | undefined, title: string): string | nul
 const oneArtist = (subtitle: string | null | undefined): readonly string[] | null =>
   subtitle ? [subtitle] : null;
 
+/**
+ * Pictures a person has looked at and found to be of the single-player chart. Where ESE has a chart
+ * for two players alone, another site's picture mostly shows that one, which never stands in.
+ */
+const SINGLE_PLAYER_PICTURES: readonly string[] = [
+  "https://file.taiko.wiki/img/107786d5-68af-4bb5-a860-c2bc66a72239",
+];
+
+/** The picture to borrow for a chart ESE lacks, or undefined for none or one of a two-player chart. */
+function borrowedFrom(difficulty: Difficulty, { ese, wiki }: SongFacts): string | undefined {
+  const [picture] = wiki?.charts[difficulty]?.images ?? [];
+  const isDoubtful = ese?.twoPlayerOnly.includes(difficulty) ?? false;
+  return picture !== undefined && isDoubtful && !SINGLE_PLAYER_PICTURES.includes(picture)
+    ? undefined
+    : picture;
+}
+
 const NO_CHARTS = { easy: null, normal: null, hard: null, oni: null, ura: null } as const;
 const NO_LEVELS: Levels = NO_CHARTS;
 
@@ -160,12 +177,12 @@ function listedSong(facts: SongFacts, now: Date): ListedSong {
       continue;
     }
     const chart = chartOf(difficulty, facts);
-    const pictures = wiki?.charts[difficulty]?.images ?? [];
+    const pictureFrom = borrowedFrom(difficulty, facts);
     charts[difficulty] = {
       maxCombo: chart?.value.maxCombo ?? null,
       playTime: chart?.value.playTime ?? null,
       branched: chart?.value.branched ?? null,
-      ...(chart?.source !== "ese" && pictures.length > 0 && { pictures }),
+      ...(chart?.source !== "ese" && pictureFrom !== undefined && { pictureFrom }),
     };
     if (chart !== null) {
       chartSources[difficulty] = chart.source;

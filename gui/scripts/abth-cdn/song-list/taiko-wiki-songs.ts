@@ -9,15 +9,18 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Raised when what is kept of a song changes, so every song is read again once. */
 const KEPT_SHAPE = "2";
-/** Whose pictures the site may send a reader to. */
-const PICTURE_HOSTS = ["cdn.wikiwiki.jp", "file.taiko.wiki"];
+/** Whose pictures ABTH CDN borrows for the charts ESE lacks. */
+export const WIKIWIKI_PICTURES_ORIGIN = "https://cdn.wikiwiki.jp";
+export const TAIKO_WIKI_PICTURES_ORIGIN = "https://file.taiko.wiki";
+const PICTURE_ORIGINS = [WIKIWIKI_PICTURES_ORIGIN, TAIKO_WIKI_PICTURES_ORIGIN];
 
-const isLinked = (address: string): boolean =>
-  URL.canParse(address) && PICTURE_HOSTS.includes(new URL(address).host);
+const isBorrowable = (address: string): boolean =>
+  URL.canParse(address) && PICTURE_ORIGINS.includes(new URL(address).origin);
 
-const withLinkedPictures = (song: CatalogueSong): CatalogueSong => {
+const withBorrowablePictures = (song: CatalogueSong): CatalogueSong => {
   const { easy, normal, hard, oni, ura } = song.charts;
-  const bare = (chart: typeof easy) => chart && { ...chart, images: chart.images.filter(isLinked) };
+  const bare = (chart: typeof easy) =>
+    chart && { ...chart, images: chart.images.filter(isBorrowable) };
   return {
     ...song,
     charts: {
@@ -46,7 +49,7 @@ export async function readTaikoWikiSongs(
   }
   const songs = new Map((kept?.songs ?? []).map((song) => [song.songNo, song]));
   for (const song of answer.value.songs) {
-    songs.set(song.songNo, withLinkedPictures(song));
+    songs.set(song.songNo, withBorrowablePictures(song));
   }
   // A song taiko.wiki deletes stays: its names are the last there are.
   return {

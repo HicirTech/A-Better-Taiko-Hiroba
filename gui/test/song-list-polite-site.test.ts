@@ -64,6 +64,19 @@ describe("createPoliteSite", () => {
     expect(steps).toContain("wait 30000");
   });
 
+  test("reads on past a file that is gone, but not past a refusal", async () => {
+    const bytes = new Uint8Array([1, 2]);
+    const { site } = siteWith({
+      "/b.png": { status: 200, text: "", bytes },
+      "/c.png": { status: 429, text: "" },
+    });
+
+    expect(await site.readFile(`${ORIGIN}/a.png`)).toBeNull();
+    expect(await site.readFile(`${ORIGIN}/b.png`)).toEqual(bytes);
+    await expect(site.readFile(`${ORIGIN}/c.png`)).rejects.toThrow(SiteStoppedError);
+    await expect(site.readFile(`${ORIGIN}/b.png`)).rejects.toThrow(SiteStoppedError);
+  });
+
   test("never sends for a page robots.txt bars", async () => {
     const { site, steps } = siteWith({ "/robots.txt": page("User-agent: *\nDisallow: /a") });
 

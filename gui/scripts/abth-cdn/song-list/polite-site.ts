@@ -9,6 +9,8 @@ export class SiteStoppedError extends Error {}
 export interface SiteAnswer {
   readonly status: number;
   readonly text: string;
+  /** The answer as it came; none from a browser window, which gives text alone. */
+  readonly bytes?: Uint8Array;
 }
 
 export interface PoliteSiteParts {
@@ -91,31 +93,45 @@ export function createPoliteSite(origin: string, gapMs: number, parts: PoliteSit
     return robotsOf(status === 200 ? text : "");
   };
 
-  const readNow = async (url: string): Promise<string> => {
+  const readNow = async (url: string, mayBeGone: boolean): Promise<SiteAnswer> => {
     robots ??= await rulesOf();
     if (!isAllowed(robots, url)) {
       throw new SiteStoppedError(`robots.txt bars ${url}`);
     }
     await parts.pause(Math.max(gapMs, robots.delayMs));
-    const { status, text } = await answered(url);
-    if (status !== 200) {
-      throw new SiteStoppedError(`${url} answered ${status}`);
+    const answer = await answered(url);
+    if (answer.status !== 200 && !(mayBeGone && answer.status === 404)) {
+      throw new SiteStoppedError(`${url} answered ${answer.status}`);
     }
-    return text;
+    return answer;
   };
 
   let last: Promise<unknown> = Promise.resolve();
+  /** Once a read has failed, every later one fails with it, unsent. */
+  const inTurn = (url: string, mayBeGone = false): Promise<SiteAnswer> => {
+    const turn = last.then(() => readNow(url, mayBeGone));
+    last = turn;
+    return turn;
+  };
   return {
-    /** The page's text; once a read has failed, every later one fails with it, unsent. */
-    read(url: string): Promise<string> {
-      const turn = last.then(() => readNow(url));
-      last = turn;
-      return turn;
+    read: async (url: string): Promise<string> => (await inTurn(url)).text,
+    /** A file's bytes, or null for one that is gone, which stops no later read. */
+    async readFile(url: string): Promise<Uint8Array | null> {
+      const { status, bytes } = await inTurn(url, true);
+      if (status === 404) {
+        return null;
+      }
+      if (bytes === undefined) {
+        throw new Error(`${url} came as text alone`);
+      }
+      return bytes;
     },
   };
 }
 
-export type PoliteSite = ReturnType<typeof createPoliteSite>;
+type Reader = ReturnType<typeof createPoliteSite>;
+export type PoliteSite = Pick<Reader, "read">;
+export type PoliteFiles = Pick<Reader, "readFile">;
 
 export const REAL_PARTS: PoliteSiteParts = {
   async fetch(url) {
@@ -124,7 +140,8 @@ export const REAL_PARTS: PoliteSiteParts = {
       redirect: "manual",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    return { status: answer.status, text: await answer.text() };
+    const bytes = await answer.bytes();
+    return { status: answer.status, text: new TextDecoder().decode(bytes), bytes };
   },
   pause: (ms) => Bun.sleep(ms),
 };

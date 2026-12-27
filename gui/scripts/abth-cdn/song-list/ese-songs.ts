@@ -24,11 +24,14 @@ export interface EseSong {
   readonly levels: Levels;
   readonly bpm: Omit<SongBpm, "wobbles"> | null;
   readonly charts: Readonly<Partial<Record<Difficulty, EseChart>>>;
+  /** The difficulties the file has for two players alone. */
+  readonly twoPlayerOnly: readonly Difficulty[];
 }
 
 interface TjaHeads {
   readonly fields: ReadonlyMap<string, string>;
   readonly levels: ReadonlyMap<Level, number>;
+  readonly twoPlayer: ReadonlySet<Level>;
   readonly tempos: readonly number[];
 }
 
@@ -38,6 +41,7 @@ const isTempo = (value: number): boolean => Number.isFinite(value) && value > 0;
 function headsOf(tja: string): TjaHeads {
   const fields = new Map<string, string>();
   const levels = new Map<Level, number>();
+  const twoPlayer = new Set<Level>();
   const tempos: number[] = [];
   let level: Level | undefined;
   let stars: number | null = null;
@@ -50,6 +54,8 @@ function headsOf(tja: string): TjaHeads {
       if (level !== undefined && stars !== null && !levels.has(level)) {
         levels.set(level, stars);
       }
+    } else if (command === "#START" && level !== undefined) {
+      twoPlayer.add(level);
     } else if (command === "#BPMCHANGE" && !double) {
       tempos.push(Number(argument));
     }
@@ -72,7 +78,7 @@ function headsOf(tja: string): TjaHeads {
       fields.set(name, value);
     }
   }
-  return { fields, levels, tempos: tempos.filter(isTempo) };
+  return { fields, levels, twoPlayer, tempos: tempos.filter(isTempo) };
 }
 
 const TENTH_OF_A_MS = 1e4;
@@ -96,7 +102,7 @@ function chartsOf(tja: string): EseSong["charts"] {
 
 /** The facts of one chart file; the file itself is not kept. */
 export function eseSongOf(songNo: string | null, path: string, tja: string): EseSong {
-  const { fields, levels, tempos } = headsOf(tja);
+  const { fields, levels, twoPlayer, tempos } = headsOf(tja);
   const starsOf = (level: Level) => levels.get(level) ?? null;
   return {
     songNo,
@@ -115,5 +121,9 @@ export function eseSongOf(songNo: string | null, path: string, tja: string): Ese
     },
     bpm: tempos.length === 0 ? null : { min: Math.min(...tempos), max: Math.max(...tempos) },
     charts: chartsOf(tja),
+    twoPlayerOnly: DIFFICULTIES.filter((_, at) => {
+      const level = (at + 1) as Level;
+      return twoPlayer.has(level) && !levels.has(level);
+    }),
   };
 }

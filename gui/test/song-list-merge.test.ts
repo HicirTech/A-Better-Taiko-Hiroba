@@ -34,6 +34,7 @@ const ese = (fields: Partial<EseSong> = {}): EseSong => ({
   levels: { ...NONE, oni: 7, ura: 9 },
   bpm: { min: 120, max: 180 },
   charts: { oni: { maxCombo: 400, playTime: 90, branched: true } },
+  twoPlayerOnly: [],
   ...fields,
 });
 const wiki = (fields: Partial<CatalogueSong> = {}): CatalogueSong => ({
@@ -227,14 +228,31 @@ describe("mergeSongs, for a file OurTaiko's map does not name", () => {
     expect(chartFiles).toEqual({ "5": "01 Pop/A/A.tja" });
   });
 
-  test("says where to see a chart ESE lacks, and nowhere for one it has", () => {
+  test("names the picture to borrow for a chart ESE lacks, and none for one it has", () => {
     const images = ["https://file.taiko.wiki/x.png"];
     const oni = { maxCombo: 401, playTime: 91, branched: false, images };
     const taikoWiki = [wiki({ charts: { ...NONE, oni } })];
 
-    expect(merged({ taikoWiki }).songs[0]?.charts.oni?.pictures).toEqual(images);
-    expect(merged({ taikoWiki, ese: [ese()] }).songs[0]?.charts.oni?.pictures).toBeUndefined();
+    expect(merged({ taikoWiki }).songs[0]?.charts.oni?.pictureFrom).toBe(
+      "https://file.taiko.wiki/x.png",
+    );
+    expect(merged({ taikoWiki, ese: [ese()] }).songs[0]?.charts.oni?.pictureFrom).toBeUndefined();
   });
+});
+
+test("borrows no picture of a chart ESE has for two players alone, unless one was looked at", () => {
+  const pictureOf = (image: string) => {
+    const oni = { maxCombo: 401, playTime: 91, branched: false, images: [image] };
+    const { songs } = merged({
+      ese: [ese({ charts: {}, twoPlayerOnly: ["oni"] })],
+      taikoWiki: [wiki({ charts: { ...NONE, oni } })],
+    });
+    return songs[0]?.charts.oni?.pictureFrom;
+  };
+  const seen = "https://file.taiko.wiki/img/107786d5-68af-4bb5-a860-c2bc66a72239";
+
+  expect(pictureOf("https://file.taiko.wiki/x.png")).toBeUndefined();
+  expect(pictureOf(seen)).toBe(seen);
 });
 
 describe("matchOfficial", () => {

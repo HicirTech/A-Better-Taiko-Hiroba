@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { updatePictures, wantedPictures } from "./song-list/borrowed-pictures";
 import { type KeptSource, type KeptSources, keptIn, keptText } from "./song-list/kept-sources";
 import { mergeSongs, type SourceId } from "./song-list/merge-songs";
 import { OFFICIAL_ORIGIN, readOfficialSongs } from "./song-list/official-songs";
@@ -10,7 +11,12 @@ import { createPoliteSite, REAL_PARTS } from "./song-list/polite-site";
 import { chartFilesText, listText, reportText } from "./song-list/published-list";
 import { REAL_ESE, readEseSongs } from "./song-list/read-ese";
 import { newsForTable, readTable } from "./song-list/read-table";
-import { readTaikoWikiSongs, TAIKO_WIKI_ORIGIN } from "./song-list/taiko-wiki-songs";
+import {
+  readTaikoWikiSongs,
+  TAIKO_WIKI_ORIGIN,
+  TAIKO_WIKI_PICTURES_ORIGIN,
+  WIKIWIKI_PICTURES_ORIGIN,
+} from "./song-list/taiko-wiki-songs";
 import { DAILY_MS, notAsked, type SourceReaders, updateSources } from "./song-list/update-sources";
 import { WIKIWIKI_ORIGIN } from "./song-list/wikiwiki-songs";
 
@@ -110,7 +116,16 @@ if (isComplete(kept)) {
   );
   writeFileSync(join(dir, "songs.json"), listText(merged, kept, now));
   writeFileSync(join(dir, "ese-charts.json"), chartFilesText(merged));
-  writeFileSync(join(dir, "report.json"), reportText(merged, report));
+  // wikiwiki's pictures, like its pages, are read only in the run by hand.
+  const pictures = byHand
+    ? createPoliteSite(WIKIWIKI_PICTURES_ORIGIN, WIKIWIKI_GAP_MS, REAL_PARTS)
+    : createPoliteSite(TAIKO_WIKI_PICTURES_ORIGIN, GAP_MS, REAL_PARTS);
+  const read = byHand ? WIKIWIKI_PICTURES_ORIGIN : TAIKO_WIKI_PICTURES_ORIGIN;
+  const pictureLog = await updatePictures(dir, wantedPictures(merged.songs), (address) =>
+    new URL(address).origin === read ? pictures : null,
+  );
+  console.log(pictureLog.join("\n"));
+  writeFileSync(join(dir, "report.json"), reportText(merged, [...report, ...pictureLog]));
   for (const { songNo, title, why } of merged.doubtfulCharts) {
     console.log(`#${songNo} ${title} stays untied to ESE: ${why}`);
   }
