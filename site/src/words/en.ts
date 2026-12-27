@@ -107,6 +107,7 @@ export const en = {
   sources: "Song and chart data come from:",
   licence: "The source code is available under the MIT License.",
   privacy: "Your data only ever travels between your device and Donder Hiroba.",
+  analytics: "This site counts visits anonymously with Cloudflare Web Analytics, without cookies.",
   onPhone: "On a phone",
   onComputer: "On a computer",
   guideGroups: { first: "First steps", pages: "The pages", features: "Features" },

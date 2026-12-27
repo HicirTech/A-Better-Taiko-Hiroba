@@ -62,7 +62,10 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
 
+      # The token is no secret: every page shows it, and it counts hiroba.dev's visits alone.
       - name: Build
+        env:
+          ABTH_ANALYTICS_TOKEN: bba17e6492b54d49911bb3acc8039522
         run: bun run build:site
 
       - uses: actions/upload-pages-artifact@v5

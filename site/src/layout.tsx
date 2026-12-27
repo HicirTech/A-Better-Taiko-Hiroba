@@ -6,6 +6,9 @@ import { SITES, type Site } from "./words";
 const REPOSITORY = "https://github.com/HicirTech/A-Better-Taiko-Hiroba";
 const SITE_ADDRESS = "https://hiroba.dev";
 
+/** The token of Cloudflare Web Analytics, which counts visits; a build without one counts none. */
+const ANALYTICS_TOKEN = process.env.ABTH_ANALYTICS_TOKEN;
+
 export type PageName = "home" | "song" | "guide";
 
 const CREDITS: readonly (readonly [string, string])[] = [
@@ -102,8 +105,16 @@ export function Layout({
           <p>
             <a href={REPOSITORY}>{words.licence}</a> {words.privacy}
           </p>
+          {ANALYTICS_TOKEN && <p>{words.analytics}</p>}
         </footer>
         <script type="module" src="../client.js" />
+        {ANALYTICS_TOKEN && (
+          <script
+            type="module"
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: ANALYTICS_TOKEN })}
+          />
+        )}
       </body>
     </html>
   );
