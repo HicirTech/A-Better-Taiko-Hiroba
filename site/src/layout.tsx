@@ -1,10 +1,11 @@
 import { LOCALE_NAMES } from "@abth/i18n";
 import type { ReactNode } from "react";
+import { SITE_ADDRESS, SITE_NAME } from "./address";
 import { guideAddress } from "./guides";
+import { SiteName } from "./site-name";
 import { SITES, type Site } from "./words";
 
 const REPOSITORY = "https://github.com/HicirTech/A-Better-Taiko-Hiroba";
-export const SITE_ADDRESS = "https://hiroba.dev";
 
 /** The token of Cloudflare Web Analytics, which counts visits; a build without one counts none. */
 const ANALYTICS_TOKEN = process.env.ABTH_ANALYTICS_TOKEN;
@@ -53,14 +54,16 @@ export function Layout({
             href={`${SITE_ADDRESS}/${each.locale}/${file}`}
           />
         ))}
-        <link rel="icon" href="../icon.webp" />
+        <meta property="og:site_name" content={SITE_NAME} />
+        {page === "home" && <SiteName />}
+        <link rel="icon" type="image/png" sizes="192x192" href="../icon.png" />
         <link rel="stylesheet" href="../site.css" />
       </head>
       <body>
         <header className="top">
           <a className="brand" href="index.html">
             <img src="../icon.webp" alt="" width="40" height="40" />
-            <span>A Better Taiko Hiroba</span>
+            <span>{SITE_NAME}</span>
           </a>
           <div id="site-search-bar">
             <input type="search" placeholder={words.search} aria-label={words.search} />

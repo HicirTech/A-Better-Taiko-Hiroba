@@ -1,4 +1,4 @@
-import { SITE_ADDRESS } from "./layout";
+import { SITE_ADDRESS } from "./address";
 
 /** The pages search engines are to find, each a path from the site's root. */
 export const sitemapOf = (pages: readonly string[]): string =>
