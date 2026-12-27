@@ -1,0 +1,86 @@
+name: Site
+
+# Builds the home page and the guides, and publishes them on GitHub Pages from main. A pull request
+# only builds them, and keeps the pages as an artifact.
+on:
+  push:
+    branches: [main]
+    # The site, and what it is built from: the app's texts, search, colours and song data.
+    paths: &paths
+      - .github/workflows/site.yml
+      - site/**
+      - core/**
+      - i18n/**
+      - gui/src/**
+      - package.json
+      - bun.lock
+  pull_request:
+    branches: [main]
+    paths: *paths
+  # The pages offer the newest version's files. A release made by a workflow starts no other, so
+  # this follows the Release run itself.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+# Cancel a superseded build of a pull request; a publication is never cancelled half-way.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the site
+    # Of the Release runs, only a tag's that made its release; the others are dry runs.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The versions and their notes are read from the tags.
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          # The same pin as in ci.yml: keep them in step.
+          bun-version: 1.4.2
+
+      - name: Cache dependencies
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build:site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/out
+
+  publish:
+    name: Publish the site
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
