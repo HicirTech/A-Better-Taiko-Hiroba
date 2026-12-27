@@ -14,17 +14,24 @@ type EseChart = Omit<ChartFacts, "images">;
 
 /** What one of ESE's chart files says of its song. */
 export interface EseSong {
-  readonly songNo: string;
+  /** Its number by OurTaiko's map, or null for a file the map does not name. */
+  readonly songNo: string | null;
+  /** The file inside ESE, or null where the map still names one ESE has moved. */
+  readonly path: string | null;
+  readonly titles: readonly string[];
   readonly titleZh: string | null;
   readonly subtitle: string | null;
   readonly levels: Levels;
   readonly bpm: Omit<SongBpm, "wobbles"> | null;
   readonly charts: Readonly<Partial<Record<Difficulty, EseChart>>>;
+  /** The difficulties the file has for two players alone. */
+  readonly twoPlayerOnly: readonly Difficulty[];
 }
 
 interface TjaHeads {
   readonly fields: ReadonlyMap<string, string>;
   readonly levels: ReadonlyMap<Level, number>;
+  readonly twoPlayer: ReadonlySet<Level>;
   readonly tempos: readonly number[];
 }
 
@@ -34,6 +41,7 @@ const isTempo = (value: number): boolean => Number.isFinite(value) && value > 0;
 function headsOf(tja: string): TjaHeads {
   const fields = new Map<string, string>();
   const levels = new Map<Level, number>();
+  const twoPlayer = new Set<Level>();
   const tempos: number[] = [];
   let level: Level | undefined;
   let stars: number | null = null;
@@ -46,6 +54,8 @@ function headsOf(tja: string): TjaHeads {
       if (level !== undefined && stars !== null && !levels.has(level)) {
         levels.set(level, stars);
       }
+    } else if (command === "#START" && level !== undefined) {
+      twoPlayer.add(level);
     } else if (command === "#BPMCHANGE" && !double) {
       tempos.push(Number(argument));
     }
@@ -68,7 +78,7 @@ function headsOf(tja: string): TjaHeads {
       fields.set(name, value);
     }
   }
-  return { fields, levels, tempos: tempos.filter(isTempo) };
+  return { fields, levels, twoPlayer, tempos: tempos.filter(isTempo) };
 }
 
 const TENTH_OF_A_MS = 1e4;
@@ -91,11 +101,13 @@ function chartsOf(tja: string): EseSong["charts"] {
 }
 
 /** The facts of one chart file; the file itself is not kept. */
-export function eseSongOf(songNo: string, tja: string): EseSong {
-  const { fields, levels, tempos } = headsOf(tja);
+export function eseSongOf(songNo: string | null, path: string, tja: string): EseSong {
+  const { fields, levels, twoPlayer, tempos } = headsOf(tja);
   const starsOf = (level: Level) => levels.get(level) ?? null;
   return {
     songNo,
+    path,
+    titles: ["TITLE", "TITLEJA"].flatMap((name) => fields.get(name) ?? []),
     titleZh: fields.get("TITLEZH") ?? null,
     // A subtitle's first two signs say how a simulator shows it.
     subtitle:
@@ -109,5 +121,9 @@ export function eseSongOf(songNo: string, tja: string): EseSong {
     },
     bpm: tempos.length === 0 ? null : { min: Math.min(...tempos), max: Math.max(...tempos) },
     charts: chartsOf(tja),
+    twoPlayerOnly: DIFFICULTIES.filter((_, at) => {
+      const level = (at + 1) as Level;
+      return twoPlayer.has(level) && !levels.has(level);
+    }),
   };
 }

@@ -27,11 +27,14 @@ const listed = (fields: Partial<OfficialSong> = {}): OfficialSong => ({
 });
 const ese = (fields: Partial<EseSong> = {}): EseSong => ({
   songNo: "5",
+  path: "01 Pop/A/A.tja",
+  titles: ["つくり曲"],
   titleZh: "ESE名",
   subtitle: "ESE artist",
   levels: { ...NONE, oni: 7, ura: 9 },
   bpm: { min: 120, max: 180 },
   charts: { oni: { maxCombo: 400, playTime: 90, branched: true } },
+  twoPlayerOnly: [],
   ...fields,
 });
 const wiki = (fields: Partial<CatalogueSong> = {}): CatalogueSong => ({
@@ -168,6 +171,88 @@ describe("mergeSongs", () => {
       { songNo: "5", difficulty: "oni", fact: "maxCombo", said: { ese: 400, taikoWiki: 401 } },
     ]);
   });
+});
+
+describe("mergeSongs, for a file OurTaiko's map does not name", () => {
+  const official = [listed({ levels: { ...NONE, oni: 8 } })];
+  const file = (fields: Partial<EseSong> = {}) =>
+    ese({ songNo: null, levels: { ...NONE, oni: 8 }, ...fields });
+
+  test("ties it to the song of its title, star levels and max combos", () => {
+    const taikoWiki = [
+      wiki({
+        charts: { ...NONE, oni: { maxCombo: 400, playTime: 91, branched: false, images: [] } },
+      }),
+    ];
+    const { songs, chartFiles, doubtfulCharts } = merged({ official, ese: [file()], taikoWiki });
+
+    expect(chartFiles).toEqual({ "5": "01 Pop/A/A.tja" });
+    expect(songs[0]?.from.charts).toEqual({ oni: "ese" });
+    expect(doubtfulCharts).toEqual([]);
+  });
+
+  test.each([
+    ["a star level differs", { ese: [file({ levels: { ...NONE, oni: 9 } })] }, "★9, not ★8"],
+    ["a max combo differs", { ese: [file()], taikoWiki: [wiki()] }, "400 notes, not 401"],
+    ["two files have the title", { ese: [file(), file({ path: "B.tja" })] }, "several files"],
+    [
+      "two songs have the title",
+      {
+        ese: [file()],
+        official: [],
+        wikiwiki: [row(), row({ songNo: "6" })],
+        taikoWiki: [wiki({ levels: { ...NONE, oni: 8 } }), wiki({ songNo: "6" })],
+      },
+      "several songs",
+    ],
+    ["it is for two players alone", { ese: [file({ levels: NONE, charts: {} })] }, "★-, not ★8"],
+  ])("leaves it untied, and says why, when %s", (_when, sources, why) => {
+    const { chartFiles, doubtfulCharts } = merged({ official, ...sources });
+
+    expect(chartFiles).toEqual({});
+    expect(doubtfulCharts[0]?.why).toContain(why);
+  });
+
+  test("ties the new place of a file ESE moved, over what the map last had", () => {
+    const { chartFiles } = merged({
+      official,
+      ese: [ese({ path: null }), file({ path: "B.tja" })],
+    });
+
+    expect(chartFiles).toEqual({ "5": "B.tja" });
+  });
+
+  test("leaves a song that has its file alone", () => {
+    const { chartFiles } = merged({ official, ese: [ese(), file({ path: "B.tja" })] });
+
+    expect(chartFiles).toEqual({ "5": "01 Pop/A/A.tja" });
+  });
+
+  test("names the picture to borrow for a chart ESE lacks, and none for one it has", () => {
+    const images = ["https://file.taiko.wiki/x.png"];
+    const oni = { maxCombo: 401, playTime: 91, branched: false, images };
+    const taikoWiki = [wiki({ charts: { ...NONE, oni } })];
+
+    expect(merged({ taikoWiki }).songs[0]?.charts.oni?.pictureFrom).toBe(
+      "https://file.taiko.wiki/x.png",
+    );
+    expect(merged({ taikoWiki, ese: [ese()] }).songs[0]?.charts.oni?.pictureFrom).toBeUndefined();
+  });
+});
+
+test("borrows no picture of a chart ESE has for two players alone, unless one was looked at", () => {
+  const pictureOf = (image: string) => {
+    const oni = { maxCombo: 401, playTime: 91, branched: false, images: [image] };
+    const { songs } = merged({
+      ese: [ese({ charts: {}, twoPlayerOnly: ["oni"] })],
+      taikoWiki: [wiki({ charts: { ...NONE, oni } })],
+    });
+    return songs[0]?.charts.oni?.pictureFrom;
+  };
+  const seen = "https://file.taiko.wiki/img/107786d5-68af-4bb5-a860-c2bc66a72239";
+
+  expect(pictureOf("https://file.taiko.wiki/x.png")).toBeUndefined();
+  expect(pictureOf(seen)).toBe(seen);
 });
 
 describe("matchOfficial", () => {

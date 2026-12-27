@@ -283,8 +283,10 @@ LEVEL:5
 #END`;
 
 test("eseSongOf reads names, levels, tempos and notes, a two-player chart left out", () => {
-  expect(eseSongOf("5", TJA)).toEqual({
+  expect(eseSongOf("5", "A.tja", TJA)).toEqual({
     songNo: "5",
+    path: "A.tja",
+    titles: ["Made Up"],
     titleZh: "编的歌",
     subtitle: "Somebody",
     levels: { easy: null, normal: null, hard: 5, oni: 8, ura: null },
@@ -293,7 +295,14 @@ test("eseSongOf reads names, levels, tempos and notes, a two-player chart left o
       hard: { maxCombo: 2, playTime: 1, branched: false },
       oni: { maxCombo: 8, playTime: 2.75, branched: false },
     },
+    twoPlayerOnly: [],
   });
+});
+
+test("eseSongOf names the charts that are for two players alone", () => {
+  const tja = "COURSE:Oni\nLEVEL:2\nSTYLE:Double\n#START P1\n1,\n#END\n#START P2\n2,\n#END";
+
+  expect(eseSongOf(null, "A.tja", tja)).toMatchObject({ charts: {}, twoPlayerOnly: ["oni"] });
 });
 
 describe("readEseSongs", () => {
@@ -305,7 +314,7 @@ describe("readEseSongs", () => {
       commit: async () => commit,
       cloned: async (use) => {
         clones += 1;
-        return use((path) => files[path] ?? null);
+        return use({ paths: Object.keys(files), textOf: (path) => files[path] ?? null });
       },
     };
     return { repository, clones: () => clones };
@@ -326,26 +335,51 @@ describe("readEseSongs", () => {
   });
 
   test("keeps what a file last said when the map lags behind its move", async () => {
-    const moved = eseSongOf("6", TJA);
+    const moved = eseSongOf("6", "02 Anime/B/B.tja", TJA);
     const kept: KeptSource<"ese"> = { readAt: "", triedAt: "", version: "older", songs: [moved] };
 
     const read = await readEseSongs(site(), eseWith({ "01 Pop/A/A.tja": TJA }).repository, kept);
 
-    expect(read?.songs.map(({ songNo }) => songNo)).toEqual(["5", "6"]);
+    expect(read?.songs.map(({ songNo, path }) => [songNo, path])).toEqual([
+      ["5", "01 Pop/A/A.tja"],
+      ["6", null],
+    ]);
+  });
+
+  test("keeps the files the map does not name with no number, but for those with no chart", async () => {
+    const files = {
+      "01 Pop/A/A.tja": TJA,
+      "09 Namco Original/New/New.tja": TJA,
+      "11 Dan Dojo/Dan.tja": "TITLE:Dan",
+    };
+
+    const read = await readEseSongs(site(), eseWith(files).repository, undefined);
+
+    expect(read?.songs.map(({ songNo, path }) => [songNo, path])).toEqual([
+      ["5", "01 Pop/A/A.tja"],
+      [null, "09 Namco Original/New/New.tja"],
+    ]);
   });
 });
 
 const wikiEntry = (songNo: string, fields: object = {}) => ({
   songNo,
   title: `曲${songNo}`,
-  courses: { oni: { level: 7, maxCombo: 300, playTime: 90, images: ["https://a.example/x.png"] } },
+  courses: {
+    oni: {
+      level: 7,
+      maxCombo: 300,
+      playTime: 90,
+      images: ["https://a.example/x.png", "https://file.taiko.wiki/x.png"],
+    },
+  },
   ...fields,
 });
 
 describe("readTaikoWikiSongs", () => {
   test("asks for the changes alone, and keeps a song taiko.wiki deletes", async () => {
     const all = siteOf({ "song/all": JSON.stringify([wikiEntry("1"), wikiEntry("2")]) });
-    const songs = await readTaikoWikiSongs(all, undefined);
+    const { songs, version } = await readTaikoWikiSongs(all, undefined);
     const after = Date.parse("2026-12-25T00:00:00.000Z");
     const changes = siteOf({
       [`?after=${after}`]: JSON.stringify([
@@ -355,14 +389,23 @@ describe("readTaikoWikiSongs", () => {
     });
 
     const readAt = "2026-12-26T00:00:00.000Z";
-    const kept = { readAt, triedAt: readAt, version: null, songs };
-    const read = await readTaikoWikiSongs(changes, kept);
+    const kept = { readAt, triedAt: readAt, version, songs };
+    const read = (await readTaikoWikiSongs(changes, kept)).songs;
 
     expect(read.map(({ songNo, titleEn }) => [songNo, titleEn])).toEqual([
       ["1", "One"],
       ["2", null],
     ]);
-    expect(read[0]?.charts.oni?.images).toEqual([]);
+    expect(read[0]?.charts.oni?.images).toEqual(["https://file.taiko.wiki/x.png"]);
+  });
+
+  test("asks for every song again when what is kept of one was less", async () => {
+    const all = siteOf({ "song/all": JSON.stringify([wikiEntry("1")]) });
+    const older = { readAt: "2026-12-26T00:00:00.000Z", triedAt: "", version: null, songs: [] };
+
+    await readTaikoWikiSongs(all, older);
+
+    expect(all.asked[0]).not.toContain("after");
   });
 });
 

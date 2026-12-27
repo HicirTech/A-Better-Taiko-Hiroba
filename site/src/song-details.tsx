@@ -65,6 +65,12 @@ function DensityChart({
   );
 }
 
+/** The sites ABTH CDN borrows pictures from, by what their readers call them. */
+const PICTURE_SITES: Readonly<Record<string, string>> = {
+  "cdn.wikiwiki.jp": "太鼓の達人 譜面とかWiki",
+  "file.taiko.wiki": "taiko.wiki",
+};
+
 /** In the picture's place: there is none, or it did not come and can be asked for again. */
 function ChartMissing({
   site: { words, t },
@@ -173,16 +179,25 @@ export function SongDetails({ site, song }: { readonly site: Site; readonly song
           }}
         />
       ) : (
-        <img
-          key={picture}
-          className="chart"
-          src={picture}
-          width="816"
-          alt={words.chartPicture(name, t(DIFFICULTY_LABEL[difficulty]))}
-          onError={() => {
-            isPictureAbsent(picture).then((absent) => setUnshown({ picture, absent }));
-          }}
-        />
+        <figure>
+          <img
+            key={picture}
+            className="chart"
+            src={picture}
+            width="816"
+            alt={words.chartPicture(name, t(DIFFICULTY_LABEL[difficulty]))}
+            onError={() => {
+              isPictureAbsent(picture).then((absent) => setUnshown({ picture, absent }));
+            }}
+          />
+          {facts?.pictureFrom !== undefined && (
+            <figcaption className="note">
+              <a href={facts.pictureFrom}>
+                {words.pictureFrom(PICTURE_SITES[new URL(facts.pictureFrom).host] ?? "")}
+              </a>
+            </figcaption>
+          )}
+        </figure>
       )}
     </article>
   );

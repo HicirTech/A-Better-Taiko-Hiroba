@@ -28,8 +28,12 @@ export function listText(merged: MergedSongs, kept: Required<KeptSources>, now: 
   return `{"version":${LIST_VERSION},"builtAt":${JSON.stringify(now.toISOString())},"sources":${JSON.stringify(sources)},"songs":${linesOf(merged.songs)}}\n`;
 }
 
+/** ESE's file for each song, in the shape of OurTaiko's map, for the job that draws the charts. */
+export const chartFilesText = ({ chartFiles }: MergedSongs): string =>
+  `${JSON.stringify(chartFiles, null, 1)}\n`;
+
 /** What a person should look at: how the sources did, whom they lost, and where they differ. */
 export function reportText(merged: MergedSongs, log: readonly string[]): string {
-  const { unmatchedOfficial, disagreements } = merged;
-  return `{"sources":${linesOf(log)},"unmatchedOfficial":${linesOf(unmatchedOfficial)},"disagreements":${linesOf(disagreements)}}\n`;
+  const { unmatchedOfficial, disagreements, doubtfulCharts } = merged;
+  return `{"sources":${linesOf(log)},"unmatchedOfficial":${linesOf(unmatchedOfficial)},"doubtfulCharts":${linesOf(doubtfulCharts)},"disagreements":${linesOf(disagreements)}}\n`;
 }

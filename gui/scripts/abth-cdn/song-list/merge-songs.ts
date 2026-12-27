@@ -10,6 +10,7 @@ import type { EseSong } from "./ese-songs";
 import { matchOfficial, type OfficialMatches } from "./match-official";
 import type { Levels, OfficialSong } from "./official-songs";
 import type { ChinaSong } from "./ourtaiko-songs";
+import { type DoubtfulChart, type OpenSong, tieCharts } from "./tie-charts";
 import { hasLeft, isAnnounced, isEventOnly, versionOf, type WikiwikiSong } from "./wikiwiki-songs";
 
 /** What every source last gave, by the name the published list calls it. */
@@ -26,6 +27,9 @@ export type SourceId = keyof SourceSongs;
 /** A chart's facts; null where no source gives one. */
 export type ListedChart = {
   readonly [Fact in keyof Omit<ChartFacts, "images">]: ChartFacts[Fact] | null;
+} & {
+  /** Another site's picture of a chart ESE lacks, which ABTH CDN borrows until ESE has it. */
+  readonly pictureFrom?: string;
 };
 
 /** Which source each of a song's facts came from; a fact nothing gives is absent. */
@@ -39,7 +43,7 @@ interface Origins {
   readonly charts?: Readonly<Partial<Record<Difficulty, SourceId>>>;
 }
 
-/** A song of the published list: the app's own shape of one, with no picture links. */
+/** A song of the published list: the app's own shape of one. */
 export interface ListedSong extends Omit<CatalogueSong, "charts"> {
   readonly charts: Readonly<Record<Difficulty, ListedChart | null>>;
   /** Whether the song is gone from the game. */
@@ -59,6 +63,9 @@ export interface MergedSongs {
   readonly songs: readonly ListedSong[];
   readonly unmatchedOfficial: readonly string[];
   readonly disagreements: readonly Disagreement[];
+  /** ESE's file for each song number that has one. */
+  readonly chartFiles: Readonly<Record<string, string>>;
+  readonly doubtfulCharts: readonly DoubtfulChart[];
 }
 
 interface SongFacts {
@@ -92,6 +99,23 @@ const otherName = (name: string | null | undefined, title: string): string | nul
 
 const oneArtist = (subtitle: string | null | undefined): readonly string[] | null =>
   subtitle ? [subtitle] : null;
+
+/**
+ * Pictures a person has looked at and found to be of the single-player chart. Where ESE has a chart
+ * for two players alone, another site's picture mostly shows that one, which never stands in.
+ */
+const SINGLE_PLAYER_PICTURES: readonly string[] = [
+  "https://file.taiko.wiki/img/107786d5-68af-4bb5-a860-c2bc66a72239",
+];
+
+/** The picture to borrow for a chart ESE lacks, or undefined for none or one of a two-player chart. */
+function borrowedFrom(difficulty: Difficulty, { ese, wiki }: SongFacts): string | undefined {
+  const [picture] = wiki?.charts[difficulty]?.images ?? [];
+  const isDoubtful = ese?.twoPlayerOnly.includes(difficulty) ?? false;
+  return picture !== undefined && isDoubtful && !SINGLE_PLAYER_PICTURES.includes(picture)
+    ? undefined
+    : picture;
+}
 
 const NO_CHARTS = { easy: null, normal: null, hard: null, oni: null, ura: null } as const;
 const NO_LEVELS: Levels = NO_CHARTS;
@@ -153,10 +177,12 @@ function listedSong(facts: SongFacts, now: Date): ListedSong {
       continue;
     }
     const chart = chartOf(difficulty, facts);
+    const pictureFrom = borrowedFrom(difficulty, facts);
     charts[difficulty] = {
       maxCombo: chart?.value.maxCombo ?? null,
       playTime: chart?.value.playTime ?? null,
       branched: chart?.value.branched ?? null,
+      ...(chart?.source !== "ese" && pictureFrom !== undefined && { pictureFrom }),
     };
     if (chart !== null) {
       chartSources[difficulty] = chart.source;
@@ -215,8 +241,11 @@ function disagreementsOf({ row, official, ese, wiki }: SongFacts): readonly Disa
   ]);
 }
 
-const byNumber = <Song extends { readonly songNo: string }>(songs: readonly Song[]) =>
-  new Map(songs.map((song) => [song.songNo, song]));
+const byNumber = <Song extends { readonly songNo: string | null }>(songs: readonly Song[]) =>
+  new Map(songs.flatMap((song) => (song.songNo === null ? [] : [[song.songNo, song] as const])));
+
+const isShown = ({ note }: WikiwikiSong, now: Date): boolean =>
+  !hasLeft(note, now) && !isEventOnly(note);
 
 /** The table's songs, with those taiko.wiki alone numbers so far. */
 function numberedRows({ wikiwiki, taikoWiki }: SourceSongs): readonly WikiwikiSong[] {
@@ -240,7 +269,7 @@ export function tieOfficial(
   return matchOfficial(
     official,
     rows
-      .filter(({ note }) => !hasLeft(note, now) && !isEventOnly(note))
+      .filter((row) => isShown(row, now))
       .map((row) => {
         const { songNo, title, genres } = row;
         return {
@@ -254,6 +283,28 @@ export function tieOfficial(
   );
 }
 
+/** A song ESE's files are looked through for, or null for one that could not be told by them. */
+function openSong({ row, official, china, ese, wiki }: SongFacts, now: Date): OpenSong | null {
+  const levels = givenLevels(official?.levels) ?? givenLevels(wiki?.levels);
+  if ((ese !== undefined && ese.path !== null) || levels === null || !isShown(row, now)) {
+    return null;
+  }
+  const maxCombos: Partial<Record<Difficulty, number>> = {};
+  for (const difficulty of DIFFICULTIES) {
+    const known = wiki?.charts[difficulty]?.maxCombo;
+    if (known != null) {
+      maxCombos[difficulty] = known;
+    }
+  }
+  const titles = [row.title, official?.title, wiki?.title, china?.title];
+  return {
+    songNo: row.songNo,
+    titles: titles.filter((title) => title !== undefined),
+    levels,
+    maxCombos,
+  };
+}
+
 /** One list of every numbered song, each fact from the first source that gives it. */
 export function mergeSongs(sources: SourceSongs, now: Date): MergedSongs {
   const china = byNumber(sources.ourtaiko);
@@ -261,7 +312,7 @@ export function mergeSongs(sources: SourceSongs, now: Date): MergedSongs {
   const wiki = byNumber(sources.taikoWiki);
   const rows = numberedRows(sources);
   const { bySongNo, unmatched } = tieOfficial(rows, sources, now);
-  const facts = rows.map(
+  const mapped = rows.map(
     (row): SongFacts => ({
       row,
       official: bySongNo.get(row.songNo),
@@ -270,9 +321,22 @@ export function mergeSongs(sources: SourceSongs, now: Date): MergedSongs {
       wiki: wiki.get(row.songNo),
     }),
   );
+  const tied = tieCharts(
+    mapped.flatMap((each) => openSong(each, now) ?? []),
+    sources.ese.filter(({ songNo }) => songNo === null),
+  );
+  const tiedByNumber = byNumber(tied.songs);
+  const facts = mapped.map((each) => ({
+    ...each,
+    ese: tiedByNumber.get(each.row.songNo) ?? each.ese,
+  }));
   return {
     songs: facts.map((each) => listedSong(each, now)),
     unmatchedOfficial: unmatched,
     disagreements: facts.flatMap(disagreementsOf),
+    chartFiles: Object.fromEntries(
+      facts.flatMap(({ row, ese: file }) => (file?.path ? [[row.songNo, file.path]] : [])),
+    ),
+    doubtfulCharts: tied.doubtful,
   };
 }

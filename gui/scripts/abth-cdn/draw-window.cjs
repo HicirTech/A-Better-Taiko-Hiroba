@@ -45,7 +45,6 @@ app.whenReady().then(async () => {
   const { difficulties, songs } = JSON.parse(fs.readFileSync(workFile, "utf8"));
   fs.mkdirSync(pngFolder, { recursive: true });
   let window = await drawingWindow();
-  const leftOut = [];
   let drawn = 0;
   for (const [at, { songNo, file }] of songs.entries()) {
     const place = `song ${at + 1} of ${songs.length}`;
@@ -54,7 +53,6 @@ app.whenReady().then(async () => {
     const answer = await drawSong(window, tja);
     if (answer.failed !== undefined) {
       process.stdout.write(`left out ${songNo}, ${place}: ${answer.failed}\n`);
-      leftOut.push(songNo);
       // A page stuck in a chart answers nothing more: a new window draws the rest.
       window.destroy();
       window = await drawingWindow();
@@ -69,7 +67,6 @@ app.whenReady().then(async () => {
       }
     });
   }
-  fs.writeFileSync(path.join(pageFolder, "left-out.json"), JSON.stringify(leftOut));
   process.stdout.write(`drew ${drawn} charts of ${songs.length} songs\n`);
   app.quit();
 });

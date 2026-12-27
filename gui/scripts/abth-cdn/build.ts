@@ -1,5 +1,8 @@
 /** ABTH CDN's site from an ESE clone: each chart drawn and counted where it lies, never copied. */
+
+import { createHash } from "node:crypto";
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -19,10 +22,16 @@ import {
   densityFile,
 } from "../../src/shared/song-catalogue/read-chart-density";
 import { webpOf } from "./encode";
+import {
+  PICTURES_FOLDER,
+  PICTURES_INDEX,
+  type PictureIndex,
+  pictureFile,
+} from "./song-list/borrowed-pictures";
 import { SOURCE_CREDITS } from "./song-list/published-list";
 import { workOf } from "./work-list";
 
-/** Read by the site's workflow, which builds again only when ESE's commit has moved. */
+/** Read by the site's workflow, which builds again only when ESE or the map of its files moved. */
 const MANIFEST_PATH = "manifest.json";
 const SONG_LIST_FOLDER = "https://github.com/HicirTech/abth-cdn/tree/main/songs";
 
@@ -30,41 +39,54 @@ const SONG_LIST_FOLDER = "https://github.com/HicirTech/abth-cdn/tree/main/songs"
 interface CdnManifest {
   /** ESE's commit the charts were drawn from. */
   readonly ese: string;
+  /** The SHA-256 of `ese-charts.json` and `pictures.json`, one after the other. */
+  readonly inputs: string;
   readonly builtAt: string;
   readonly songs: number;
   readonly charts: number;
-  /** Drawings left out, as `<song>/<difficulty>`: charts the renderer or WebP could not take. */
+  /** Charts whose notes were counted and that have no drawing, as `<song>/<difficulty>`. */
   readonly skipped: readonly string[];
+  /** The charts ESE lacks, each with the address its picture was borrowed from. */
+  readonly borrowed: Readonly<Record<string, string>>;
 }
 
 const { values } = parseArgs({
   options: {
     ese: { type: "string" },
-    map: { type: "string" },
+    songs: { type: "string" },
     out: { type: "string" },
     commit: { type: "string" },
   },
 });
-const { ese, map, out, commit } = values;
-if (ese === undefined || map === undefined || out === undefined || commit === undefined) {
-  throw new Error("usage: build.ts --ese <clone> --map <map.json> --out <site> --commit <sha>");
+const { ese, songs: listFolder, out, commit } = values;
+if (ese === undefined || listFolder === undefined || out === undefined || commit === undefined) {
+  throw new Error(
+    "usage: build.ts --ese <clone> --songs <folder of the song list> --out <site> --commit <sha>",
+  );
 }
 
-const work = workOf(readFileSync(map, "utf8")).map((song) => ({
+const mapText = readFileSync(join(listFolder, "ese-charts.json"), "utf8");
+const picturesText = readFileSync(join(listFolder, PICTURES_INDEX), "utf8");
+const work = workOf(mapText).map((song) => ({
   ...song,
   file: join(ese, song.path),
 }));
 const found = work.filter(({ file }) => existsSync(file));
-console.log(`${work.length} songs in OurTaiko's map, ${found.length} with a chart in the clone`);
+console.log(`${work.length} songs in the map, ${found.length} with a chart in the clone`);
+if (found.length === 0) {
+  throw new Error("no song has a chart: the site would come out empty");
+}
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "densities"), { recursive: true });
 let densities = 0;
-/** Each song's charts, as its notes were counted: a song the window leaves out names them. */
-const courses = new Map<string, readonly string[]>();
+/** Every chart whose notes were counted, less those drawn. */
+const undrawn = new Set<string>();
 for (const { songNo, file } of found) {
   const counted = densitiesByDifficulty(new TextDecoder("utf-8").decode(readFileSync(file)));
-  courses.set(songNo, Object.keys(counted));
+  for (const difficulty of Object.keys(counted)) {
+    undrawn.add(`${songNo}/${difficulty}`);
+  }
   if (Object.keys(counted).length > 0) {
     writeFileSync(join(out, cdnDensityPath(songNo)), densityFile(counted));
     densities += 1;
@@ -108,12 +130,6 @@ try {
   }
 
   let charts = 0;
-  const leftOut: readonly string[] = JSON.parse(
-    readFileSync(join(scratch, "left-out.json"), "utf8"),
-  );
-  const skipped = leftOut.flatMap((songNo) =>
-    (courses.get(songNo) ?? []).map((difficulty) => `${songNo}/${difficulty}`),
-  );
   const drawings = readdirSync(pngs).sort();
   for (const [at, name] of drawings.entries()) {
     const [songNo = "", difficulty = ""] = name.replace(/\.png$/, "").split("-");
@@ -123,7 +139,6 @@ try {
     const place = `${at + 1} of ${drawings.length}`;
     const webp = await webpOf(readFileSync(join(pngs, name)));
     if (webp === null) {
-      skipped.push(`${songNo}/${difficulty}`);
       console.log(`left out ${songNo}/${difficulty}, ${place}: no WebP can hold it`);
       continue;
     }
@@ -131,16 +146,31 @@ try {
     mkdirSync(join(target, ".."), { recursive: true });
     writeFileSync(target, webp);
     charts += 1;
+    undrawn.delete(`${songNo}/${difficulty}`);
     console.log(`kept ${songNo}/${difficulty}.webp, ${place}`);
   }
-  console.log(`kept ${charts} drawings as WebP, left out ${skipped.length}`);
+  const borrowed: Record<string, string> = {};
+  const pictures: PictureIndex = JSON.parse(picturesText);
+  for (const [chart, { from, kept }] of Object.entries(pictures)) {
+    const target = join(out, "charts", pictureFile(chart));
+    if (kept && !existsSync(target)) {
+      mkdirSync(join(target, ".."), { recursive: true });
+      copyFileSync(join(listFolder, PICTURES_FOLDER, pictureFile(chart)), target);
+      borrowed[chart] = from;
+      undrawn.delete(chart);
+    }
+  }
+  const skipped = [...undrawn];
+  console.log(`kept ${charts} drawings as WebP, left out: ${skipped.join(", ") || "none"}`);
 
   const manifest: CdnManifest = {
     ese: commit,
+    inputs: createHash("sha256").update(mapText).update(picturesText).digest("hex"),
     builtAt: new Date().toISOString(),
     songs: found.length,
     charts,
     skipped,
+    borrowed,
   };
   writeFileSync(join(out, MANIFEST_PATH), `${JSON.stringify(manifest, null, 2)}\n`);
   writeFileSync(join(out, ".nojekyll"), "");
