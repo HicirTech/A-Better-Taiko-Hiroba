@@ -5,6 +5,8 @@
 
 A client-side toolkit for Donder Hiroba (donderhiroba.jp), the Japanese play-data site for Taiko no Tatsujin. It browses and changes your own play data — scores, profile, My Don, favourite songs, settings — from a desktop app, an Android or iOS app and, later, the command line, with an interface that stays out of your way. It runs on your own device and talks to Hiroba directly; none of your data passes through a server of ours.
 
+**[hiroba.dev](https://hiroba.dev/)** is its home page: downloads for every device, a guide to every feature, and a search of every song with its charts.
+
 ## Download
 
 Get the latest version from the [Releases page](https://github.com/HicirTech/A-Better-Taiko-Hiroba/releases/latest): an installer or a portable zip for Windows, a disk image for macOS (Apple silicon or Intel), an APK for Android, and an IPA for iOS ([installing it](#installing-on-ios)). The app tells you when a newer version is out.
