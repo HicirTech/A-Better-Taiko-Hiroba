@@ -5,7 +5,8 @@
   "workspaces": [
     "core",
     "i18n",
-    "gui"
+    "gui",
+    "site"
   ],
   "engines": {
     "bun": ">=1.4.2"
@@ -35,13 +36,15 @@
     "ios:live": "bun gui/scripts/ios.ts live",
     "check": "bun run --parallel --no-exit-on-error format:check lint typecheck test check:update-feed",
     "test": "bun test",
-    "typecheck": "bun run --parallel --no-exit-on-error typecheck:core typecheck:i18n typecheck:gui typecheck:gui-electron typecheck:gui-node typecheck:gui-dom",
+    "typecheck": "bun run --parallel --no-exit-on-error typecheck:core typecheck:i18n typecheck:gui typecheck:gui-electron typecheck:gui-node typecheck:gui-dom typecheck:site",
     "typecheck:core": "tsc --noEmit -p core",
     "typecheck:i18n": "tsc --noEmit -p i18n",
     "typecheck:gui": "tsc --noEmit -p gui",
     "typecheck:gui-electron": "tsc --noEmit -p gui/electron",
     "typecheck:gui-node": "tsc --noEmit -p gui/tsconfig.node.json",
     "typecheck:gui-dom": "tsc --noEmit -p gui/test-dom",
+    "typecheck:site": "tsc --noEmit -p site",
+    "build:site": "bun site/scripts/build.ts",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "lint": "biome check --formatter-enabled=false .",
