@@ -3,7 +3,7 @@ import { guideAddress, guidesOf } from "./guides";
 import type { SiteSong } from "./song-list";
 import type { Site } from "./words";
 
-const MOST_GUIDES = 4;
+const MOST_GUIDES = 6;
 const MOST_SONGS = 12;
 
 /** A part of a guide whose heading or words hold what was asked. */
@@ -31,38 +31,40 @@ function excerpt(text: string, at: number, length: number): Marked {
   };
 }
 
-/** The guides' parts that hold `query`: those named so first, then those that mention it. */
+/** What of the guides holds `query`: pages named so first, then parts named so, then mentions. */
 export function findGuides(site: Site, query: string): readonly FoundGuide[] {
   const wanted = fold(query).trim();
   if (wanted === "") {
     return [];
   }
+  const pages: FoundGuide[] = [];
   const named: FoundGuide[] = [];
   const mentioned: FoundGuide[] = [];
   for (const guide of guidesOf(site)) {
     if (fold(guide.title).includes(wanted)) {
       const words = { text: guide.lead, bold: [] };
-      named.push({ address: guideAddress(guide.id), title: guide.title, words });
+      pages.push({ address: guideAddress(guide.id), title: guide.title, words });
     }
-    for (const { id, title, words: texts } of guide.sections) {
+    for (const { id, title, words = [], steps = [], phone, computer } of guide.sections) {
+      const texts = [...words, ...steps, phone ?? "", computer ?? ""];
       const found = texts.find((text) => fold(text).includes(wanted));
       const inTitle = fold(title).includes(wanted);
       if (found === undefined && !inTitle) {
         continue;
       }
-      const words =
+      const excerpted =
         found === undefined
           ? { text: texts[0] ?? "", bold: [] }
           : excerpt(found, fold(found).indexOf(wanted), wanted.length);
       const part = {
         address: guideAddress(guide.id, id),
         title: `${guide.title} · ${title}`,
-        words,
+        words: excerpted,
       };
       (inTitle ? named : mentioned).push(part);
     }
   }
-  return [...named, ...mentioned].slice(0, MOST_GUIDES);
+  return [...pages, ...named, ...mentioned].slice(0, MOST_GUIDES);
 }
 
 /** The songs with `query` in a name, those still in the game first. */

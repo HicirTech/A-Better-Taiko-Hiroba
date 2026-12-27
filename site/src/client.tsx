@@ -51,10 +51,10 @@ if (song !== null) {
   );
 }
 
-// On a phone the guides' names run off the side: the one shown is brought into view.
-document
-  .querySelector(".guide nav [aria-current]")
-  ?.scrollIntoView({ block: "nearest", inline: "center" });
+// The guides' menu stands beside the page on a wide window, and folds away above it on a phone.
+if (window.matchMedia("(max-width: 860px)").matches) {
+  document.querySelector(".menu")?.removeAttribute("open");
+}
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-locale]")) {
   link.addEventListener("click", () => {

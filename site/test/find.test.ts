@@ -56,7 +56,7 @@ describe("findGuides", () => {
   test("finds a part by its words, with the match marked", () => {
     const [found] = findGuides(SITE, "加入套装");
 
-    expect(found?.address).toBe("guide-scores.html#details");
+    expect(found?.address).toBe("guide-scores.html#addToSet");
     const [start, end] = found?.words.bold[0] ?? [0, 0];
     expect(found?.words.text.slice(start, end)).toBe("加入套装");
   });
