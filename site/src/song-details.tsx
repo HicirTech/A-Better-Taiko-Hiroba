@@ -65,18 +65,33 @@ function DensityChart({
   );
 }
 
+/** The sites the song list's picture links lead to, by what their readers call them. */
+const PICTURE_SITES: Readonly<Record<string, string>> = {
+  "cdn.wikiwiki.jp": "太鼓の達人 譜面とかWiki",
+  "file.taiko.wiki": "taiko.wiki",
+};
+
 /** In the picture's place: there is none, or it did not come and can be asked for again. */
 function ChartMissing({
   site: { words, t },
   absent,
+  elsewhere,
   onRetry,
 }: {
   readonly site: Site;
   readonly absent: boolean;
+  readonly elsewhere: string | undefined;
   readonly onRetry: () => void;
 }) {
   if (absent) {
-    return <p className="note">{t("details.noPicture")}</p>;
+    return (
+      <p className="note">
+        {t("details.noPicture")}{" "}
+        {elsewhere !== undefined && (
+          <a href={elsewhere}>{words.pictureOn(PICTURE_SITES[new URL(elsewhere).host] ?? "")}</a>
+        )}
+      </p>
+    );
   }
   return (
     <div role="alert">
@@ -167,6 +182,7 @@ export function SongDetails({ site, song }: { readonly site: Site; readonly song
         <ChartMissing
           site={site}
           absent={unshown.absent}
+          elsewhere={facts?.pictures?.[0]}
           onRetry={() => {
             setUnshown(null);
             setAttempt(attempt + 1);

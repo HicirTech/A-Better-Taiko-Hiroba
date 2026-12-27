@@ -22,6 +22,8 @@ interface ListedChart {
   readonly maxCombo: number | null;
   readonly playTime: number | null;
   readonly branched: boolean | null;
+  /** Where to see a chart ABTH CDN has no picture of. */
+  readonly pictures?: readonly string[];
 }
 
 /** A song of ABTH CDN's list, in the shape the app's own search takes. */

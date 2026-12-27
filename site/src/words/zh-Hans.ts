@@ -98,6 +98,7 @@ export const zhHans: SiteWords = {
   yes: "有",
   no: "无",
   retry: "重试",
+  pictureOn: (site) => `去${site}看`,
   chartPicture: (name, difficulty) => `${name}（${difficulty}）的谱面图`,
   unofficial:
     "本项目并非官方出品，与万代南梦宫娱乐无关。太鼓之达人和鼓众广场（ドンだーひろば）均归万代南梦宫娱乐所有。",
