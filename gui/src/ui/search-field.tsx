@@ -1,6 +1,6 @@
 import type { Translator } from "@abth/i18n";
 import { Box, IconButton, InputBase, Paper, Skeleton } from "@mui/material";
-import { type RefObject, useState } from "react";
+import { type ReactNode, type RefObject, useState } from "react";
 
 import { ArrowBackIcon, CloseIcon, SearchIcon } from "./icons";
 
@@ -39,6 +39,8 @@ export interface SearchFieldProps {
   readonly autoFocus?: boolean | undefined;
   /** What a search takes, in place of the placeholder while open and empty; none with a history. */
   readonly hint?: string | undefined;
+  /** At the bar's end while no words are typed. */
+  readonly end?: ReactNode;
 }
 
 /** A search field as Gmail draws it: a search mark, or a way back out, the words, and a ×. */
@@ -53,6 +55,7 @@ export function SearchField({
   inputRef,
   autoFocus,
   hint,
+  end,
 }: SearchFieldProps) {
   const { t } = i18n;
   const label = t("picker.search");
@@ -111,6 +114,7 @@ export function SearchField({
         }}
         sx={{ flex: 1, minWidth: 0 }}
       />
+      {query === "" && end}
       {query !== "" && (
         <IconButton id={`${id}-clear`} aria-label={t("search.clear")} onClick={() => onQuery("")}>
           <CloseIcon />

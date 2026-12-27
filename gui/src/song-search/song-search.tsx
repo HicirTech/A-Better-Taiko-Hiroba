@@ -18,6 +18,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { ListenMode } from "../listen/listen-mode";
 import type { ShownDifficulty } from "../shared/song-catalogue/shown-difficulty";
 import { lookOfCatalogue } from "../shared/song-catalogue/song-look";
 import type { SongCatalogue } from "../shared/song-catalogue/use-song-catalogue";
@@ -28,7 +29,7 @@ import { SongListFailed } from "../songs/song-list-failed";
 import { useSongDetails } from "../songs/use-song-details";
 import { OnScreenBackContext, useBackLeaves } from "../ui/back-closers";
 import { FrameTop, PAGE_HEIGHT } from "../ui/frame-top";
-import { CloseIcon, HistoryIcon } from "../ui/icons";
+import { CloseIcon, HearingIcon, HistoryIcon } from "../ui/icons";
 import { OperationSnackbar } from "../ui/operation-snackbar";
 import { ProgressBar } from "../ui/progress-bar";
 import { LONG_HOLD_MS } from "../ui/pull-gesture";
@@ -84,6 +85,7 @@ export function SongSearch({
   const [active, setActive] = useState(false);
   const { shown: backShown } = useContext(OnScreenBackContext);
   const [query, setQuery] = useState("");
+  const [listening, setListening] = useState(false);
   const recent = keptSearches.searches;
   const details = useSongDetails(
     catalogue.songs,
@@ -219,6 +221,15 @@ export function SongSearch({
           onLeave={active && !backShown ? leave : undefined}
           onSubmit={() => keptSearches.remember(query)}
           hint={recent.length === 0 ? t("picker.searchHint") : undefined}
+          end={
+            <IconButton
+              id="song-search-listen"
+              aria-label="听歌识曲"
+              onClick={() => setListening(true)}
+            >
+              <HearingIcon />
+            </IconButton>
+          }
         />
       </FrameTop>
       {active && rereading && (
@@ -238,6 +249,7 @@ export function SongSearch({
           </Box>
         ))}
       {children(active)}
+      <ListenMode open={listening} onClose={() => setListening(false)} />
       <SongDetails
         {...songDetails}
         opened={details.opened}
