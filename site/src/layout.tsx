@@ -4,7 +4,7 @@ import { guideAddress } from "./guides";
 import { SITES, type Site } from "./words";
 
 const REPOSITORY = "https://github.com/HicirTech/A-Better-Taiko-Hiroba";
-const SITE_ADDRESS = "https://hiroba.dev";
+export const SITE_ADDRESS = "https://hiroba.dev";
 
 /** The token of Cloudflare Web Analytics, which counts visits; a build without one counts none. */
 const ANALYTICS_TOKEN = process.env.ABTH_ANALYTICS_TOKEN;

@@ -11,6 +11,7 @@ import { guideAddress, guidesOf } from "../src/guides";
 import { HomePage } from "../src/home-page";
 import type { ReleaseNotes } from "../src/releases";
 import { RootPage } from "../src/root-page";
+import { ROBOTS, sitemapOf } from "../src/sitemap";
 import { SongPage } from "../src/song-page";
 import { SITES } from "../src/words";
 
@@ -96,6 +97,14 @@ for (const site of SITES) {
     write(`${locale}/${guideAddress(guide.id)}`, GuidePage({ site, guide }));
   }
 }
+// Not the song page, which holds nothing until it is told which song.
+const listed = SITES.flatMap((site) =>
+  ["index.html", ...guidesOf(site).map(({ id }) => guideAddress(id))].map(
+    (file) => `${site.locale}/${file}`,
+  ),
+);
+writeFileSync(join(OUT, "sitemap.xml"), sitemapOf(listed));
+writeFileSync(join(OUT, "robots.txt"), ROBOTS);
 const built = await Bun.build({
   entrypoints: [join(ROOT, "src/client.tsx"), join(ROOT, "src/root.ts")],
   outdir: OUT,
