@@ -97,6 +97,7 @@ export const zhHant: SiteWords = {
   branches: "譜面分歧",
   yes: "有",
   no: "無",
+  retry: "重試",
   chartPicture: (name, difficulty) => `${name}（${difficulty}）的譜面圖`,
   unofficial:
     "本項目並非官方出品，與萬代南夢宮娛樂沒有任何關係。太鼓之達人和鼓眾廣場（ドンだーひろば）均屬萬代南夢宮娛樂所有。",

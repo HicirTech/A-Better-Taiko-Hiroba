@@ -150,8 +150,13 @@ footer {
   background: var(--primary);
   box-shadow: var(--lift);
   color: var(--on-primary);
+  font: inherit;
   font-weight: 500;
   text-decoration: none;
+}
+button.button {
+  border: 0;
+  cursor: pointer;
 }
 .button:hover {
   background: var(--primary-dark);

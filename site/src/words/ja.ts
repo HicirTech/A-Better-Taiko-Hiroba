@@ -98,6 +98,7 @@ export const ja: SiteWords = {
   branches: "譜面分岐",
   yes: "あり",
   no: "なし",
+  retry: "再試行",
   chartPicture: (name, difficulty) => `${name}（${difficulty}）の譜面`,
   unofficial:
     "非公式のプロジェクトです。株式会社バンダイナムコエンターテインメントとは一切関係ありません。「太鼓の達人」と「ドンだーひろば」の権利は同社にあります。",
