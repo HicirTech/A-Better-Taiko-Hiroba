@@ -1975,7 +1975,7 @@ function drawAllBranchesNotes(
   branches.forEach((b) => {
     const branchVirtualBars = virtualBars.map((vb) => ({
       ...vb,
-      bar: b.data.bars[vb.originalIndex],
+      bar: b.data.bars[vb.originalIndex] ?? [],
     }));
 
     const branchFrames = barFrames.map((f, idx) => {
