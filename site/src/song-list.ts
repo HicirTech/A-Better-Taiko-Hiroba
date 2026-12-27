@@ -74,6 +74,13 @@ export async function readDensities(songNo: string): Promise<SongDensityRead | n
 export const chartPicture = (songNo: string, difficulty: Difficulty): string =>
   `${ABTH_CDN_URL}${cdnChartPath(songNo, difficulty)}`;
 
+/** Whether ABTH CDN says it has no such picture; false when it could not be asked, or was busy. */
+export const isPictureAbsent = (picture: string): Promise<boolean> =>
+  fetch(picture, { method: "HEAD" }).then(
+    ({ status }) => status === 404,
+    () => false,
+  );
+
 const tidy = (tempo: number): string => String(Math.round(tempo * 10) / 10);
 
 /** "154", "120–240", or "≈168" for a tempo that wobbles, to a tenth. */

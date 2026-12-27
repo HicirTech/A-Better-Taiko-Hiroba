@@ -99,6 +99,7 @@ export const en = {
   branches: "Branches",
   yes: "Yes",
   no: "No",
+  retry: "Retry",
   chartPicture: (name: string, difficulty: string) => `The ${difficulty} chart of ${name}`,
   unofficial:
     "This is an unofficial project and has no connection with Bandai Namco Entertainment. Taiko no Tatsujin and Donder Hiroba (ドンだーひろば) belong to Bandai Namco Entertainment.",

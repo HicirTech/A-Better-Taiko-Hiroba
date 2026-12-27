@@ -15,7 +15,13 @@ import {
   GENRE_COLOUR,
   GENRE_LABEL,
 } from "../../gui/src/shared/song-catalogue/genre-look";
-import { chartPicture, readDensities, type SiteSong, tempoText } from "./song-list";
+import {
+  chartPicture,
+  isPictureAbsent,
+  readDensities,
+  type SiteSong,
+  tempoText,
+} from "./song-list";
 import type { Site } from "./words";
 
 const clock = (seconds: number): string =>
@@ -59,6 +65,29 @@ function DensityChart({
   );
 }
 
+/** In the picture's place: there is none, or it did not come and can be asked for again. */
+function ChartMissing({
+  site: { words, t },
+  absent,
+  onRetry,
+}: {
+  readonly site: Site;
+  readonly absent: boolean;
+  readonly onRetry: () => void;
+}) {
+  if (absent) {
+    return <p className="note">{t("details.noPicture")}</p>;
+  }
+  return (
+    <div role="alert">
+      <p>{t("details.pictureFailed")}</p>
+      <button type="button" className="button" onClick={onRetry}>
+        {words.retry}
+      </button>
+    </div>
+  );
+}
+
 export function SongDetails({ site, song }: { readonly site: Site; readonly song: SiteSong }) {
   const { locale, words, t } = site;
   const charts = DIFFICULTIES.filter((difficulty) => song.levels[difficulty] !== null);
@@ -66,7 +95,9 @@ export function SongDetails({ site, song }: { readonly site: Site; readonly song
     song.levels.oni === null ? (charts.at(-1) ?? "oni") : "oni",
   );
   const [densities, setDensities] = useState<SongDensityRead | null | "reading">("reading");
-  const [failed, setFailed] = useState<string | null>(null);
+  const [unshown, setUnshown] = useState<{ picture: string; absent: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a retry reads them again.
   useEffect(() => {
     let current = true;
     readDensities(song.songNo)
@@ -75,7 +106,7 @@ export function SongDetails({ site, song }: { readonly site: Site; readonly song
     return () => {
       current = false;
     };
-  }, [song.songNo]);
+  }, [song.songNo, attempt]);
 
   const name = shownName(song, locale);
   const facts = song.facts[difficulty];
@@ -132,8 +163,15 @@ export function SongDetails({ site, song }: { readonly site: Site; readonly song
         </dl>
         {density !== null && <DensityChart site={site} density={density} />}
       </div>
-      {failed === picture ? (
-        <p className="note">{t("details.noPicture")}</p>
+      {unshown?.picture === picture ? (
+        <ChartMissing
+          site={site}
+          absent={unshown.absent}
+          onRetry={() => {
+            setUnshown(null);
+            setAttempt(attempt + 1);
+          }}
+        />
       ) : (
         <img
           key={picture}
@@ -141,7 +179,9 @@ export function SongDetails({ site, song }: { readonly site: Site; readonly song
           src={picture}
           width="816"
           alt={words.chartPicture(name, t(DIFFICULTY_LABEL[difficulty]))}
-          onError={() => setFailed(picture)}
+          onError={() => {
+            isPictureAbsent(picture).then((absent) => setUnshown({ picture, absent }));
+          }}
         />
       )}
     </article>
