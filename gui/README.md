@@ -227,7 +227,7 @@ during a write too: its pages carry no form token. When the session ends, the qu
 a write that is running sends nothing after the request on its way, and one still waiting sends
 nothing.
 
-Read again first asks Hiroba to refresh its copy of the play from the game server, as the ↻ on
+Refresh first asks Hiroba to refresh its copy of the play from the game server, as the ↻ on
 Hiroba's own pages does: my page is read for a fresh form token and the ↻'s post sent once, alone in
 the queue. The read after a sign-in or at a launch does not ask for one.
 
