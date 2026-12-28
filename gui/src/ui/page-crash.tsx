@@ -10,7 +10,6 @@ export function PageCrash({ code, i18n }: { readonly code: string; readonly i18n
       message={i18n.t("crash.page")}
       code={code}
       codeId="page-crash-code"
-      mayClear={false}
       i18n={i18n}
     />
   );

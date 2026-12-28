@@ -27,6 +27,8 @@ export type SongChoice =
       readonly kind: "many";
       readonly picked: readonly string[];
       readonly limit: number;
+      /** Said once `limit` songs are picked. */
+      readonly limitNote: "picker.limit" | "gift.limit";
       readonly onToggle: (songNo: string) => void;
     };
 
@@ -121,7 +123,9 @@ function PickerBody({
   }, [newest, offered, withUra, filter, deferred, locale]);
 
   const many =
-    choice.kind === "many" ? { picked: new Set(choice.picked), limit: choice.limit } : null;
+    choice.kind === "many"
+      ? { picked: new Set(choice.picked), limit: choice.limit, limitNote: choice.limitNote }
+      : null;
   const onPick = choice.kind === "one" ? choice.onPick : null;
   const onToggle = choice.kind === "many" ? choice.onToggle : null;
   const activate = useCallback(
@@ -212,7 +216,7 @@ function PickerBody({
           <SongFilters filter={filter} i18n={i18n} onFilter={filterBy} />
           {full && many !== null && (
             <FormHelperText id={LIMIT_NOTE_ID} sx={{ m: 0 }}>
-              {t("picker.limit", { max: many.limit })}
+              {t(many.limitNote, { max: many.limit })}
             </FormHelperText>
           )}
         </>

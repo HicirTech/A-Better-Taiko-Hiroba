@@ -2,8 +2,8 @@ import { LOCALE_NAMES } from "@abth/i18n";
 import type { ReactNode } from "react";
 import { SITE_ADDRESS, SITE_NAME } from "./address";
 import { guideAddress } from "./guides";
+import { SITES, type Site } from "./site";
 import { SiteName } from "./site-name";
-import { SITES, type Site } from "./words";
 
 const REPOSITORY = "https://github.com/HicirTech/A-Better-Taiko-Hiroba";
 

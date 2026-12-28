@@ -96,10 +96,10 @@ const SAMPLE = "太鼓の達人 Taiko no Tatsujin 太鼓达人 1234567890";
 const FONT_VARIANTS = ["h6", "subtitle1", "body1", "body2", "rowLine", "figure"] as const;
 const HIROBA_WORDS = "デッド・オア・ダイ 幽玄ノ乱";
 const WORDS_OF: Readonly<Record<Locale, string>> = {
-  en: "Read again 12.34",
-  ja: "もう一度読み込む 12.34",
-  "zh-Hans": "重新读取 设置 记录 谱面 12.34",
-  "zh-Hant": "重新讀取 設定 記錄 譜面 請求 12.34",
+  en: "Refresh 12.34",
+  ja: "再読み込み 12.34",
+  "zh-Hans": "刷新 设置 记录 谱面 12.34",
+  "zh-Hant": "重新整理 設定 記錄 譜面 請求 12.34",
 };
 
 const meta = {

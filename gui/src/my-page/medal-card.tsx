@@ -60,7 +60,6 @@ export function MedalCard({ medal, lane, i18n }: MedalCardProps) {
             message={t("medal.unrecognised")}
             code={`medal=${progress.reason}`}
             codeId="medal-code"
-            mayClear={false}
             i18n={i18n}
           />
         </>

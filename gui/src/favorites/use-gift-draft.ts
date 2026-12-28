@@ -37,7 +37,14 @@ export function useGiftDraft(
   );
   const songs = gift?.songs ?? NO_SONGS;
   const choice = useMemo(
-    () => ({ kind: "many", picked: songs, limit: GIFT_SONG_LIMIT, onToggle: toggle }) as const,
+    () =>
+      ({
+        kind: "many",
+        picked: songs,
+        limit: GIFT_SONG_LIMIT,
+        limitNote: "gift.limit",
+        onToggle: toggle,
+      }) as const,
     [songs, toggle],
   );
   const pickable = useMemo(

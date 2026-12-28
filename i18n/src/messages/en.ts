@@ -14,7 +14,7 @@ export const en = {
   "nav.menu": "Menu",
   "nav.back": "Back",
   "nav.pipelines": "Pipelines",
-  "pipelines.io": "Hiroba interaction",
+  "pipelines.io": "Hiroba pages and syncs",
   "pipelines.external": "External sources",
   "pipelines.now": "Running and waiting",
   "pipelines.ended": "Recently ended",
@@ -24,12 +24,12 @@ export const en = {
   "pipelines.pictures": "Hiroba pictures",
   "pipelines.history": "Recent plays",
   "pipelines.scores": "Scores",
-  "pipelines.read": "Read",
-  "pipelines.exclusive": "Read alone",
-  "pipelines.write": "Write",
+  "pipelines.read": "Load",
+  "pipelines.exclusive": "Load that runs alone",
+  "pipelines.write": "Sync",
   "pipelines.succeeded": "Succeeded",
   "pipelines.failed": "Failed",
-  "pipelines.stopped": "Stopped by the sign-out",
+  "pipelines.stopped": "Stopped when signed out",
   "pipelines.running": "Running for {seconds} s",
   "pipelines.queued": "Waiting for {seconds} s",
   "pipelines.requests": "requests: {count}",
@@ -40,9 +40,9 @@ export const en = {
   "pipelines.failedAt": "Request {index} failed: {request}",
   "pipelines.stoppedAfter": "Stopped after request {index}: {request}",
   "pipelines.noRequest": "No request was sent",
-  "pipelines.code": "Code: {code}",
-  "pipelines.op.readProfile": "My page",
-  "pipelines.op.refreshHiroba": "Hiroba refresh",
+  "pipelines.code": "Error code: {code}",
+  "pipelines.op.readProfile": "Profile",
+  "pipelines.op.refreshHiroba": "Play data update",
   /** Param: {page}. A page of the recent plays walk, in the play history pipeline. */
   "pipelines.op.recentPlaysPage": "Recent plays, page {page}",
   /** Param: {genre}, its name. A genre's score list, in Hiroba's IO pipeline. */
@@ -67,8 +67,8 @@ export const en = {
   "pipelines.op.readRatingData": "Rating data",
   "pipelines.op.picture": "Picture",
   "pipelines.op.chartPicture": "Chart picture",
-  "pipelines.op.chartDensity": "Chart file",
-  "pipelines.op.chartTja": "Chart file to draw",
+  "pipelines.op.chartDensity": "Chart file for note counts",
+  "pipelines.op.chartTja": "Chart file for drawing",
   "pipelines.picture.myDon": "My Don",
   "pipelines.picture.titlePlate": "Name plate",
   "pipelines.picture.medalPlate": "Don Medal plate",
@@ -79,7 +79,7 @@ export const en = {
   "pipelines.picture.optionIcon": "Play option icon",
   "pipelines.picture.costumeItem": "Costume thumbnail",
   /** Param: {page}. Under a walk's failure: the page whose request failed. */
-  "history.failedPage": "It stopped at page {page}.",
+  "history.failedPage": "Stopped on page {page} of recent plays. Refresh to start that part again.",
   /** 良, 可, 不可, 連打 and the longest combo: a row's hit counts, in taiko.wiki's words. */
   "history.good": "Good",
   "history.ok": "OK",
@@ -96,34 +96,32 @@ export const en = {
   "history.support": "Support chart",
   "history.addToSet": "Add to a set",
   "history.setHolds": "Already has this song",
-  "history.setFull": "Already holds {count} songs",
+  "history.setFull": "Full ({count} songs)",
   /** Param: {page}. While a read of scores walks recent plays. */
-  "scores.readingPlays": "Reading recent plays, page {page}…",
+  "scores.readingPlays": "Checking recent plays, page {page}…",
   /** Params: {done} and {total}, the lists or the charts read so far, and how many in all. */
-  "scores.readingLists": "Reading the score lists ({done} of {total})…",
-  "scores.readingCharts": "Reading scores ({done} of {total})…",
+  "scores.readingLists": "Loading score lists ({done} of {total})…",
+  "scores.readingCharts": "Loading scores ({done} of {total} charts)…",
   /** Param: {song}, Hiroba's title. While one song's scores are read again. */
-  "scores.readingSong": "Reading the scores of {song}…",
+  "scores.readingSong": "Loading scores for {song}…",
   /** Param: {genre}. Under a read's failure: the list whose request failed. */
-  "scores.failedList": "It stopped at the {genre} list.",
+  "scores.failedList": "Stopped at the {genre} list. Refresh to load the rest.",
   /** Params: {song} and {difficulty}. Under a read's failure: the chart whose request failed. */
-  "scores.failedChart": "It stopped at {song} ({difficulty}). Read again goes on from there.",
+  "scores.failedChart": "Stopped at {song} ({difficulty}). Refresh to carry on from there.",
   /** On the row of a song Hiroba took off its lists: its scores stay, and the row opens nothing. */
   "scores.removed": "Removed",
   /** Said at the window's foot as such a row is pressed. */
   "scores.removedNote":
-    "This song was removed from the game: Hiroba no longer lists it. These are the scores read before.",
+    "This song is no longer in the game. Its scores are the last ones loaded, and it has no details to open.",
   /** On the scores page with nothing kept yet: how to read them, on a touch screen or not. */
   "scores.emptyPull":
-    "No scores here yet. Pull the page down to read them all; the first read takes a few minutes.",
+    "No scores on this device yet. Pull down to load them all. The first time takes a few minutes.",
   "scores.emptyReadAgain":
-    "No scores here yet. Press Read again, or F5, to read them all; the first read takes a few minutes.",
+    "No scores on this device yet. Press Refresh in the menu, or F5, to load them all. The first time takes a few minutes.",
   /** After a read of all scores that found no chart played since the last: why nothing changed. */
-  "scores.nothingNew":
-    "No chart was played since the last read, so no score changed. Scores follow recent plays: play some, then read again.",
+  "scores.nothingNew": "Nothing new since the last refresh. Scores only change after you play.",
   /** Param: {count}, charts played or stopped at but not read yet. */
-  "scores.unread": "Charts still to read: {count}. Read again reads them.",
-  "rating.figure.rating": "Rating",
+  "scores.unread": "Charts still to load: {count}. Refresh to load them.",
   "rating.figure.power": "Power",
   "rating.figure.stamina": "Stamina",
   "rating.figure.speed": "Speed",
@@ -138,12 +136,12 @@ export const en = {
   "rating.constant": "Const. {value}",
   /** Param: {value}, the chart's accuracy as a percentage. */
   "rating.accuracy": "{value}%",
-  "rating.readingData": "Reading the rating data…",
-  "rating.dataFailed": "The rating data could not be read.",
+  "rating.readingData": "Loading the rating data…",
+  "rating.dataFailed": "Couldn't load the rating data. Refresh to try again.",
   "rating.noneRated":
-    "No Extreme or Extreme (Ura) chart is rated yet: a chart needs at least 75% accuracy to count.",
+    "No rated charts yet. OurTaiko V1 rates Extreme and Extreme (Ura) charts you've played at 75% accuracy or better.",
   "rating.noneRatedV2":
-    "No Hard, Extreme or Extreme (Ura) chart is rated yet: a chart needs at least 75% accuracy to count.",
+    "No rated charts yet. OurTaiko V2 rates Hard, Extreme and Extreme (Ura) charts you've played at 75% accuracy or better.",
   /** Rating's switch between the two versions, as screen readers name it. */
   "rating.switch": "Rating version",
   "rating.system.ourtaikoV1": "OurTaiko V1",
@@ -151,7 +149,7 @@ export const en = {
   "rating.systemShort.ourtaikoV1": "V1",
   "rating.systemShort.ourtaikoV2": "V2",
   /** Rating's slider along the ratings kept, as screen readers name it. */
-  "rating.record": "Record shown",
+  "rating.record": "Rating record",
   /** Params: {change}, the rating's change, signed; {time}, when the record compared with stood. */
   "rating.since": "{change} since {time}",
   /** Params: {time}, when the record compared with stood; the rating itself did not move. */
@@ -170,16 +168,16 @@ export const en = {
   "snapshot.making": "Making the picture…",
   "snapshot.copied": "Picture copied.",
   "snapshot.saved": "Picture saved.",
-  "snapshot.failed": "The picture could not be made. Please try again.",
+  "snapshot.failed": "Couldn't make the picture. Try again.",
   /** A song's action: read its charts again. */
-  "scores.readSong": "Read this song's scores again",
+  "scores.readSong": "Refresh this song's scores",
   /** Asks before a read of every score, after a long hold on the page's read again. */
-  "scores.readEvery.title": "Read every score again?",
+  "scores.readEvery.title": "Load every score again?",
   /** Param: {count}, the played charts, as the locale writes a count. */
   "scores.readEvery.body":
-    "This reads the scores of all {count} charts you have played from Hiroba again. It is slow: it takes several minutes.",
+    "This loads the scores of all {count} charts you've played from Hiroba again. It takes a few minutes.",
   "scores.readEvery.cancel": "Cancel",
-  "scores.readEvery.confirm": "Read all again",
+  "scores.readEvery.confirm": "Load all again",
   /** The sort chip's name, and its menu's. */
   "scores.sort": "Sort",
   /** The sorts: by name, the order with none chosen, then the others. */
@@ -203,10 +201,11 @@ export const en = {
   /** 区間毎詳細成績, and one section of it. Param: {number}, from 1. */
   "scores.sections": "By section",
   "scores.overTime": "High score over time",
-  "chart.oneRead": "Read your scores again on another day, and the change shows here.",
+  "chart.oneRead":
+    "There's only one day to show so far. Refresh your scores on another day, after playing, to see the change.",
   "scores.section": "Section {number}",
   /** Param: {time}, when the chart's details were read. */
-  "scores.readAt": "Read on {time}",
+  "scores.readAt": "Last refreshed {time}",
   "settings.language": "Language",
   "settings.account": "Account",
   /** Param: {name}, the nickname, as Hiroba writes it. */
@@ -219,7 +218,7 @@ export const en = {
   "settings.songData": "Song data",
   "settings.chartSource": "Chart pictures",
   "settings.chartSourceHint":
-    "ABTH CDN shows ESE's charts as TJA Renderer drew them ahead of time, kept on GitHub, so they come even while ESE is slow; TJA Renderer draws each chart here from its TJA file in ESE; taiko.wiki shows the pictures its editors link.",
+    "Chart pictures can come ready-made (the quickest), be drawn on this device, or be the ones taiko.wiki links to.",
   "settings.chartSource.cdn": "ABTH CDN",
   "settings.chartSource.tja": "TJA Renderer",
   "settings.chartSource.wiki": "taiko.wiki",
@@ -232,16 +231,16 @@ export const en = {
   "settings.chartWikiGives": "Chart pictures",
   "settings.ourTaiko": "OurTaiko (ourtaiko.org)",
   "settings.ourTaikoGives":
-    "Both ratings' formulas (MIT), the constants it publishes, and the map from songs to ESE's charts",
+    "The formulas for both ratings (MIT License), chart constants, and the list matching songs to ESE's charts",
   "settings.fumenDb": "Taiko no Tatsujin Fumen Database (fumen-database.com)",
   "settings.fumenDbGives":
-    "The chart constants and measurements behind the V1 rating: through OurTaiko, and, by its operator's leave, through ABTH CDN for charts OurTaiko has yet to publish",
+    "The chart constants and measurements behind the V1 rating, supplied through OurTaiko. For charts OurTaiko lacks, ABTH CDN supplies them with permission",
   "settings.abthCdn": "ABTH CDN (hicirtech.github.io/abth-cdn)",
   "settings.abthCdnGives":
-    "ESE's charts drawn ahead of time and their note counts, checked for changes every three hours, and FumenDB's constants for the charts OurTaiko has yet to publish; no chart file is kept",
+    "Chart pictures drawn in advance from ESE's chart files, their note counts, and Fumen Database constants for charts OurTaiko lacks",
   "settings.ese": "ESE by TJADB (ese.tjadataba.se)",
   "settings.eseGives":
-    "Each song's chart file, read for its note density and drawn pictures; only the counts and the pictures are kept",
+    "Each song's chart file, used for note density and drawn pictures but never kept",
   "settings.tjaRenderer": "TJA Renderer (github.com/jack9966qk/TJARenderer)",
   "settings.tjaRendererGives": "Chart pictures drawn from TJA files, used under the MIT License",
   "settings.github": "GitHub",
@@ -249,18 +248,17 @@ export const en = {
   "settings.songLevels": "Song levels",
   "settings.shownDifficulty": "Difficulty shown first",
   "settings.shownDifficultyHint":
-    "Its star level shows in front, with the Ura chart beside Extreme; the other levels stack behind it and spread out on a click.",
+    "Each song shows one star level up front, this difficulty's. Press it to see the others. Scores, Know yourself and song details also open on this difficulty.",
   "settings.scores": "Scores",
   "settings.startingSort": "Default sort",
-  "settings.startingSortHint": "Scores opens in this order.",
   "settings.rating": "Rating",
   "settings.startingRating": "Default rating",
   "settings.startingRatingHint":
-    "Rating opens on this one, and Know yourself suggests charts by it; the switch at Rating's top shows the other until you leave it.",
+    "Rating opens on this one, and Know yourself uses it for its suggestions.",
   "settings.overview": "Overview",
   "settings.todaysChange": "Today's change",
   "settings.todaysChangeHint":
-    "What each crown and score rank gained or lost since the day began, on the Overview and in its picture.",
+    "Small numbers on the score panel for what each crown and score rank gained or lost today. They're on the shared picture too.",
   "settings.dayStart": "A day starts at",
   "settings.dayStartHint": "Today's change counts from this hour, in this device's time zone.",
   "settings.appearance": "Appearance",
@@ -272,24 +270,24 @@ export const en = {
   "settings.mode.light": "Light",
   "settings.mode.dark": "Dark",
   "signIn.intro":
-    "Sign in with your Bandai Namco ID to read your Donder Hiroba profile. The sign-in page is Hiroba's own; this app never sees your password.",
+    "Sign in with your Bandai Namco ID to see your Donder Hiroba profile here. You sign in on Bandai Namco's own page, so this app never sees your password.",
   "signIn.action": "Sign in to Hiroba",
-  "signIn.inProgress": "Finish signing in, including choosing your card, in the sign-in window.",
+  "signIn.inProgress": "Finish signing in on the page that opened, and choose your card there.",
   "signIn.cancel": "Cancel sign-in",
   /** The in-app browser's own close button (Android). */
   "signIn.closeBrowser": "Close",
   "signIn.cancelled": "Sign-in was cancelled.",
-  "signIn.noSession": "Sign-in finished, but Hiroba did not start a session. Please try again.",
-  "signIn.unavailable": "The sign-in window could not be opened. Please try again.",
+  "signIn.noSession": "Sign-in finished, but Hiroba didn't sign you in. Try again.",
+  "signIn.unavailable": "Couldn't open the sign-in page. Try again.",
   /** Param: {host}, where the sign-in was sent, on a page that is not https. */
   "signIn.refused":
-    "Sign-in stopped: it was sent to {host}, which is not on https and which this app does not open. Please report that host name.",
+    "Sign-in stopped because it led to {host}, an address the app won't open. Try again, and report it if it keeps happening.",
   /** Param: {host}, a service that refuses to sign in inside an app; the system's browser opens. */
   "signIn.refuser":
-    "Sign-in stopped: {host} does not allow signing in inside an app. Hiroba's sign-in page is opening in your browser; signing in there does not sign this app in. Add a mail address and password to your Bandai Namco ID there once, then sign in here with them.",
+    "{host} doesn't allow signing in inside an app. In the browser page that just opened, add an email address and password to your Bandai Namco ID, then sign in here with those.",
   "signOut.action": "Sign out",
   "signOut.note":
-    "You stay signed in on this device until you sign out. Hiroba's pictures, recent plays and scores stay here after that too.",
+    "Signing out happens straight away. Your scores, recent plays, histories, sets and settings stay on this device, and so do Hiroba's pictures.",
   "update.check": "Check for updates",
   "update.checking": "Checking for updates…",
   "update.upToDate": "You're up to date.",
@@ -297,20 +295,21 @@ export const en = {
   "update.openReleases": "Open the releases page",
   "update.download": "Download",
   "update.later": "Later",
-  "profile.reading": "Reading your profile from Hiroba…",
-  "profile.readAgain": "Read again",
+  "profile.reading": "Loading your profile from Hiroba…",
+  "profile.readAgain": "Refresh",
   /** Param: {title}. */
   "profile.title": "Title: {title}",
   /** Param: {time}, already formatted. */
-  "profile.fetchedAt": "Last updated {time}",
+  "profile.fetchedAt": "Last refreshed {time}",
   /** The grey line over my page kept from an earlier read. Param: {time}, already formatted. */
-  "profile.lastRead": "Hiroba could not be read. This is your profile as last read ({time}).",
+  "profile.lastRead": "This is your saved profile from {time}.",
   /** Said at the window's foot while a page drawn from what the device kept is read again. */
-  "read.inTheBackground": "Reading Hiroba again in the background…",
+  "read.inTheBackground": "Showing your saved data while the latest loads…",
   "profile.noTitle": "No title",
   /** Param: {dan}, a `dan.N` text, N being the board number read off my page's label. */
   "profile.dan": "Dan-i: {dan}",
-  "profile.danUnreadable": "Your dan-i could not be read.",
+  "profile.danUnreadable":
+    "This version can't recognise the dan-i on your name plate. Everything else is right. Update the app, or report the error code below.",
   /** Board numbers as core numbers them: 1 (五級) to 15 (十段); 16 to 19 are 玄人, 名人, 超人, 達人. */
   // 日本語 is core's DAN_NAMES, which a test holds it to; the others are taiko.wiki's.
   "dan.1": "5th Kyu",
@@ -332,83 +331,82 @@ export const en = {
   "dan.17": "Meijin",
   "dan.18": "Chojin",
   "dan.19": "Tatsujin",
-  "profile.myDonAlt": "Your My Don, as Hiroba draws it",
+  "profile.myDonAlt": "Your My Don",
   "pictures.loading": "Loading Hiroba's picture…",
-  "pictures.readAgain.title": "Read the pictures again?",
+  "pictures.readAgain.title": "Download this page's pictures again?",
   "pictures.readAgain.body":
-    "Hiroba's pictures are kept on this device for good. This reads the pictures on this page from Hiroba again; any that cannot be read stay as they are.",
+    "This replaces the Hiroba pictures on this page with fresh ones, for when one looks wrong or out of date. Any that fail to download stay as they are.",
   "pictures.readAgain.cancel": "Cancel",
-  "pictures.readAgain.confirm": "Read again",
-  "pictures.readAgain.done": "Hiroba's pictures were read again.",
+  "pictures.readAgain.confirm": "Download again",
+  "pictures.readAgain.done": "Pictures downloaded again.",
   "pictures.readAgain.failed":
-    "Some pictures could not be read again and stay as they were. Please try again.",
+    "Some pictures didn't download and still show their old copy. Try the hold again later.",
   "tips.label": "Tip",
   "tips.step": "{step} of {count}",
   "tips.next": "Next",
   "tips.done": "Got it",
   "tips.skip": "Skip the tips",
-  "tips.app.menuSwipe":
-    "Swipe right from the screen's left side to open the menu; with the menu open, swipe right again for the Pipelines page.",
-  "tips.app.readAgainKeys": "F5 or Ctrl+R (⌘R on a Mac) reads the page again.",
-  "tips.app.scan": "The button beside the app's name scans a gift's QR code.",
+  "tips.app.menuSwipe": "Swipe right from the left edge of the screen to open the menu.",
+  "tips.app.readAgainKeys": "F5 or Ctrl+R (⌘R on a Mac) refreshes the page.",
+  "tips.app.scan": "The button to the right of the app's name scans a gift's QR code.",
   "tips.overview.portrait.touch":
-    "Long-press your My Don to open the Costume page, and your name plate to open the Nickname & title page.",
+    "Long-press My Don to open Costume, or your name plate to open Nickname & title.",
   "tips.overview.portrait.mouse":
-    "Click your My Don to open the Costume page, and your name plate to open the Nickname & title page.",
+    "Click My Don to open Costume, or your name plate to open Nickname & title.",
   "tips.overview.readAgain.touch":
-    "Pull down to read your page again; past the point, hold six seconds to read this page's pictures from Hiroba again.",
+    "Pull down to refresh. Keep it pulled down for six seconds to download this page's Hiroba pictures again.",
   "tips.overview.readAgain.mouse":
-    "Click this arrow to read your page again; hold it six seconds to read this page's pictures from Hiroba again.",
+    "Click this arrow to refresh. Hold it down for six seconds to download this page's Hiroba pictures again.",
   "tips.overview.songSearch":
-    "With the song search open, the same six-second hold reads taiko.wiki's song list again, for a song just added.",
-  "tips.overview.share": "This button shares your profile as a picture.",
+    "Can't find a newly added song? With the song search open, the same six-second hold refreshes the song list.",
+  "tips.overview.share": "Makes a picture of your profile to share or save.",
   "tips.overview.todaysChange":
-    "On the score panel, at the top right of each score rank and crown count: what today brought. Settings sets the hour a day starts, or hides it.",
+    "The small number at the top right of each count is what you gained or lost today. Settings can hide it, or change when a day starts.",
   "tips.overview.shareOverTime":
-    "Read your scores again on another day, and the picture this button shares also draws your crowns and score ranks over time.",
-  "tips.scores.readEvery.touch": "Pull down and hold six seconds to read every score again.",
-  "tips.scores.readEvery.mouse": "Hold this arrow six seconds to read every score again.",
+    "Once you've refreshed your scores on two different days, the shared picture also charts your crowns and score ranks over time.",
+  "tips.scores.readEvery.touch":
+    "Pull down and hold for six seconds to load every score again from scratch. You'll be asked to confirm.",
+  "tips.scores.readEvery.mouse":
+    "Hold this arrow down for six seconds to load every score again from scratch. You'll be asked to confirm.",
   "tips.scores.row.touch": "Long-press a row to add its song to a set.",
   "tips.scores.row.mouse": "Right-click a row to add its song to a set.",
-  "tips.scores.filters": "This row of filters slides sideways for the rest.",
+  "tips.scores.filters": "There are more filters to the side. Slide the row to reach them.",
   /** On a touch screen, at Scores' first row: a chart's details have a page of its song too. */
   "tips.scores.details":
-    "A chart's details show its song too: swipe sideways to turn between its scores and the song details.",
+    "A song opens with two tabs, its details and your scores. Swipe sideways to switch.",
   /** At Scores' first row: the chart picture opened full screen can be saved. */
   "tips.scores.chartSave.touch":
-    "Open a chart's picture in the details, then long-press it to save or share it.",
+    "In a chart's details, open the chart picture and long-press it to save or share it.",
   "tips.scores.chartSave.mouse":
-    "Open a chart's picture in the details, then right-click it to save or copy it.",
-  "tips.rating.system": "Switch between OurTaiko V1 and V2 here.",
-  "tips.rating.share": "This button shares your rating as a picture.",
+    "In a chart's details, open the chart picture and right-click it to save or copy it.",
+  "tips.rating.system": "OurTaiko has two ratings, V1 and V2. Switch between them here.",
+  "tips.rating.share": "Makes a picture of your rating to share or save.",
   "tips.rating.records":
-    "Slide here to see your rating as it stood at an earlier record, and what changed since the one before.",
+    "Slide back to an earlier record to see your rating then, and how it had changed from the record before.",
   "tips.knowYourself.cards":
-    "Open a card for the charts you have not cleared yet, and add their songs to a set.",
+    "Open a card to see the charts you haven't cleared yet. You can add their songs to a set.",
   /** Points at "A little harder", first of Know yourself's three cards of charts to play next. */
   "tips.knowYourself.suggestions":
-    "Three cards suggest what to play next: just above your level, nearly counting in your rating, and at the tempo and density you play most.",
+    "Three cards suggest what to play next: a bit above your level, close to your top 20, or at your usual BPM and density.",
   "tips.costume.readAgain.touch":
-    "Pull down and hold six seconds to read the items' pictures from Hiroba again.",
+    "Item pictures missing? Pull down and hold for six seconds to download them again.",
   "tips.costume.readAgain.mouse":
-    "Hold this arrow six seconds to read the items' pictures from Hiroba again.",
-  "tips.costume.history": "The costumes you wore before are kept here.",
+    "Item pictures missing? Hold this arrow down for six seconds to download them again.",
+  "tips.costume.history": "Costumes you've synced from this device are kept here.",
   "tips.nameTitle.readAgain.touch":
-    "Pull down and hold six seconds to read your name plate from Hiroba again.",
+    "Pull down and hold for six seconds to download your name plate's picture again.",
   "tips.nameTitle.readAgain.mouse":
-    "Hold this arrow six seconds to read your name plate from Hiroba again.",
-  "tips.favorites.setsDrawer": "Swipe left from the screen's right edge to open your sets.",
-  "tips.favorites.setMenu.touch": "In your sets, long-press one to rename or delete it.",
-  "tips.favorites.setMenu.mouse": "In your sets, right-click one to rename or delete it.",
-  "tips.favorites.reorder.touch":
-    "While a set is being edited, long-press a song and drag it to move it.",
-  "tips.favorites.reorder.mouse":
-    "While a set is being edited, drag a song by its handle to move it.",
-  "tips.favorites.history": "The folders you synced before are kept here.",
-  "tips.favorites.gift": "This button makes a gift of songs for another player.",
-  "tips.gameSettings.page": "Change your game settings here, as on Hiroba's own settings page.",
+    "Hold this arrow down for six seconds to download your name plate's picture again.",
+  "tips.favorites.setsDrawer": "Swipe left from the right edge of the screen to open your sets.",
+  "tips.favorites.setMenu.touch": "Long-press a set to rename or delete it.",
+  "tips.favorites.setMenu.mouse": "Right-click a set to rename or delete it.",
+  "tips.favorites.reorder.touch": "Long-press a song, then drag it to change the order.",
+  "tips.favorites.reorder.mouse": "Drag a song by its handle to change the order.",
+  "tips.favorites.history": "Folders you've synced from this device before are kept here.",
+  "tips.favorites.gift": "Makes a gift of songs for another player.",
+  "tips.gameSettings.page": "The same settings as on Hiroba's settings page.",
   "tips.gameSettings.sync":
-    "Your changes stay here until “Sync to Hiroba” sends them, all at once.",
+    "Changes stay on this page until you press Sync to Hiroba. One sync sends them all.",
   /** Score ranks by Hiroba's rank image number (best_score_rank_N, 2 to 8); no page names them. */
   // 日本語 is core's SCORE_RANK_NAMES, held by a test; English romanises colour and tier; pink is 粉.
   "scoreRank.2": "White Iki",
@@ -430,49 +428,52 @@ export const en = {
   /** The same count, named. Adds {name}. */
   "panel.countTitle": "{name}: {count} of {total}",
   /** Beside a block's heading: when its changes count from. Param: {time}, already formatted. */
-  "panel.since": "Since {time}",
+  "panel.since": "Changes counted since {time}",
   /** A count's change, for screen readers. Param: {change}, already formatted: "+3", "−1". */
   "panel.changeToday": "{change} today",
   /** The same, counted from an earlier read. Adds {time}, already formatted. */
   "panel.changeSince": "{change} since {time}",
   "know.ladder": "Clear ladder",
   "know.never": "Never played",
-  "know.tried": "Played, not cleared",
+  "know.tried": "Not cleared",
   "know.plays": "Plays over time",
   "know.playsSoFar": "{count} plays so far.",
   "know.playsSince": "{count} plays so far, {more} more since {date}.",
   "know.crownsOverTime": "Crowns over time",
-  "know.crownsNoChange": "How your crowns change from read to read.",
-  "know.crownsSince": "{clears} more clears and {combos} more Full Combos since {date}.",
+  "know.crownsNoChange": "Nothing to compare yet. Refresh on another day.",
+  "know.crownsSince":
+    "Since {date}, {clears} more cleared and {combos} more with a Full Combo crown.",
   "know.showNever": "Show charts never played",
   "know.ranksOverTime": "Score ranks over time",
-  "know.ranksNoChange": "How your score ranks' shares change from read to read.",
-  "know.ranksSince": "{rank} or better went from {from} to {to} since {date}.",
+  "know.ranksNoChange": "Nothing to compare yet. Refresh on another day.",
+  "know.ranksSince":
+    "Since {date}, your share of charts at {rank} or better has gone from {from} to {to}.",
   "know.noRank": "No rank yet",
-  "know.unknown": "No wiki data",
+  "know.unknown": "No data yet",
   /** Param: {stars}, a star level. */
-  "know.wall": "Your wall is ★{stars}: fewer than half of the charts you tried there are cleared.",
-  "know.noWall":
-    "No wall yet: no star level with five or more tried charts has fewer than half of them cleared.",
+  "know.wall":
+    "Your wall is ★{stars}. You've cleared fewer than half the charts you've tried there.",
+  "know.noWall": "No wall yet.",
   "know.addTicked": "Add ticked songs to a set",
   /** Param: {count}, the songs it adds. */
-  "know.addNearest": "Add the nearest {count} to a set",
+  "know.addNearest": "Add the first {count} to a set",
   /** Params: {count}, the songs a set has room for, and {total}, the songs to add. */
-  "know.setTakes": "Adds {count} of {total}",
+  "know.setTakes": "Room for {count} of {total}",
   "know.setHoldsAll": "Already has these songs",
   "know.perSecond": "Hits/s",
   "know.bpm": "BPM",
-  "know.reach.help": "Where the top 10% of your high scores at this difficulty are most common",
+  "know.reach.help":
+    "The trophy marks the range where your high scores are strongest at this difficulty.",
   /** Param: {count}, the charts. */
-  "know.almost.fullCombo.count": "Charts within a few Bad hits of a Full Combo: {count}.",
-  "know.almost.fullCombo.none": "No chart is a few Bad from a Full Combo yet.",
+  "know.almost.fullCombo.count": "{count} within reach right now.",
+  "know.almost.fullCombo.none": "None within reach right now.",
   /** Param: {count}, the charts. */
-  "know.almost.donderful.count": "Charts within a few OK hits of a Donderful Combo: {count}.",
-  "know.almost.donderful.none": "No chart is a few OK from a Donderful Combo yet.",
+  "know.almost.donderful.count": "{count} within reach right now.",
+  "know.almost.donderful.none": "None within reach right now.",
   /** Param: {rank}, a score rank's name. */
-  "know.ranks.middle": "Half of the charts you played rank {rank} or better.",
-  "know.ranks.middleNone": "Half of the charts you played have no rank yet.",
-  "know.ranks.none": "You have not played a chart at this difficulty yet.",
+  "know.ranks.middle": "Half of the charts you've played rank {rank} or better.",
+  "know.ranks.middleNone": "Half of the charts you've played have no rank yet.",
+  "know.ranks.none": "You haven't played a chart at this difficulty yet.",
   /** Param: {range}, one or more bands such as 5.5–6.0. */
   "know.best.perSecond": "Your best range is {range} hits/s.",
   /** Param: {range}, one or more bands such as 160–179. */
@@ -484,27 +485,30 @@ export const en = {
   "know.almost.donderful": "Near a Donderful Combo",
   /** Know yourself's three cards of charts to play next. */
   "know.suggest.harder": "A little harder",
-  "know.suggest.comfort": "Scores in comfort",
+  "know.suggest.comfort": "Close to your top 20",
   "know.suggest.joy": "For the joy of it",
   /** Params: {level}, a constant as its rating writes it, and {rating}, the rating's full name. */
   "know.suggest.harder.summary":
-    "Not cleared yet, just above your level: Const. {level} by {rating}.",
+    "Charts you haven't cleared, just above your level (Const. {level} in {rating}).",
   /** Param: {accuracy}, a percentage such as 95.24%. */
   "know.suggest.comfort.summary":
-    "Cleared charts within your level that would count at your usual {accuracy}.",
+    "Cleared charts at your level or below that would make your top 20 at your usual {accuracy}.",
   /** Params: {bpm}, a tempo, and {hits}, hits per second. */
   "know.suggest.joy.summary":
-    "Charts near {bpm} BPM and {hits} hits/s, the tempo and density you play most.",
-  "know.suggest.harder.none": "Every chart above your level is cleared.",
+    "Charts near {bpm} BPM and {hits} hits/s, close to what you usually play.",
+  "know.suggest.harder.none": "You've cleared every chart above your level.",
   "know.suggest.comfort.none":
-    "No cleared chart within your level would count at your usual accuracy.",
+    "None of your cleared charts at your level or below would make your top 20 at your usual accuracy.",
   "know.suggest.comfort.fewRated":
-    "Once 20 charts are rated, the cleared ones closest to counting show here.",
-  "know.suggest.joy.none": "No chart is near the tempo and density you play most.",
-  "know.suggest.joy.noPlays": "Not enough plays yet to tell the tempo and density you play most.",
+    "Once 20 of your charts have a rating, the cleared ones closest to your top 20 show here.",
+  "know.suggest.joy.none": "No chart is near your usual BPM and density.",
+  "know.suggest.joy.noPlays":
+    "Nothing you've played at this difficulty keeps a steady BPM, so there's no usual BPM and density to go by.",
   /** On a difficulty the rating does not rate. */
-  "know.suggest.unrated": "OurTaiko V1 rates only Extreme and Extreme (Ura) charts.",
-  "know.suggest.unratedV2": "OurTaiko V2 rates only Hard, Extreme and Extreme (Ura) charts.",
+  "know.suggest.unrated":
+    "OurTaiko V1 only rates Extreme and Extreme (Ura), so there's nothing here at this difficulty.",
+  "know.suggest.unratedV2":
+    "OurTaiko V2 only rates Hard, Extreme and Extreme (Ura), so there's nothing here at this difficulty.",
   /** A chart's step to count: params {now} and {needed}, both percentages such as 95.24%. */
   "know.suggest.toCount": "{now} → {needed}",
   /** Param: {value}, hits per second. */
@@ -515,41 +519,48 @@ export const en = {
   /** Param: {count}, the medals collected this season. */
   "medal.count": "Collected: {count}",
   "medal.complete": "COMPLETE",
-  "medal.none": "Hiroba isn't showing a Don Medal plate right now.",
-  "medal.unrecognised": "This version can't read Hiroba's Don Medal plate yet.",
-  "failure.notSignedIn": "You are not signed in.",
-  "failure.loggedOut": "Your Hiroba session has ended. Please sign in again.",
+  "medal.none": "Hiroba isn't showing any Don Medals for you right now.",
+  "medal.unrecognised":
+    "This version can't read your Don Medals. Update the app, or report the error code below.",
+  "failure.notSignedIn": "You're not signed in.",
+  "failure.loggedOut":
+    "Hiroba signed you out. Everything on this device is still here, so sign in again to carry on.",
   "failure.cardSelectUnfinished":
-    "Sign-in stopped before a card was chosen. Please sign in again and choose your card.",
-  "failure.unreachable": "Hiroba could not be reached. Check your connection and try again.",
-  "failure.timedOut": "Hiroba took too long to answer. Please try again.",
-  "failure.cancelled": "The request was cancelled.",
-  "failure.siteError": "Hiroba answered with an error. It may be having trouble for now.",
+    "Your last sign-in stopped before you chose a card, so you're not signed in. Sign in again and choose your card.",
+  "failure.unreachable": "Couldn't reach Hiroba. Check your connection, then refresh.",
+  "failure.timedOut": "Hiroba took too long to answer. Refresh in a moment.",
+  "failure.cancelled": "The request was stopped before it finished. Refresh to try again.",
+  "failure.siteError":
+    "Hiroba answered with an error. The trouble is on its side, so refresh later.",
   "failure.siteErrorInMaintenance":
-    "Hiroba is down for its daily maintenance, from 05:00 to 07:00 JST.",
-  "failure.unexpectedPage": "Hiroba answered with a page this app did not expect.",
+    "Hiroba is down for its daily maintenance, 05:00 to 07:00 Japan time. Refresh after 07:00.",
+  "failure.unexpectedPage":
+    "Hiroba's page isn't what this version expects. Update the app, or report the error code below if you're up to date.",
   "failure.maintenance":
-    "Hiroba is closed for maintenance every day from 05:00 to 07:00 JST. It was not asked to refresh.",
-  "failure.notRefreshed": "Hiroba could not refresh your play data, so nothing more was read.",
-  "failure.callFailed": "Something went wrong in the app while reading this.",
-  "failure.mayClear": "Refreshing or trying again may fix this.",
+    "Hiroba is down for its daily maintenance, 05:00 to 07:00 Japan time. Refresh after 07:00.",
+  "failure.notRefreshed":
+    "Hiroba couldn't update your play data, so there's nothing newer to show. Refresh later, and report the error code below if it keeps happening.",
+  "failure.callFailed":
+    "Something went wrong in the app. Refresh, and restart the app if it happens again.",
   /** Param: {code}, codes for a report (path, status, parser verdict); never page text. */
-  "failure.code": "Code for a report: {code}",
+  "failure.code": "Error code: {code}",
   "crash.page":
     "Something went wrong on this page. Opening another page or restarting the app may fix this.",
   "crash.window": "Something went wrong in the app. Reloading it may fix this.",
   "crash.reload": "Reload",
-  "crash.start": "The app could not start. Installing it again may fix this.",
-  "platform.unsupported": "This build runs only inside the desktop or Android app.",
+  "crash.start": "The app couldn't start. Installing it again may fix this.",
+  "platform.unsupported":
+    "This page only works inside the app, on Windows, macOS, Android, iPhone or iPad.",
   /** The name plate on the Overview: its accessible name, and what a long-press on it opens. */
   "plate.open": "Open the Nickname & title page",
   "plate.openByLongPress": "Long-press your name plate to open the Nickname & title page.",
   "costume.open": "Open the Costume page",
   "costume.openByLongPress": "Long-press your My Don to open the Costume page.",
-  "costume.reading": "Reading your costume from Hiroba…",
-  "costume.preview.alt": "My Don in this costume, as Hiroba draws it",
+  "costume.reading": "Loading your costume from Hiroba…",
+  "costume.preview.alt": "My Don wearing what you've picked",
   "costume.preview.loading": "Updating the preview…",
-  "costume.preview.unavailable": "The preview could not be shown.",
+  "costume.preview.unavailable":
+    "Couldn't update the preview, so it shows an earlier pick. You can still sync what you've picked.",
   "costume.tab.colours": "Colours",
   "costume.tab.items": "Costume",
   /** By the tab's name in Hiroba's guide: かお, どう, てあし, then the five slots from きぐるみ (mascot). */
@@ -568,11 +579,11 @@ export const en = {
   "costume.item.label": "{part} #{id}",
   /** Param: {count}, how many did not come. */
   "costume.thumbnails.unavailable":
-    "Some thumbnails didn't load ({count}); their numbers are shown instead.",
+    "{count} of the item pictures didn't load. Pick those by number, or hold Refresh for six seconds to download them again.",
   "costume.kigurumiWarning": "A Mascot takes off Head, Body, Makeup and Mini Character.",
   "edit.reset": "Reset",
   "write.sync": "Sync to Hiroba",
-  "write.saving": "Syncing… then reading it back",
+  "write.saving": "Syncing…",
   "costume.history": "History",
   "costume.history.title": "Costume history",
   /** Marks the entry that is the set Hiroba shows now. */
@@ -583,54 +594,53 @@ export const en = {
   "costume.history.entryWorn": "Costume {position}, worn now",
   /** Also the title row's label in a write's comparison. */
   "title.heading": "Title",
-  "title.reading": "Reading your titles from Hiroba…",
+  "title.reading": "Loading your titles from Hiroba…",
   "title.open": "Show the titles",
   "title.close": "Hide the titles",
   "title.clear": "Clear your choice",
   "title.noMatch": "No title matches.",
-  "title.none": "Hiroba lists no titles for you to choose from.",
+  "title.none": "You don't have any titles on Hiroba to choose from.",
   "title.current": "Current",
   /** Param: {count}, how many titles of the list have the worn title's name. */
   "title.shared":
-    "{count} of your titles have this name, so the app cannot tell which one you wear.",
+    "{count} of your titles share this name, so each is marked Current. Picking one of those changes nothing.",
   "title.notListed":
-    "Your current title is not in this list. It may be built from parts, which this version cannot read or change back.",
+    "The title you're wearing isn't in this list. It may be one built from parts on Hiroba. Once you change it here, you can only get it back on Hiroba's site.",
   "name.heading": "Nickname",
   /** Params: {count}, how many characters it holds, and {max}. */
   "name.counter": "{count} / {max}",
   /** Hiroba's own warning above the field, as the site writes it, in every language. */
-  "name.siteWarning":
-    "※本名などの個人情報の入力は、おやめください ※Do not enter any personal information.",
-  "name.same": "That is your nickname already.",
-  /** Quotes Hiroba's sentence that nicknames cannot be changed now, as the site writes it. */
+  "name.siteWarning": "Hiroba asks you not to enter your real name or other personal information.",
+  "name.same": "That's your nickname already.",
+  "name.control": "This has a character that can't be sent. Remove it.",
   "name.closed":
-    "Hiroba says nicknames can't be changed right now: 今はドンだーネームは変更できないドン！",
-  "write.sessionGone": "Hiroba ended the session before anything was saved. Please sign in again.",
+    "Hiroba isn't accepting nickname changes right now. You can still change your title.",
+  "write.end.notSaved": "Hiroba didn't save the change. Try again.",
+  "write.end.refused": "Hiroba refused this change. It says: {words}",
+  "write.end.maintenance":
+    "Hiroba is down for maintenance (daily, 05:00 to 07:00 Japan time), so nothing was saved. Try again after 07:00.",
+  "write.end.notSent": "Nothing was saved on Hiroba. Try again.",
+  "write.end.changedElsewhere":
+    "This changed on Hiroba in the meantime, so nothing was sent. The page now shows Hiroba's version. Make your change again if you still want it.",
+  "write.end.notInGame":
+    "Saved on Hiroba, but Hiroba couldn't pass it to the game yet. If it doesn't show in the game, set it again.",
+  "write.end.different":
+    "Hiroba saved something other than what you picked. The page now shows what it saved.",
+  "write.end.unknown":
+    "The change was sent, but it's not clear whether Hiroba saved it. Refresh and check before you sync again.",
+  "write.sessionGone":
+    "Hiroba signed you out before anything was saved. Sign in and make the change again.",
   "write.sessionGoneAfterSave":
-    "Hiroba ended the session. Whether the change was saved is unknown; check it after signing in.",
-  /** Param: {field}, which value of the set was refused, as a costume.part text. */
-  "write.invalidTarget": "This app refused the change before sending it: {field}.",
-  "write.failed": "Sync to Hiroba failed. Please try again.",
-  /** Param: {words}, Hiroba's own words for the failure, as the site writes them. */
-  "write.failedBecause": "Sync to Hiroba failed ({words}). Please try again.",
-  "write.readBack":
-    "Hiroba's result differs from what was expected, so the page now shows what Hiroba holds.",
-  /** The words of {field} in "write.invalidTarget": a phrase, with no capital and no full stop. */
-  "write.invalid.titleNotOwned": "that title is not in your list",
-  "write.invalid.nameEmpty": "the nickname is empty",
-  "write.invalid.nameEdge": "the nickname starts or ends with a space",
-  "write.invalid.nameTooLong": "the nickname is longer than Hiroba's form takes",
-  "write.invalid.nameControl": "the nickname has a character that cannot be sent",
-  "write.invalid.nameClosed": "Hiroba is not taking nickname changes right now",
+    "Hiroba signed you out mid-sync, so the change may or may not have been saved. Sign in and check the page before you sync again.",
   /** The genres as taiko.wiki's own locale files name them. */
-  "genre.pops": "POPS",
+  "genre.pops": "Pop",
   "genre.anime": "Anime",
   "genre.kids": "Kids",
   "genre.vocaloid": "Vocaloid",
   "genre.game": "Game Music",
   "genre.namco": "Namco Original",
   "genre.variety": "Variety",
-  "genre.classic": "Classic",
+  "genre.classic": "Classical",
   /** The charts as the game's terms name them. */
   "difficulty.easy": "Easy",
   "difficulty.normal": "Normal",
@@ -641,9 +651,9 @@ export const en = {
   "song.level": "{difficulty} ★{level}",
   /** Param: {bpm}, the tempo as taiko.wiki gives it, such as 154 or 120–240. */
   "song.bpm": "BPM {bpm}",
-  "favorites.reading": "Reading your favourites from Hiroba…",
+  "favorites.reading": "Loading your favourites from Hiroba…",
   /** The お気に入り folder on Hiroba, as the Favourites page names it. */
-  "favorites.folder.heading": "Songs in the folder",
+  "favorites.folder.heading": "Favourites folder",
   /** The same folder in the sets drawer, among the sets kept on the device. */
   "favorites.folderEmpty": "The favourites folder is empty.",
   "favorites.sets": "Sets",
@@ -652,11 +662,11 @@ export const en = {
   "favorites.setName": "Set {number}",
   "favorites.set.nameLabel": "Set name",
   /** Marks a set whose songs are the folder's, in the order of its slots. */
-  "favorites.set.sameAsFolder": "Same as the folder on Hiroba",
-  "favorites.setEmpty": "No songs in this set yet.",
+  "favorites.set.sameAsFolder": "Same songs as the favourites folder",
+  "favorites.setEmpty": "No songs in this set yet. Press Edit to add some.",
   "favorites.saveToSet": "Save to a set",
   "favorites.saveSet": "Save",
-  "favorites.current": "Current favourites",
+  "favorites.current": "On Hiroba",
   "favorites.edit": "Edit",
   "favorites.rename": "Rename",
   "favorites.rename.title": "Rename the set",
@@ -665,12 +675,11 @@ export const en = {
   "favorites.history.title": "Favourites history",
   "favorites.history.songs": "Songs: {count}",
   "favorites.history.current": "Current",
-  "favorites.history.putBack": "Put back",
+  "favorites.history.putBack": "Open on the page",
   "favorites.history.saveAsSet": "Save as a set",
-  "favorites.history.none": "Nothing is kept yet. Each sync to Hiroba keeps the folder here.",
   "favorites.replace.title": "Replace the songs in {name}?",
   "favorites.replace.body":
-    "{name} will hold the folder's songs, in the folder's order, instead of its current songs. The folder on Hiroba stays as it is.",
+    "{name} gets the folder's songs in the folder's order, and loses the songs it has now. The folder itself doesn't change.",
   "favorites.replace.confirm": "Replace",
   /** A gift's picture: what it is, in its bar's middle. */
   "gift.picture": "Gift",
@@ -683,33 +692,36 @@ export const en = {
   /** A gift whose songs stay hidden until it is accepted. */
   "gift.mystery": "A mystery gift",
   /** Param: {count}, the songs a mystery gift holds. */
-  "gift.mysterySongs": "Songs: {count}. They show once the gift is accepted.",
+  "gift.mysterySongs": "Songs inside: {count}. You'll see them once you accept.",
   /** A received gift's title where its giver gave none. */
   "gift.untitled": "A gift",
   /** Params: {giver}, the giver's nickname; {time}, when the gift was made. */
   "gift.offer":
-    "{giver} gave you these songs on {time}. Accepting syncs them to your favourites folder on Hiroba; the songs in it now stay in its history.",
+    "{giver} made you this gift on {time}. Accepting replaces your whole favourites folder on Hiroba with these songs. Your current folder is kept in History.",
   /** Params: {giver}; {time}. The same for a mystery gift, whose songs show once it is accepted. */
   "gift.offerMystery":
-    "{giver} gave you a mystery gift on {time}: its songs show once you accept it. Accepting syncs them to your favourites folder on Hiroba; the songs in it now stay in its history.",
+    "{giver} made you this mystery gift on {time}. Accepting replaces your whole favourites folder on Hiroba with songs you can't see until then. Your current folder is kept in History.",
   "gift.accept": "Accept",
   /** The gift's songs are in the folder on Hiroba now. */
-  "gift.accepted": "Gift accepted. Its songs are in your favourites folder on Hiroba.",
+  "gift.accepted":
+    "Gift accepted. Your favourites folder on Hiroba now has its songs and nothing else.",
   /** Param: {giver}. The folder history's name for a gift that has no title. */
   "gift.from": "A gift from {giver}",
   /** Param: {songs}, the gift's songs the player's own picker on Hiroba does not offer yet. */
   "gift.notOffered":
-    "Not accepted: Hiroba does not let you pick {songs} yet. Your favourites folder is as it was.",
+    "Couldn't accept the gift. Hiroba won't let you add {songs} to your favourites. Your folder hasn't changed.",
   /** The same for a mystery gift, whose songs stay unnamed. */
   "gift.notOfferedMystery":
-    "Not accepted: Hiroba does not let you pick some of its songs yet. Your favourites folder is as it was.",
+    "Couldn't accept the gift. Hiroba won't let you add some of its songs to your favourites. Your folder hasn't changed.",
   /** The Favourites page's button that starts a gift, and the page's name while one is made. */
   "gift.make": "Make a gift",
   "gift.new": "New gift",
   /** Param: {count}, the most songs a gift holds. */
-  "gift.empty": "No songs yet. A gift holds up to {count}.",
+  "gift.empty": "No songs yet. A gift has room for {count}.",
   "gift.titleLabel": "Title",
-  "gift.titleHint": "Shown on the picture, and to whoever accepts the gift",
+  "gift.limit": "A gift has room for {max} songs. Untick one to pick another.",
+  "gift.titleHint":
+    "Optional, 20 characters at most. Shown on the picture and to whoever scans it.",
   /** The choice between showing the songs and a mystery gift, and its name. */
   "gift.shown": "Show the songs",
   "gift.shownLabel": "Songs on the picture",
@@ -719,9 +731,10 @@ export const en = {
   "scan.button": "Scan a QR code",
   "scan.hint": "Point the camera at a QR code, or choose a picture of one.",
   "scan.pick": "Choose a picture",
-  "scan.noCamera": "The camera cannot be used. Choose a picture instead.",
-  "scan.noCode": "No QR code was found in the picture.",
-  "scan.unknown": "This QR code is not one A Better Taiko Hiroba knows.",
+  "scan.noCamera": "The camera can't be used. Choose a picture instead.",
+  "scan.noCode": "No QR code found in that picture.",
+  "scan.unknown":
+    "That QR code isn't a gift this version understands. Scan a gift's picture, or update the app.",
   "sort.handle": "Move {name}",
   "sort.instructions":
     "To move an item, press Space or Enter to pick it up, the up and down arrow keys to move it, and Space or Enter again to put it down. Escape puts it back.",
@@ -736,12 +749,12 @@ export const en = {
   "favorites.delete.title": "Delete this set?",
   /** Param: {name}, the set's name. */
   "favorites.delete.body":
-    "{name} is removed from this device. The folder on Hiroba stays as it is.",
+    "{name} is deleted from this device for good. Your favourites folder on Hiroba doesn't change.",
   "favorites.delete.cancel": "Cancel",
   "favorites.song.heading": "Favourite song",
   "favorites.song.none": "Not set",
   "favorites.song.change": "Change",
-  "favorites.ura": "Ura chart",
+  "favorites.ura": "Extreme (Ura)",
   "picker.title.single": "Choose your favourite song",
   "picker.title.multi": "Add songs",
   "picker.search": "Search songs",
@@ -755,11 +768,12 @@ export const en = {
   "picker.level": "★{level}",
   "picker.none": "No songs found.",
   "picker.loading": "Loading the song list…",
-  "picker.failed": "The song list could not be loaded from taiko.wiki. Check your connection.",
-  "picker.offeredReading": "Reading the songs Hiroba offers…",
-  "picker.offeredFailed": "The songs Hiroba offers could not be read, so none can be picked yet.",
+  "picker.failed": "Couldn't load the song list. Check your connection and try again.",
+  "picker.offeredReading": "Checking which songs Hiroba offers you…",
+  "picker.offeredFailed":
+    "Couldn't check which songs Hiroba offers you as favourites, so none can be picked for now.",
   /** Param: {max}, how many songs a set holds. */
-  "picker.limit": "A set holds {max} songs at most. Remove one to add another.",
+  "picker.limit": "A set has room for {max} songs. Untick one to pick another.",
   "picker.close": "Close",
   /** The song search's way back out to the page under it. */
   "search.leave": "Close the search",
@@ -767,21 +781,22 @@ export const en = {
   /** Param: {query}, a search kept on the device. */
   "search.forget": "Remove “{query}”",
   /** While the song search reads taiko.wiki's whole song list again. */
-  "search.readingList": "Reading taiko.wiki's song list again…",
-  "search.listRead": "taiko.wiki's song list was read again.",
+  "search.readingList": "Refreshing the song list…",
+  "search.listRead": "Song list refreshed.",
   /** Under "nothing found" on a touch screen. Param: {seconds}, the long hold's. */
   "search.newSongPull":
-    "A new song? Pull down and hold for {seconds} seconds to read taiko.wiki's song list again.",
+    "A new song? Pull down and hold for {seconds} seconds to refresh the song list.",
   /** Under "nothing found" on a computer. Params: {button}, Read again's name; {seconds}. */
   "search.newSongHold":
-    "A new song? Hold “{button}” for {seconds} seconds to read taiko.wiki's song list again.",
+    "A new song? Hold “{button}” for {seconds} seconds to refresh the song list.",
   "details.charts": "Charts",
   /** The tab of a song's details that shows the song; its other tab says nav.scores. */
   "details.song": "Song details",
   /** A song's details on their scores page, for a chart the player has not played. */
-  "details.notPlayed": "You have not played this chart yet.",
+  "details.notPlayed": "You haven't played this chart yet.",
   /** A song's details on their song page, for a song taiko.wiki's song list lacks. */
-  "details.notListed": "taiko.wiki's song list does not have this song yet.",
+  "details.notListed":
+    "The song list doesn't have this song yet, so there are no details or pictures. It'll appear once the song list is refreshed.",
   /** Param: {count}, the chart's most notes in a row. */
   "details.maxCombo": "Max combo: {count}",
   "details.branched": "Branched chart",
@@ -792,10 +807,10 @@ export const en = {
   "details.densityPeak": "Peak {value} hits/s",
   /** Params: {peak}, the most notes in one second, and {at}, when it comes, as m:ss. */
   "details.densityLine": "Notes in each second over the song, peaking at {peak} hits/s at {at}",
-  "details.densityReading": "Reading the chart…",
-  "details.noDensity": "No note density for this chart.",
-  "details.densityFailed": "Could not read this song's chart.",
-  "details.readDensity": "Read the chart again",
+  "details.densityReading": "Loading the chart…",
+  "details.noDensity": "No density graph for this chart.",
+  "details.densityFailed": "Couldn't load this song's chart.",
+  "details.readDensity": "Refresh the note density",
   /** Param: {value}, the chart's notes over its length, two decimals. */
   "details.averageDensity": "Average {value} hits/s",
   "details.branch": "Branch",
@@ -805,11 +820,11 @@ export const en = {
   "details.pictureFailed": "Couldn't load the chart picture.",
   /** Params: {difficulty} (a difficulty.* text), {n} and {count}. A chart picture's name. */
   "details.picture": "{difficulty} chart, picture {n} of {count}",
-  "details.drawnPicture": "{difficulty} chart, drawn from its TJA file",
-  "details.noTja": "TJA Renderer cannot draw this chart, so taiko.wiki's pictures are shown.",
-  "details.noCdn": "ABTH CDN has no drawing of this chart, so taiko.wiki's pictures are shown.",
-  "details.chartDiffers": "This chart differs from the game's.",
-  "gameSettings.reading": "Reading your game settings from Hiroba…",
+  "details.drawnPicture": "{difficulty} chart",
+  "details.noTja": "This chart can't be drawn here, so these are taiko.wiki's pictures.",
+  "details.noCdn": "ABTH CDN doesn't have this chart, so these are taiko.wiki's pictures.",
+  "details.chartDiffers": "This picture may not match the chart in the game.",
+  "gameSettings.reading": "Loading your game settings from Hiroba…",
   "gameSettings.profile": "Profile",
   "gameSettings.display": "Score panel and Dan-i",
   "gameSettings.playOptions": "Default play options",
@@ -862,12 +877,12 @@ export const en = {
   "gameSettings.tone": "Drum sound",
   "gameSettings.doubleCharts": "Double Play charts",
   "gameSettings.doubleChartsLocked":
-    "Hiroba takes no change to this while you are in a competition or challenge with Double Play charts.",
+    "Hiroba locks this while you're entered in a competition or challenge that has Double Play charts.",
   "gameSettings.folderDifficulty": "Difficulty",
   "gameSettings.folderStars": "Star level",
   "gameSettings.folderOrder": "Order",
   "gameSettings.notSet": "Not set",
-  "gameSettings.eachTime": "Each time in the game",
+  "gameSettings.eachTime": "Ask every time",
   "gameSettings.usualOrder": "Usual order",
   "gameSettings.notClearedFirst": "Not cleared first",
   "gameSettings.noFullComboFirst": "No Full Combo first",

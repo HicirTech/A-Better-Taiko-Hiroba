@@ -11,7 +11,6 @@ import { CheckIcon } from "../ui/icons";
 import { LabelChip } from "../ui/label-chip";
 import { LargeModal, type ModalLook } from "../ui/large-modal";
 import { CARD_GAP, CARD_ROWS } from "../ui/section-card";
-import { StatusNote } from "../ui/status-note";
 
 /** How many songs a folded entry names after its count. */
 const NAMED_FOLDED = 3;
@@ -64,71 +63,67 @@ export function FolderHistoryDialog({
       i18n={i18n}
       onClose={onClose}
     >
-      {entries.length === 0 ? (
-        <StatusNote id="favorite-history-none">{t("favorites.history.none")}</StatusNote>
-      ) : (
-        <Box component="ul" id="favorite-history-list" sx={{ ...ENTRIES, gap: CARD_GAP }}>
-          {entries.map((entry, index) => {
-            const isCurrent = sameSongs(entry.songs, current);
-            const named = entry.songs.slice(0, NAMED_FOLDED).map((songNo) => look(songNo).name);
-            const time = dateTime(entry.keptAt);
-            const songs = [t("favorites.history.songs", { count: entry.songs.length }), ...named];
-            return (
-              <li key={entry.songs.join(",")}>
-                <FoldCard
-                  id={`favorite-history-entry-${index}`}
-                  level={3}
-                  title={entry.setName ?? time}
-                  summary={(entry.setName === null ? songs : [time, ...songs]).join(" · ")}
-                  end={
-                    isCurrent && (
-                      <LabelChip
-                        id="favorite-history-current"
-                        icon={<CheckIcon fontSize="small" />}
-                        label={t("favorites.history.current")}
-                      />
-                    )
-                  }
-                  details={() => (
-                    <>
-                      <Box component="ul" sx={CARD_ROWS}>
-                        {entry.songs.map((songNo) => (
-                          <SongLookRow
-                            key={songNo}
-                            look={look(songNo)}
-                            shownDifficulty={shownDifficulty}
-                            i18n={i18n}
-                          />
-                        ))}
-                      </Box>
-                      <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", pt: 1 }}>
-                        <Button
-                          id={`favorite-history-put-back-${index}`}
-                          variant="outlined"
-                          size="small"
-                          disabled={isCurrent || entry.songs.length === 0}
-                          onClick={() => onPutBack(entry)}
-                        >
-                          {t("favorites.history.putBack")}
-                        </Button>
-                        <Button
-                          id={`favorite-history-save-set-${index}`}
-                          variant="outlined"
-                          size="small"
-                          aria-haspopup="dialog"
-                          onClick={() => onSaveAsSet(entry)}
-                        >
-                          {t("favorites.history.saveAsSet")}
-                        </Button>
-                      </Stack>
-                    </>
-                  )}
-                />
-              </li>
-            );
-          })}
-        </Box>
-      )}
+      <Box component="ul" id="favorite-history-list" sx={{ ...ENTRIES, gap: CARD_GAP }}>
+        {entries.map((entry, index) => {
+          const isCurrent = sameSongs(entry.songs, current);
+          const named = entry.songs.slice(0, NAMED_FOLDED).map((songNo) => look(songNo).name);
+          const time = dateTime(entry.keptAt);
+          const songs = [t("favorites.history.songs", { count: entry.songs.length }), ...named];
+          return (
+            <li key={entry.songs.join(",")}>
+              <FoldCard
+                id={`favorite-history-entry-${index}`}
+                level={3}
+                title={entry.setName ?? time}
+                summary={(entry.setName === null ? songs : [time, ...songs]).join(" · ")}
+                end={
+                  isCurrent && (
+                    <LabelChip
+                      id="favorite-history-current"
+                      icon={<CheckIcon fontSize="small" />}
+                      label={t("favorites.history.current")}
+                    />
+                  )
+                }
+                details={() => (
+                  <>
+                    <Box component="ul" sx={CARD_ROWS}>
+                      {entry.songs.map((songNo) => (
+                        <SongLookRow
+                          key={songNo}
+                          look={look(songNo)}
+                          shownDifficulty={shownDifficulty}
+                          i18n={i18n}
+                        />
+                      ))}
+                    </Box>
+                    <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end", pt: 1 }}>
+                      <Button
+                        id={`favorite-history-put-back-${index}`}
+                        variant="outlined"
+                        size="small"
+                        disabled={isCurrent || entry.songs.length === 0}
+                        onClick={() => onPutBack(entry)}
+                      >
+                        {t("favorites.history.putBack")}
+                      </Button>
+                      <Button
+                        id={`favorite-history-save-set-${index}`}
+                        variant="outlined"
+                        size="small"
+                        aria-haspopup="dialog"
+                        onClick={() => onSaveAsSet(entry)}
+                      >
+                        {t("favorites.history.saveAsSet")}
+                      </Button>
+                    </Stack>
+                  </>
+                )}
+              />
+            </li>
+          );
+        })}
+      </Box>
     </LargeModal>
   );
 }

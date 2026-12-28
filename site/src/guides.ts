@@ -1,34 +1,12 @@
 import type { PlainMessageKey } from "@abth/i18n";
+import type { GuidePageWords, SectionWords } from "@abth/i18n/site";
 import { PAGES, type Page } from "../../gui/src/navigation/pages";
-import type { Site } from "./words";
-
-/** One small thing the app does: what it is, how to do it, and where that differs by device. */
-export interface SectionWords {
-  readonly title: string;
-  readonly words?: readonly string[];
-  /** Done in this order. */
-  readonly steps?: readonly string[];
-  /** How it is done on a touch screen, where a computer does it another way. */
-  readonly phone?: string;
-  readonly computer?: string;
-  /** What the picture beside it shows, for a section that has one. */
-  readonly alt?: string;
-}
-
-interface GuidePageWords {
-  readonly lead: string;
-  /** What the picture at the top shows, for a guide that has one. */
-  readonly alt?: string;
-  readonly sections: Readonly<Record<string, SectionWords>>;
-}
+import type { Site } from "./site";
 
 const FIRST_GUIDES = ["start", "sync"] as const;
 const FEATURE_GUIDES = ["songSearch", "songDetails", "gifts", "pipelines", "help"] as const;
 export type OwnGuide = (typeof FIRST_GUIDES)[number] | (typeof FEATURE_GUIDES)[number];
 type GuideId = Page | OwnGuide;
-
-/** A language's guides: a page of the app without one does not compile. */
-export type GuideWords = Readonly<Record<GuideId, GuidePageWords>>;
 
 /** The guides' groups, in the menu's order. */
 export const GUIDE_GROUPS = {

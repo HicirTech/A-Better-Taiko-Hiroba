@@ -3,7 +3,6 @@ import type { Translator } from "@abth/i18n";
 import { Box, Stack, TextField } from "@mui/material";
 import { type KeyboardEvent, useRef } from "react";
 import type { ProfileView } from "../shared/session-port";
-import { invalidFieldText } from "../shared/writes/outcome-words";
 import { useFocusKept } from "../ui/editor-parts";
 import { NoteAlert } from "../ui/note-alert";
 import { WriteOutcomeSnackbar } from "../ui/write-outcome";
@@ -52,7 +51,7 @@ export function NameSection({
   useFocusKept(section, step.name);
   // Hiroba's notice stands under the field until there is something to say about the name typed.
   const hint = refused
-    ? t("write.invalidTarget", { field: invalidFieldText(verdict.field, i18n) })
+    ? t("name.control")
     : !composing && typed !== null && verdict.kind === "same"
       ? t("name.same")
       : null;
@@ -78,9 +77,7 @@ export function NameSection({
         error={refused}
         helperText={
           <Box component="span" sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
-            <span id="name-hint" lang={hint === null ? HIROBA_LANG : undefined}>
-              {hint ?? t("name.siteWarning")}
-            </span>
+            <span id="name-hint">{hint ?? t("name.siteWarning")}</span>
             <Box component="span" id="name-counter" sx={{ flexShrink: 0 }}>
               {t("name.counter", { count: counted.length, max: NAME_FORM_MAX_LENGTH })}
             </Box>

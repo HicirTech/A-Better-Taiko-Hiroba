@@ -132,7 +132,7 @@ describe("the score panel's changes", () => {
     expect(panelWith(CHANGE).querySelector("#score-panel-since")).toBeNull();
     expect(
       panelWith({ ...CHANGE, since: SINCE }).querySelector("#score-panel-since")?.textContent,
-    ).toBe(`Since ${EN.dateTime(SINCE)}`);
+    ).toBe(`Changes counted since ${EN.dateTime(SINCE)}`);
   });
 
   test("show nothing with no change, or with every count unchanged", () => {

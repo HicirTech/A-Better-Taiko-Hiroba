@@ -24,7 +24,7 @@ const pipelinesPageKeys = [
 
 const TABLET = { width: 1056, height: 800 } as const;
 const PHONE = { width: 390, height: 844 } as const;
-const MY_PAGE_READ = "My page · Succeeded";
+const MY_PAGE_READ = `${en.t("pipelines.op.readProfile")} · Succeeded`;
 const MY_DON_READ = "My Don · Succeeded";
 const CHART_PICTURE_READ = "Chart picture · Succeeded";
 const PICTURE_NAMES_SHOWN = Object.values(PICTURE_NAMES).map((key) => en.t(key));
@@ -80,7 +80,7 @@ async function pipelinesPage(ctx: Ctx) {
     (await textOf("main h1")) === "Pipelines" &&
     (await currentPage()) === null &&
     same(headings, [
-      "Hiroba interaction",
+      en.t("pipelines.io"),
       "Hiroba pictures",
       "Recent plays",
       "Scores",

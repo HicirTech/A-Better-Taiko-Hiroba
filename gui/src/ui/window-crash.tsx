@@ -34,7 +34,6 @@ export function WindowCrash({
           message={t("crash.window")}
           code={code}
           codeId="window-crash-code"
-          mayClear={false}
           i18n={i18n}
         />
       </Box>

@@ -1,6 +1,6 @@
 import { CONTROL } from "../mock-controls";
 import { NO_THUMBNAIL_ITEM } from "../mock-costume";
-import { HIROBA, PHONE_SHORT, TOP_BAND_PX } from "./config";
+import { en, HIROBA, PHONE_SHORT, TOP_BAND_PX } from "./config";
 import type { Ctx, LaneSection } from "./context";
 import { at, costumeHelpers, near } from "./costume-helpers";
 import { pageHelpers, same, waitFor, withoutPictureBytes } from "./harness";
@@ -157,11 +157,11 @@ async function thumbnails(ctx: Ctx) {
   const slotTwoAsked = thumbsAfterGif.slice(askedBeforeReopen);
   results.thumbnailGifLeavesTheId =
     ((await textOf("#costume-thumbnails-unavailable"))?.startsWith(
-      `Some thumbnails didn't load (${unfetchedIn(2).length}); their numbers are shown instead.`,
+      en.t("costume.thumbnails.unavailable", { count: unfetchedIn(2).length }),
     ) ??
       false) &&
     (await textOf("#costume-thumbnails-code")) ===
-      "Code for a report: costumeItem=notPng status=200 type=image/gif bytes=43" &&
+      en.t("failure.code", { code: "costumeItem=notPng status=200 type=image/gif bytes=43" }) &&
     (await page.evaluate<number>(
       `document.querySelectorAll("#costume-thumbnails-code").length`,
     )) === 1 &&

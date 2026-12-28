@@ -19,13 +19,13 @@ describe("GENRE_ORDER", () => {
     const colours = GENRE_ORDER.map((genre) => GENRE_COLOUR[genre]);
     expect(new Set(colours).size).toBe(8);
     expect(GENRE_ORDER.map((genre) => t(GENRE_LABEL[genre]))).toEqual([
-      "POPS",
+      "Pop",
       "Kids",
       "Anime",
       "Vocaloid",
       "Game Music",
       "Variety",
-      "Classic",
+      "Classical",
       "Namco Original",
     ]);
   });

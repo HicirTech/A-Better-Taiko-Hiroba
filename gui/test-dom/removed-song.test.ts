@@ -121,7 +121,7 @@ describe("a song Hiroba took off its lists", () => {
     press(document.querySelector("#tell"));
 
     expect(document.querySelector("#removed-note .MuiSnackbarContent-message")?.textContent).toBe(
-      "This song was removed from the game: Hiroba no longer lists it. These are the scores read before.",
+      EN.t("scores.removedNote"),
     );
   });
 });

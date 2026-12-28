@@ -123,7 +123,7 @@ async function title(ctx: Ctx) {
     ) && !(await exists("#title-pick-helper-text"));
   await popupClosed();
   results.titleAndNameWordsMarkedJapanese = await page.evaluate<boolean>(
-    `(() => { const lang = (selector) => document.querySelector(selector)?.lang; return ["#title-pick", "#name-input", "#name-hint"].every((selector) => lang(selector) === "ja"); })()`,
+    `(() => { const lang = (selector) => document.querySelector(selector)?.lang; return ["#title-pick", "#name-input"].every((selector) => lang(selector) === "ja"); })()`,
   );
 
   const searchedFor = async (text: string) => {
@@ -182,9 +182,8 @@ async function title(ctx: Ctx) {
   await popupClosed();
   results.titleSharedNameNamed =
     same(sharedMarks, ["104", "105"]) &&
-    sharedNote === "2 of your titles have this name, so the app cannot tell which one you wear." &&
-    (await textOf("#title-pick-helper-text")) ===
-      "Your current title is not in this list. It may be built from parts, which this version cannot read or change back." &&
+    sharedNote === en.t("title.shared", { count: 2 }) &&
+    (await textOf("#title-pick-helper-text")) === en.t("title.notListed") &&
     unlistedMarks === 0;
   await fetch(`${HIROBA}${CONTROL.profile}?reset=1`);
   await readTitlesAgain();
@@ -278,8 +277,7 @@ async function title(ctx: Ctx) {
   const titleRefusedText = (await textOf("#title-outcome")) ?? "";
   results.titleRefusedSaysSoInItsPagesWords =
     titleRefused === "notApplied" &&
-    titleRefusedText ===
-      "Sync to Hiroba failed (選択した称号は獲得していません。). Please try again." &&
+    titleRefusedText === en.t("write.end.refused", { words: "選択した称号は獲得していません。" }) &&
     same(await profileNow(), profileAsStarted) &&
     (await inputValueOf("#title-pick")) === INITIAL_PROFILE.title &&
     (await disabledOf("#name-title-save")) === true;
@@ -398,24 +396,20 @@ async function nickname(ctx: Ctx) {
   const unsendable = `あ${String.fromCharCode(1)}い`;
   const invalidNames: [string, string | null][] = [
     ["", en.t("name.siteWarning")],
-    [
-      "あ".repeat(11),
-      "This app refused the change before sending it: the nickname is longer than Hiroba's form takes.",
-    ],
-    [
-      unsendable,
-      "This app refused the change before sending it: the nickname has a character that cannot be sent.",
-    ],
+    [unsendable, en.t("name.control")],
   ];
   const invalidShown: [boolean | null, string | null][] = [];
   for (const [name] of invalidNames) {
     await typeName(name);
     invalidShown.push([await disabledOf("#name-title-save"), await textOf("#name-hint")]);
   }
+  // The field takes ten characters, so a longer name has no words of its own.
+  await typeName("あ".repeat(11));
+  const longerShut = await disabledOf("#name-title-save");
   const sentBeforeTheBridge = await requestLog();
   const edgeRefused = await bridgeName(" あ");
   results.nameUnchangedSendsNothing =
-    sameNameHelp === "That is your nickname already." &&
+    sameNameHelp === en.t("name.same") &&
     sameNameShut === true &&
     sameBesideLanePictures(sentBeforeTheBridge, []);
   results.nameInvalidRefusedUnsent =
@@ -423,6 +417,7 @@ async function nickname(ctx: Ctx) {
       invalidShown,
       invalidNames.map(([, help]) => [true, help]),
     ) &&
+    longerShut === true &&
     same(edgeRefused, { kind: "invalidTarget", field: "name.edge" }) &&
     sameBesideLanePictures(await requestLog(), ["GET /mypage_top.php", "GET /mypage_top.php"]) &&
     (await profileSaves()).length === 0;
@@ -439,8 +434,7 @@ async function nickname(ctx: Ctx) {
   await fetch(`${HIROBA}${CONTROL.rename}?state=open`);
   await readTitlesAgain();
   results.nameClosedShowsWhy =
-    closedNote ===
-      "Hiroba says nicknames can't be changed right now: 今はドンだーネームは変更できないドン！" &&
+    closedNote === en.t("name.closed") &&
     same(closedShut, [true, true]) &&
     unknownOpen === false &&
     !unknownNoted &&
@@ -490,7 +484,7 @@ async function nickname(ctx: Ctx) {
   await changeNameInTheWindow(INITIAL_PROFILE.nickname);
   results.nameRefusedForAQuickChangeCanBeSavedAgain =
     tooSoon === "notApplied" &&
-    tooSoonText === `Sync to Hiroba failed (${COOLDOWN_MESSAGE}). Please try again.` &&
+    tooSoonText === en.t("write.end.refused", { words: COOLDOWN_MESSAGE }) &&
     wornAfterTheRefusal &&
     (await outcomeOf("name")) === null &&
     same(await profileNow(), profileAsStarted);
@@ -506,10 +500,10 @@ async function nickname(ctx: Ctx) {
   const markupInOutcome = await exists("#name-outcome b");
   results.nameRefusedShowsHirobaWordsAsText =
     filtered === "notApplied" &&
-    filteredText === `Sync to Hiroba failed (${FILTER_MESSAGE}). Please try again.` &&
+    filteredText === en.t("write.end.refused", { words: FILTER_MESSAGE }) &&
     fieldAfterRefusal === INITIAL_PROFILE.nickname &&
     markedUp === "notApplied" &&
-    markedUpText === "Sync to Hiroba failed (<b>不適切</b>な名前). Please try again." &&
+    markedUpText === en.t("write.end.refused", { words: "<b>不適切</b>な名前" }) &&
     !markupInOutcome &&
     same(await profileNow(), profileAsStarted);
   await typeName(INITIAL_PROFILE.nickname);
@@ -666,7 +660,7 @@ async function nameTitleWrites(ctx: Ctx) {
     afterTitleSave.writeMayHaveHappened === true &&
     !(await page.evaluate<boolean>("window.abth.isSignedIn()"));
   await click("#read-again");
-  await until("You are not signed in.");
+  await until(en.t("failure.notSignedIn"));
   await click("#sign-in");
   await until("サンプルどん");
   tokens.push(await (await fetch(`${HIROBA}${CONTROL.lastToken}`)).text());

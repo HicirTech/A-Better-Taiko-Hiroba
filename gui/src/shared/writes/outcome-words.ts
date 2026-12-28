@@ -1,6 +1,4 @@
-import { NAME_FIELDS, TITLE_FIELDS } from "@abth/core";
-import type { PlainMessageKey, Translator } from "@abth/i18n";
-import { isCostumePart, PART_LABEL } from "../costume-parts";
+import type { PlainMessageKey } from "@abth/i18n";
 import type { WriteKind, WriteSets } from "../session-port";
 import type { Noticed } from "./write-ending";
 
@@ -22,10 +20,6 @@ const REFUSED_WORDS: Readonly<Record<WriteKind, Readonly<Partial<Record<number, 
   gameSettings: {},
 };
 
-// What Hiroba's pages say for a save it kept but could not pass to the game server (result 3).
-const GAME_SERVER_MISSED =
-  "ゲームサーバーへの通信に失敗しました。設定が正しく行われていない可能性がありますので、再度設定してください。";
-
 // The confirmations Hiroba's pre-checks ask, which this app does not give.
 const CONFIRMATION_WORDS: Readonly<Partial<Record<WriteKind, string>>> = {
   costume:
@@ -34,54 +28,50 @@ const CONFIRMATION_WORDS: Readonly<Partial<Record<WriteKind, string>>> = {
     "この称号に設定しますカッ？ ※組合せできない称号やきせかえが含まれています。OKするとあたらしく選んだもの以外は外れます。",
 };
 
-type InvalidField =
-  | (typeof TITLE_FIELDS)[keyof typeof TITLE_FIELDS]
-  | (typeof NAME_FIELDS)[keyof typeof NAME_FIELDS];
+/** What a write's ending says: its own sentence, or that Hiroba refused, in Hiroba's words. */
+export type OutcomeWords = { readonly message: EndingMessage } | { readonly hirobas: string };
 
-const INVALID_FIELD_MESSAGE = {
-  [TITLE_FIELDS.notOwned]: "write.invalid.titleNotOwned",
-  [NAME_FIELDS.empty]: "write.invalid.nameEmpty",
-  [NAME_FIELDS.edge]: "write.invalid.nameEdge",
-  [NAME_FIELDS.tooLong]: "write.invalid.nameTooLong",
-  [NAME_FIELDS.control]: "write.invalid.nameControl",
-  [NAME_FIELDS.closed]: "write.invalid.nameClosed",
-} as const satisfies Record<InvalidField, PlainMessageKey>;
+type EndingMessage = Extract<PlainMessageKey, `write.end.${string}`>;
 
-export function invalidFieldText(field: string, { t }: Translator): string {
-  if (isCostumePart(field)) {
-    return t(PART_LABEL[field]);
-  }
-  return Object.hasOwn(INVALID_FIELD_MESSAGE, field)
-    ? t(INVALID_FIELD_MESSAGE[field as InvalidField])
-    : field;
-}
+const say = (message: EndingMessage): OutcomeWords => ({ message });
 
-/** What a write's ending says: it failed, with Hiroba's words if any, or Hiroba was read back. */
-export type OutcomeWords =
-  | { readonly said: "failed"; readonly hirobas: string | null }
-  | { readonly said: "readBack" };
+/** Hiroba's words for a refusal, or that it did not save where it gives none. */
+const refusal = (hirobas: string | null | undefined): OutcomeWords =>
+  hirobas ? { hirobas } : say("write.end.notSaved");
 
 export function outcomeWords<K extends WriteKind>(
   kind: K,
   outcome: Noticed<WriteSets[K]>,
 ): OutcomeWords {
-  const failed = (hirobas: string | null | undefined): OutcomeWords => ({
-    said: "failed",
-    hirobas: hirobas ?? null,
-  });
   switch (outcome.kind) {
-    case "diverged":
+    case "maintenance":
+      return say("write.end.maintenance");
+    case "readFailed":
+    case "stoppedBeforeWrite":
+    case "notStaged":
+    case "busy":
+    case "invalidTarget":
+    case "notSignedIn":
+      return say("write.end.notSent");
     case "changedSincePreview":
-      return { said: "readBack" };
-    case "appliedNotSynced":
-      return failed(GAME_SERVER_MISSED);
+      return say("write.end.changedElsewhere");
     case "needsConfirmation":
-      return failed(CONFIRMATION_WORDS[kind]);
+      return refusal(CONFIRMATION_WORDS[kind]);
     case "notApplied":
+      if (outcome.reason.kind === "siteMaintenance") {
+        return say("write.end.maintenance");
+      }
       return outcome.reason.kind === "refused"
-        ? failed(outcome.reason.message ?? REFUSED_WORDS[kind][outcome.reason.code])
-        : failed(null);
-    default:
-      return failed(null);
+        ? refusal(outcome.reason.message ?? REFUSED_WORDS[kind][outcome.reason.code])
+        : say("write.end.notSaved");
+    case "appliedNotSynced":
+      return say("write.end.notInGame");
+    case "diverged":
+      return say("write.end.different");
+    case "sessionGone":
+      return say(outcome.writeMayHaveHappened ? "write.end.unknown" : "write.end.notSent");
+    case "outcomeUnknown":
+    case "interrupted":
+      return say("write.end.unknown");
   }
 }

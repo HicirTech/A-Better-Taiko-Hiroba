@@ -32,7 +32,14 @@ export function useSetEdit({
   );
   const toggle = useCallback((songNo: string) => edit((now) => toggledSongs(now, songNo)), [edit]);
   const choice = useMemo(
-    () => ({ kind: "many", picked: songs, limit: SET_SONG_LIMIT, onToggle: toggle }) as const,
+    () =>
+      ({
+        kind: "many",
+        picked: songs,
+        limit: SET_SONG_LIMIT,
+        limitNote: "picker.limit",
+        onToggle: toggle,
+      }) as const,
     [songs, toggle],
   );
   return { songs, edited: draft !== null && !sameSongs(draft, savedSongs), edit, choice };

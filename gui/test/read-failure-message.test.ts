@@ -28,7 +28,7 @@ describe("failureMessageOf", () => {
 
   test.each([...LOCALES])("names the maintenance hours in %s only in maintenance", (locale) => {
     const { t } = createTranslator(locale);
-    expect(t("failure.siteErrorInMaintenance")).toContain("05:00");
-    expect(t("failure.siteError")).not.toContain("05:00");
+    expect(t("failure.siteErrorInMaintenance")).toContain("5:00");
+    expect(t("failure.siteError")).not.toContain("5:00");
   });
 });
