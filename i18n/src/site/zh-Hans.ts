@@ -191,9 +191,9 @@ export const zhHans: SiteWords = {
         tips: {
           title: app["tips.label"],
           words: [
-            `一个页面第一次打开时，会有气泡教你那些没有按钮的手势。点${named("tips.next")}往下看，点${named("tips.skip")}略过这一页剩下的。每条提示只出现一次。`,
+            `一个页面第一次打开时，会有气泡教你那些没有按钮的手势。点${named("tips.next")}往下看，点${named("tips.skip")}略过这一页剩下的，点${named("tips.skipAll")}以后哪一页都不再出现。每条提示只出现一次，新版本加了功能时可能会有新的。`,
           ],
-          alt: `概览上的提示气泡，带${named("tips.next")}和${named("tips.skip")}`,
+          alt: `概览上的提示气泡，带${named("tips.skipAll")}${named("tips.skip")}和${named("tips.next")}`,
         },
       },
     },

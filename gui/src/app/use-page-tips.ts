@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import type { Page } from "../navigation/pages";
 import type { PageData } from "../pages/page";
-import { dueTips } from "../pages/page-tips";
+import { dueTips, TIPS } from "../pages/page-tips";
 import { keepSeenTips, keptSeenTips } from "../shared/tips/seen-tips";
 import type { TipStep } from "../ui/tip-tour-state";
 
@@ -12,6 +12,8 @@ const SETTLED_MS = 600;
 export interface PageTips {
   readonly steps: readonly TipStep[];
   readonly onSeen: (ids: readonly string[]) => void;
+  /** Marks every page's tips seen: only those a later version brings are told. */
+  readonly onSkipAll: () => void;
 }
 
 /** The tips seen, as read once `page` was drawn and settled. */
@@ -49,5 +51,5 @@ export function usePageTips(page: Page, data: PageData, shown: boolean): PageTip
     keepSeenTips(seen);
     setSeenOn({ page, seen });
   };
-  return { steps, onSeen };
+  return { steps, onSeen, onSkipAll: () => onSeen(TIPS.map(({ id }) => id)) };
 }
