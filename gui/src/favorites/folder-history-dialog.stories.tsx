@@ -49,5 +49,3 @@ export const Opened: Story = { play: () => press("#favorite-history-entry-2-head
 
 /** The folder now opened: it cannot be put back, only kept as a set. */
 export const CurrentOpened: Story = { play: () => press("#favorite-history-entry-0-header") };
-
-export const Empty: Story = { args: { entries: [] } };

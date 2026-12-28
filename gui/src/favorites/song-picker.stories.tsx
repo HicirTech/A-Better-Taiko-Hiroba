@@ -58,6 +58,7 @@ function ManyPicker({
     kind: "many",
     picked,
     limit,
+    limitNote: "picker.limit",
     onToggle: (songNo) => {
       setPicked((now) => toggledSongs(now, songNo));
       args.onToggle(songNo);

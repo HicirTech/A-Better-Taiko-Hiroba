@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { keepLanguage } from "./language";
+import { siteIn } from "./site";
 import { SiteSearch } from "./site-search";
 import { SongDetails } from "./song-details";
 import { readSongList, type SiteSong } from "./song-list";
-import { siteIn } from "./words";
 
 const site = siteIn(detectLocale([document.documentElement.lang]));
 

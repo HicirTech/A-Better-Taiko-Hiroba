@@ -30,7 +30,6 @@ export function ScoresSection({
         <SelectRow
           id="starting-sort"
           label={t("settings.startingSort")}
-          hint={t("settings.startingSortHint")}
           choices={SORT_CHOICES.map((choice) => ({ value: choice, label: t(SORT_LABEL[choice]) }))}
           chosen={startingSort}
           onChoose={onStartingSort}

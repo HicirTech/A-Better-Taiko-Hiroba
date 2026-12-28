@@ -200,7 +200,7 @@ async function gameSettings(ctx: Ctx) {
     afterSave.writeMayHaveHappened === true &&
     !(await page.evaluate<boolean>("window.abth.isSignedIn()"));
   await click("#read-again");
-  await until("You are not signed in.");
+  await until(en.t("failure.notSignedIn"));
   await click("#sign-in");
   await until("サンプルどん");
   tokens.push(await (await fetch(`${HIROBA}${CONTROL.lastToken}`)).text());

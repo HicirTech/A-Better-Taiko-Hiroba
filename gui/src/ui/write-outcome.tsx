@@ -38,13 +38,10 @@ export function WriteOutcomeSnackbar<K extends WriteKind>({
 }
 
 function Sentence({ words, i18n: { t } }: { words: OutcomeWords; i18n: Translator }) {
-  if (words.said === "readBack") {
-    return t("write.readBack");
+  if ("message" in words) {
+    return t(words.message);
   }
-  if (words.hirobas === null) {
-    return t("write.failed");
-  }
-  const [lead, tail] = t("write.failedBecause", { words: WORDS_MARK }).split(WORDS_MARK);
+  const [lead, tail] = t("write.end.refused", { words: WORDS_MARK }).split(WORDS_MARK);
   return (
     <>
       {lead}

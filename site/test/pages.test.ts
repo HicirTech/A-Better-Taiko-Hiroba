@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { GuidePage } from "../src/guide-page";
 import { guidesOf } from "../src/guides";
 import { HomePage } from "../src/home-page";
-import { SITES } from "../src/words";
+import { SITES } from "../src/site";
 
 const PUBLIC = join(import.meta.dir, "../public");
 const RELEASE = { version: "1.0.0", date: "", notes: [] };

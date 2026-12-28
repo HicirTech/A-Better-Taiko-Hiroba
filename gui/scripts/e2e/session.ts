@@ -128,7 +128,7 @@ async function sessionExpiry(ctx: Ctx) {
   await fetch(`${HIROBA}${CONTROL.expire}`);
   await Bun.sleep(100);
   await click("#costume-save");
-  await until("Hiroba ended the session before anything was saved");
+  await until(en.t("write.sessionGone"));
   results.sessionGoneBeforeSaveSendsNothing =
     (await hitsOn("/ajax/check_ip_kisekae.php")) === postsBeforeExpiry &&
     (await exists("#sign-in")) &&
@@ -152,7 +152,7 @@ async function sessionExpiry(ctx: Ctx) {
     afterSave.writeMayHaveHappened === true &&
     !(await page.evaluate<boolean>("window.abth.isSignedIn()"));
   await click("#read-again");
-  await until("You are not signed in.");
+  await until(en.t("failure.notSignedIn"));
   await click("#sign-in");
   await until("サンプルどん");
   tokens.push(await (await fetch(`${HIROBA}${CONTROL.lastToken}`)).text());
@@ -168,7 +168,7 @@ async function sessionExpiry(ctx: Ctx) {
 
   await fetch(`${HIROBA}${CONTROL.expire}`);
   await click("#read-again");
-  await until("Your Hiroba session has ended");
+  await until(en.t("failure.loggedOut"));
   results.lostSessionHandled = true;
 
   await click("#sign-in");
@@ -179,7 +179,7 @@ async function sessionExpiry(ctx: Ctx) {
 
   await fetch(`${HIROBA}${CONTROL.offsite}?on=1`);
   await click("#sign-in");
-  await until(`${OFFSITE_HOST}, which is not on https`);
+  await until(en.t("signIn.refused", { host: OFFSITE_HOST }));
   await fetch(`${HIROBA}${CONTROL.offsite}?on=0`);
   results.refusalNamed = true;
 
@@ -187,7 +187,7 @@ async function sessionExpiry(ctx: Ctx) {
   // stand-in's entry page is http, so no browser opens here.
   await fetch(`${HIROBA}${CONTROL.refuser}?on=1`);
   await click("#sign-in");
-  await until(`${REFUSING_HOST} does not allow signing in inside an app`);
+  await until(en.t("signIn.refuser", { host: REFUSING_HOST }));
   await fetch(`${HIROBA}${CONTROL.refuser}?on=0`);
   results.refuserEndsTheAttempt = true;
 

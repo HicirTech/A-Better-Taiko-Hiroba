@@ -1,6 +1,6 @@
 import { GUIDE_GROUPS, type Guide, type GuideSection, guideAddress, guidesOf } from "./guides";
 import { Layout } from "./layout";
-import type { Site } from "./words";
+import type { Site } from "./site";
 
 export function GuidePage({ site, guide }: { readonly site: Site; readonly guide: Guide }) {
   const { locale, words } = site;

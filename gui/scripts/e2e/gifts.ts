@@ -191,8 +191,9 @@ async function gifts(ctx: Ctx) {
   await gone("#gift-dialog [role='dialog']");
   results.giftOfASongNotOfferedIsRefused =
     refused &&
-    (await textOf("#scan-outcome"))?.startsWith("Not accepted: Hiroba does not let you pick") ===
-      true &&
+    (await textOf("#scan-outcome"))?.startsWith(
+      "Couldn't accept the gift. Hiroba won't let you add",
+    ) === true &&
     same(await folderNow(), folderBefore);
 
   // A window just opened on the Overview has read no song list: the press of Scan asks for it.

@@ -1,4 +1,4 @@
-import type { SiteWords } from "./words";
+import type { SiteWords } from "@abth/i18n/site";
 
 const RELEASES = "https://github.com/HicirTech/A-Better-Taiko-Hiroba/releases";
 

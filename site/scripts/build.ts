@@ -11,9 +11,9 @@ import { guideAddress, guidesOf } from "../src/guides";
 import { HomePage } from "../src/home-page";
 import type { ReleaseNotes } from "../src/releases";
 import { RootPage } from "../src/root-page";
+import { SITES } from "../src/site";
 import { ROBOTS, sitemapOf } from "../src/sitemap";
 import { SongPage } from "../src/song-page";
-import { SITES } from "../src/words";
 
 const ROOT = join(import.meta.dir, "..");
 const OUT = join(ROOT, "out");

@@ -13,8 +13,8 @@ import {
   GENRE_COLOUR,
 } from "../../gui/src/shared/song-catalogue/genre-look";
 import { type FoundGuide, type FoundSong, findGuides, findSongs } from "./find";
+import type { Site } from "./site";
 import { readSongList, type SiteSong } from "./song-list";
-import type { Site } from "./words";
 
 const OPTION = "site-search-option";
 

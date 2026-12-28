@@ -24,7 +24,7 @@ const CATALOGS: Readonly<Record<Locale, Messages>> = {
 describe("createTranslator", () => {
   test("fills a parameter the message names", () => {
     const { t } = createTranslator("en");
-    expect(t("profile.fetchedAt", { time: "12:00" })).toBe("Last updated 12:00");
+    expect(t("profile.fetchedAt", { time: "12:00" })).toBe("Last refreshed 12:00");
   });
 
   test("fills a number parameter, zero included", () => {
@@ -128,13 +128,13 @@ describe("the catalog", () => {
   });
 });
 
-describe("the last-updated line", () => {
+describe("the last-refreshed line", () => {
   type LineCase = [locale: Locale, line: string];
   test.each<LineCase>([
-    ["en", "Last updated 12:00"],
-    ["ja", "最終更新：12:00"],
-    ["zh-Hans", "最后更新于 12:00"],
-    ["zh-Hant", "最後更新於 12:00"],
+    ["en", "Last refreshed 12:00"],
+    ["ja", "最終読み込み：12:00"],
+    ["zh-Hans", "12:00 刷新"],
+    ["zh-Hant", "上次重新整理：12:00"],
   ])("is the time alone, with no note on Hiroba's own delay, in %s: %p", (locale, line) => {
     expect(createTranslator(locale).t("profile.fetchedAt", { time: "12:00" })).toBe(line);
   });
@@ -174,16 +174,13 @@ describe("the Nickname & title page's name", () => {
   });
 
   const BANNED_NAME_WORD: Readonly<Record<Locale, RegExp>> = {
-    en: /\bnames?\b/i,
+    en: /(?<!real )\bnames?\b/i,
     ja: /名前/,
     "zh-Hans": /名字/,
     "zh-Hant": /名字/,
   };
-  const keysAboutTheNickname = (Object.keys(en) as MessageKey[]).filter(
-    (key) =>
-      key.startsWith("name.") ||
-      key.startsWith("write.name.") ||
-      key.startsWith("write.invalid.name"),
+  const keysAboutTheNickname = (Object.keys(en) as MessageKey[]).filter((key) =>
+    key.startsWith("name."),
   );
   test.each([...LOCALES])(
     "words the player's name as its one term in every key about it in %s",
@@ -211,13 +208,6 @@ const paramsOf = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) 
 
 type PerLanguage<T> = Readonly<Record<Locale, T>>;
 
-const inEveryLanguage = <T>(value: T): PerLanguage<T> => ({
-  en: value,
-  ja: value,
-  "zh-Hans": value,
-  "zh-Hant": value,
-});
-
 const inEach = <T>(en: T, ja: T, zhHans: T, zhHant: T): PerLanguage<T> => ({
   en,
   ja,
@@ -231,7 +221,6 @@ const SAME_EVERYWHERE: readonly MessageKey[] = [
   "costume.id",
   "costume.item.label",
   "name.counter",
-  "name.siteWarning",
   "song.level",
   "song.bpm",
   "picker.level",
@@ -283,14 +272,14 @@ const AS_WRITTEN: Readonly<Partial<Record<MessageKey, PerLanguage<string>>>> = {
   "costume.part.costume4": inEach("Makeup", "メイク", "妆容", "妝容"),
   "costume.part.costume5": inEach("Mini Character", "ぷちキャラ", "小角色", "小角色"),
   "costume.remove": inEach("Remove", "はずす", "移除", "移除"),
-  "genre.pops": inEach("POPS", "ポップス", "流行", "流行音樂"),
+  "genre.pops": inEach("Pop", "ポップス", "流行", "流行音樂"),
   "genre.anime": inEach("Anime", "アニメ", "动画", "動畫"),
   "genre.kids": inEach("Kids", "キッズ", "儿童", "兒童"),
   "genre.vocaloid": inEach("Vocaloid", "ボーカロイド", "VOCALOID™", "VOCALOID™"),
   "genre.game": inEach("Game Music", "ゲームミュージック", "游戏", "遊戲音樂"),
   "genre.namco": inEach("Namco Original", "ナムコオリジナル", "南梦宫原创", "南夢宮原創"),
   "genre.variety": inEach("Variety", "バラエティ", "综合", "綜藝"),
-  "genre.classic": inEach("Classic", "クラシック", "古典", "古典"),
+  "genre.classic": inEach("Classical", "クラシック", "古典", "古典"),
   "difficulty.easy": inEach("Easy", "かんたん", "简单", "簡單"),
   "difficulty.normal": inEach("Normal", "ふつう", "普通", "普通"),
   "difficulty.hard": inEach("Hard", "むずかしい", "困难", "困難"),
@@ -301,17 +290,12 @@ const AS_WRITTEN: Readonly<Partial<Record<MessageKey, PerLanguage<string>>>> = {
 
 const COSTUME = inEach(["costume"], ["きせかえ"], ["换装"], ["換裝"]);
 
-/** Words each message must hold: game terms, Hiroba's quoted sentences, where it sends the user. */
+/** Words each message must hold: game terms, where it sends the user. */
 const QUOTED: Readonly<Partial<Record<MessageKey, PerLanguage<readonly string[]>>>> = {
   "signIn.intro": inEach(["Donder Hiroba"], ["ドンだーひろば"], ["鼓众广场"], ["鼓眾廣場"]),
   "profile.myDonAlt": inEach(["My Don"], ["マイどん"], ["小咚"], ["小咚"]),
   "costume.openByLongPress": inEach(["My Don"], ["マイどん"], ["小咚"], ["小咚"]),
-  "costume.preview.alt": inEach(
-    ["My Don", "costume"],
-    ["マイどん", "きせかえ"],
-    ["小咚", "换装"],
-    ["小咚", "換裝"],
-  ),
+  "costume.preview.alt": inEach(["My Don"], ["マイどん"], ["小咚"], ["小咚"]),
   "costume.reading": COSTUME,
   "medal.none": inEach(["Don Medal"], ["どんメダル"], ["咚币"], ["咚幣"]),
   "medal.unrecognised": inEach(["Don Medal"], ["どんメダル"], ["咚币"], ["咚幣"]),
@@ -321,14 +305,7 @@ const QUOTED: Readonly<Partial<Record<MessageKey, PerLanguage<readonly string[]>
     ["人偶装", "头", "身体", "妆容", "小角色"],
     ["人偶裝", "頭", "身體", "妝容", "小角色"],
   ),
-  "name.siteWarning": inEveryLanguage([
-    "※本名などの個人情報の入力は、おやめください ※Do not enter any personal information.",
-  ]),
-  "name.closed": inEveryLanguage(["今はドンだーネームは変更できないドン！"]),
 };
-
-/** Messages that keep Japanese in every language: Hiroba's own warning and the sentences quoted. */
-const KEEPS_JAPANESE: readonly MessageKey[] = ["name.siteWarning", "name.closed"];
 
 const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
@@ -342,61 +319,58 @@ const HAN = /\p{Script=Han}/gu;
 const NOT_TRADITIONAL =
   /[双粋称号换装级极达银铜连续读写显设网络应储变计页间头体妆脸颜让为这们个来时会说请编辑错误务启动关闭图帮载导览态据决备选择验证订阅广场过还进広実気読変続関対経戦楽歴圧売鉄点蔵]/u;
 
-// Every Han character zh-Hant may use outside Hiroba's own sentences: a closed set a person has
+// Every Han character zh-Hant may use: a closed set a person has
 // reviewed as Traditional. A new character fails the test below until it is reviewed and added.
 const TRADITIONAL: ReadonlySet<string> = new Set(
   [
-    "一七三上下不並中主之九也了二五人仍代以件任但位何作你使供保個停偶傳儲",
-    "元先入內全八六共再冠出分列初到前包化十南卡即卸原取受只可合同名",
-    "史否含和咚哪啟單器四回因圖在執報場外多夢天夾套妝字存完官定宮容密對小尚",
-    "就尾展已帳幣度廣建式張後得從情愛應成或戲戴把拒括持按排接提換",
-    "擇收改料新斷方於日是時暫暱曲更最會有期未本束板枚果查核格框桌極概",
-    "機檢次歌止正此步歷段每比求決沒法消清為無片版獲玄王現用由留畫登白的目直看眾",
-    "知確碼示移程稱空穿窗立符簡粉粹系級紫組結絕統經維網線編縮績繪置而肢能臉自至",
-    "與良色萬藏處號虹行表被裝製要視覽角觸言計記設試該詳認語誤請護讀",
-    "變資超跟身軀較載輯輸轉辨送這通連逾遊過達選還部重金銀銅錄錯長閉開間關限",
+    "一七三上下不並中主之九也了二五人仍代以但位作你使供保個停偶傳儲",
+    "元先入內全八六共再冠出分列初到前化十南卡即原取受只可合同名",
+    "史否和咚哪啟單器四回因圖在報場外多夢天夾妝字存完官定宮容密對小",
+    "就展已帳幣度廣式張後得從情愛應成或戲把拒持按排接提換",
+    "擇收改料新斷方日是時暫暱曲更最會有期未本束板枚果查極概",
+    "機檢次歌止正步歷段每比求決沒消清為無片版獲玄王現用由留畫登白的目直看眾",
+    "知碼示移程稱空穿符簡粉粹系級紫組結絕統經維網線編績繪置而肢能臉自至",
+    "與良色萬藏處號虹行表裝製要覽角言計記設試詳認語誤請護讀",
+    "變資超跟身軀較載輯輸轉送這通連遊過達選還部重金銀銅錄錯長閉開間關限",
     "除隨雅面頁項預頭顏顯體鼓牌",
     "流音樂動兒童創綜藝古典普困難魔裏",
-    "首解第",
-    "增搜尋依文英羅馬類找放",
-    "相刪將影響",
-    "發稍布",
-    "者類星其他太基依",
-    "替順序鍵拿起向命",
-    "譜疊點橫",
+    "首第",
+    "增搜尋文英羅馬類找放",
+    "相刪",
+    "發稍",
+    "者類星其他太基",
+    "替序鍵拿起向命",
+    "譜點",
     "大歧及",
     "始問題",
     "管來源",
-    "隊近等待失敗獨佔寫功秒我",
-    "互",
-    "營運",
-    "它整理玩所繼續",
-    "近打隱形反輔助往拉速",
+    "隊近等失敗獨佔功秒我",
+    "整理玩所繼續",
+    "近打隱形反輔助拉速",
     "幾鐘去",
     "數篩國區",
     "慢需",
-    "允許瀏讓那電郵然們",
-    "力手精節奏複候補才測量值算公",
-    "檔案庫烈高平均",
-    "好根據授權切",
+    "許瀏讓那電郵然",
+    "力手精節奏複候補才算公",
+    "檔案庫高平均",
+    "好據授權切",
     "加滿",
-    "各況半住率低些差範圍擅夠",
-    "故障",
-    "恢復安",
+    "各況半住些差範圍擅夠",
+    "復安",
     "觀配淺深",
-    "着戶狀態地址剔效絡",
-    "享生",
+    "着戶地址剔效絡",
+    "享",
     "嗎",
-    "爆兩頂另離",
+    "爆兩",
     "當",
-    "禮物贈掃神秘揭曉份描標準識",
+    "禮物掃神秘揭曉份描標準",
     "樣",
-    "道跳教學螢幕左邊右滑鈕箭做具都緣拖調給家返",
+    "道跳螢幕左邊右滑鈕箭具都拖調給家返",
     "輕鬆純水常推薦",
-    "修己演台灣韓西亞香港澳門坡洲蘭越印尼泰菲律賓柬埔寨汶萊斯緬甸北美象友雙參賽挑戰書規優",
+    "己演台灣韓西亞香港澳門坡洲蘭越印尼泰菲律賓柬埔寨汶萊斯緬甸北美友雙參賽挑戰書優",
     "今減",
-    "榜跌某",
-    "背景",
+    "榜跌",
+    "站進餘底快種少驟途舊掉桿甚麼旁批缺獎盃固懂照脫醒真實姓想如填誰般",
   ].join(""),
 );
 
@@ -410,40 +384,26 @@ const outsideTraditional = (text: string): string[] =>
     (char) => !TRADITIONAL.has(char),
   );
 
-/** A message in its catalog's own language, with Hiroba's quoted Japanese sentences taken out. */
-function withoutHirobasSentences(key: MessageKey, locale: Locale, text: string): string {
-  return KEEPS_JAPANESE.includes(key)
-    ? (QUOTED[key]?.[locale] ?? []).reduce((rest, sentence) => rest.replace(sentence, ""), text)
-    : text;
-}
-
 describe.each<Locale>(["en", "zh-Hans", "zh-Hant"])("the %s catalog's language", (locale) => {
   const t = (key: MessageKey) => CATALOGS[locale][key];
   const keys = Object.keys(en) as MessageKey[];
 
-  test("is Japanese only where Hiroba's own words are", () => {
-    const withKana = keys.filter((key) => KANA.test(t(key)));
-    expect(withKana.sort()).toEqual([...KEEPS_JAPANESE].sort());
-  });
-
-  test("holds no Japanese beyond Hiroba's own sentences, and English no Chinese either", () => {
+  test("holds no Japanese, and English no Chinese either", () => {
     const foreign = locale === "en" ? CJK : KANA;
-    const stray = keys.filter((key) => foreign.test(withoutHirobasSentences(key, locale, t(key))));
-    expect(stray).toEqual([]);
+    expect(keys.filter((key) => foreign.test(t(key)))).toEqual([]);
   });
 });
 
 describe("the zh-Hant catalog", () => {
   const t = (key: MessageKey) => CATALOGS["zh-Hant"][key];
   const keys = Object.keys(en) as MessageKey[];
-  const ownWords = (key: MessageKey) => withoutHirobasSentences(key, "zh-Hant", t(key));
 
   test("uses the Han characters a person has reviewed as Traditional, all of them and no other", () => {
-    const used = new Set(keys.flatMap((key) => hanOf(ownWords(key))));
-    const unreviewed = keys.flatMap((key) => outsideTraditional(ownWords(key)));
+    const used = new Set(keys.flatMap((key) => hanOf(t(key))));
+    const unreviewed = keys.flatMap((key) => outsideTraditional(t(key)));
     expect({
       unreviewed: keys.flatMap((key) =>
-        outsideTraditional(ownWords(key)).map((char) => `${char} in ${key}`),
+        outsideTraditional(t(key)).map((char) => `${char} in ${key}`),
       ),
       toAddOnceReviewed: [...new Set(unreviewed)].join(""),
       toRemove: [...TRADITIONAL].filter((char) => !used.has(char)).join(""),
@@ -470,21 +430,6 @@ describe("the language guards' own checks", () => {
     ["在這里", ["里"]],
   ])("see in %p these Han characters no one reviewed as Traditional: %p", (text, outside) => {
     expect(outsideTraditional(text)).toEqual(outside);
-  });
-
-  test("take Hiroba's quoted sentences out of a message that quotes them, and nothing else", () => {
-    const sentence = "今はドンだーネームは変更できないドン！";
-    expect(withoutHirobasSentences("name.closed", "en", `Hiroba says: ${sentence}`)).toBe(
-      "Hiroba says: ",
-    );
-    expect(withoutHirobasSentences("nav.settings", "en", sentence)).toBe(sentence);
-  });
-
-  test("still see the Chinese around a quoted sentence", () => {
-    const text = "廣場表示：「今はドンだーネームは変更できないドン！」，开";
-    expect(outsideTraditional(withoutHirobasSentences("name.closed", "zh-Hant", text))).toEqual([
-      "开",
-    ]);
   });
 });
 

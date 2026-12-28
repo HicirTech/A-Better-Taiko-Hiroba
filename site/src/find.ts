@@ -1,7 +1,7 @@
 import { fold, type Marked, type SearchResult, searchSongs } from "@abth/core";
 import { guideAddress, guidesOf } from "./guides";
+import type { Site } from "./site";
 import type { SiteSong } from "./song-list";
-import type { Site } from "./words";
 
 const MOST_GUIDES = 6;
 const MOST_SONGS = 12;

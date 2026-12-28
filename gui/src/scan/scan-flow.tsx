@@ -118,7 +118,7 @@ export function ScanFlow({
         } else if (taken) {
           say("accepted", t("gift.accepted"));
         } else if (noticed === null) {
-          say("failed", t("write.failed"));
+          say("failed", t("write.end.unknown"));
         } else {
           outcomeNote.say({ kind: "write", outcome: noticed });
         }

@@ -1,5 +1,5 @@
 import { CONTROL } from "../mock-controls";
-import { HIROBA } from "./config";
+import { en, HIROBA } from "./config";
 import type { Ctx, LaneSection } from "./context";
 import {
   hoverOver,
@@ -83,18 +83,18 @@ async function readAgain(ctx: Ctx) {
   const profileBox = await boxOf("#profile");
   await hoverOver(page, "#read-again");
   const footTooltip = await waitFor(
-    "Read again tooltip",
+    "the refresh tooltip",
     async () => (await textOf('[role="tooltip"]')) ?? undefined,
   );
   await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 0, y: 0 });
   results.readAgainAtTheNavFoot =
-    (await attribute("#read-again", "aria-label")) === "Read again" &&
-    footTooltip === "Read again" &&
+    (await attribute("#read-again", "aria-label")) === en.t("profile.readAgain") &&
+    footTooltip === en.t("profile.readAgain") &&
     (await page.evaluate<boolean>(
       `document.querySelector("#read-again").closest(".MuiDrawer-paper") !== null && document.querySelector(".MuiFab-root") === null`,
     )) &&
     footBox.top >= pagesBox.bottom &&
-    ((await textOf("#nav-last-updated")) ?? "").startsWith("Last updated");
+    ((await textOf("#nav-last-updated")) ?? "").startsWith("Last refreshed");
 
   const readsBeforeHeld = await myPageHits();
   await fetch(`${HIROBA}${CONTROL.holdRead}?on=1`);
@@ -181,7 +181,7 @@ async function readAgain(ctx: Ctx) {
   await click("#read-again");
   await waitFor("the refused refresh", async () => (await exists("#failure-detail")) || undefined);
   const refusedRead = {
-    words: (await text()).includes("Hiroba could not refresh your play data"),
+    words: (await text()).includes(en.t("failure.notRefreshed")),
     detail: (await textOf("#failure-detail"))?.includes("result=901") ?? false,
     reads: (await myPageHits()) - readsBeforeRefused,
   };
@@ -310,10 +310,10 @@ async function profileVariants(ctx: Ctx) {
   await fetch(`${HIROBA}${CONTROL.medal}?state=odd`);
   requestsPerRead.push(await readShowing("#medal-code"));
   results.medalOddShownWithTheRest =
-    (await textOf("#medal-code")) === "Code for a report: medal=noCountNoComplete" &&
+    (await textOf("#medal-code")) === en.t("failure.code", { code: "medal=noCountNoComplete" }) &&
     (await textOf("#crowns-silver")) === "11 of 14" &&
     (await textOf("#rank-8")) === "3 of 102" &&
-    !(await text()).includes("did not expect");
+    !(await text()).includes(en.t("failure.unexpectedPage"));
   await fetch(`${HIROBA}${CONTROL.medal}?state=none`);
   requestsPerRead.push(await readShowing("#medal-none"));
   results.medalNoneShown = (await textOf("#medal-name")) === null;
@@ -326,7 +326,7 @@ async function profileVariants(ctx: Ctx) {
     (await textOf("#dan")) === null &&
     (await textOf("#dan-unreadable")) === null;
   // Brief, as the foot is narrow: no year and no seconds, and the time on one line.
-  const LAST_UPDATED = /^Last updated [A-Z][a-z]{2}\s\d{1,2},\s\d{1,2}:\d{2}\s[AP]M$/;
+  const LAST_UPDATED = /^Last refreshed [A-Z][a-z]{2}\s\d{1,2},\s\d{1,2}:\d{2}\s[AP]M$/;
   results.lastUpdatedAtTheNavFoot =
     LAST_UPDATED.test(lastUpdated.text) && lastUpdated.fontSize === "12px";
   await fetch(`${HIROBA}${CONTROL.variant}?dan=14&label=gif`);
@@ -335,11 +335,9 @@ async function profileVariants(ctx: Ctx) {
     await page.evaluate<string>("document.documentElement.outerHTML"),
   );
   results.unreadableDanShownWithTheRest =
-    (await textOf("#dan-unreadable"))?.startsWith(
-      "Your dan-i could not be read. Refreshing or trying again may fix this.",
-    ) === true &&
+    (await textOf("#dan-unreadable"))?.startsWith(en.t("profile.danUnreadable")) === true &&
     (await textOf("#dan-code")) ===
-      "Code for a report: dan=notPng status=200 type=image/gif bytes=43" &&
+      en.t("failure.code", { code: "dan=notPng status=200 type=image/gif bytes=43" }) &&
     (await textOf("#dan")) === null &&
     (await textOf("#crowns-silver")) === "11 of 14" &&
     !afterGif.includes("000000000000") &&

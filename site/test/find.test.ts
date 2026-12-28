@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
 import { findGuides, findSongs } from "../src/find";
+import { SITES, siteIn } from "../src/site";
 import type { SiteSong } from "../src/song-list";
-import { SITES, siteIn } from "../src/words";
 
 const SITE = siteIn("zh-Hans");
 
@@ -23,13 +23,17 @@ const songOf = (songNo: string, fields: Partial<SiteSong> = {}): SiteSong => ({
   ...fields,
 });
 
-/** The names of all a language says, with how many lines each list holds. */
+/** What a language may leave out of a guide's part, or say in lines, steps or by device instead. */
+const EACH_LANGUAGES_OWN: ReadonlySet<string> = new Set(["words", "steps", "phone", "computer"]);
+
+/** The names of all a language says, but for how it tells a guide's part. */
 function shapeOf(words: unknown): unknown {
-  if (Array.isArray(words)) {
-    return words.length;
-  }
   return typeof words === "object" && words !== null
-    ? Object.fromEntries(Object.entries(words).map(([name, each]) => [name, shapeOf(each)]))
+    ? Object.fromEntries(
+        Object.entries(words)
+          .filter(([name]) => !EACH_LANGUAGES_OWN.has(name))
+          .map(([name, each]) => [name, shapeOf(each)]),
+      )
     : typeof words;
 }
 
@@ -54,11 +58,11 @@ describe("findGuides", () => {
   });
 
   test("finds a part by its words, with the match marked", () => {
-    const [found] = findGuides(SITE, "加入套装");
+    const [found] = findGuides(SITE, "加入歌单");
 
     expect(found?.address).toBe("guide-scores.html#addToSet");
     const [start, end] = found?.words.bold[0] ?? [0, 0];
-    expect(found?.words.text.slice(start, end)).toBe("加入套装");
+    expect(found?.words.text.slice(start, end)).toBe("加入歌单");
   });
 
   test("finds nothing for blank words", () => {

@@ -1,7 +1,7 @@
 import { LONG_PRESS_MS } from "../../src/ui/use-long-press";
 import { CONTROL } from "../mock-controls";
 import { COSTUME_FIELDS } from "../mock-costume";
-import { HIROBA, PHONE } from "./config";
+import { en, HIROBA, PHONE } from "./config";
 import type { Ctx, LaneSection } from "./context";
 import { costumeHelpers, PNG_URL } from "./costume-helpers";
 import {
@@ -201,7 +201,7 @@ async function costumeEditor(ctx: Ctx) {
 
   results.failedSaveSaysSoAndShowsHirobasSet =
     noChange === "notApplied" &&
-    (await textOf("#write-outcome")) === "Sync to Hiroba failed. Please try again." &&
+    (await textOf("#write-outcome")) === en.t("write.end.notSaved") &&
     (await stepOf()) === "editing" &&
     (await pressedOf("#swatch-colorFace-3")) === "false" &&
     !(await savable()) &&
@@ -324,7 +324,7 @@ async function portraitPreview(ctx: Ctx) {
   await page.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await Bun.sleep(500);
   results.portraitJumpsToCostumeByLongPress =
-    longPressHint === "Long-press your My Don to open the Costume page." &&
+    longPressHint === en.t("costume.openByLongPress") &&
     tapClicked &&
     !wentByTap &&
     !wentByMovedPress &&
@@ -374,7 +374,7 @@ async function portraitPreview(ctx: Ctx) {
   );
   results.previewFailureLeavesTheEditor =
     (await textOf("#costume-preview-code")) ===
-      "Code for a report: preview=notPng status=200 type=image/gif bytes=43" &&
+      en.t("failure.code", { code: "preview=notPng status=200 type=image/gif bytes=43" }) &&
     (await previewSrc()) === afterBurst &&
     (await savable());
   await fetch(`${HIROBA}${CONTROL.preview}?answer=png`);

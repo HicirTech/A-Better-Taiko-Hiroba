@@ -24,7 +24,7 @@ const meta = {
       onExited={onExited}
     />
   ),
-  args: { message: "write.failed", onClose: fn(), onExited: fn() },
+  args: { message: "write.end.notSaved", onClose: fn(), onExited: fn() },
 } satisfies Meta<Args>;
 
 export default meta;

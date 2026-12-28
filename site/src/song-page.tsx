@@ -1,5 +1,5 @@
 import { Layout } from "./layout";
-import type { Site } from "./words";
+import type { Site } from "./site";
 
 export function SongPage({ site }: { readonly site: Site }) {
   const { words } = site;

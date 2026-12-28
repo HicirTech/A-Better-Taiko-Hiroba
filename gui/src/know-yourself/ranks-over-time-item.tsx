@@ -46,14 +46,16 @@ export function RanksOverTimeItem({
       opened={opened}
       title={t("know.ranksOverTime")}
       summary={
-        first === undefined || last === undefined || points.length < 2 || !isRank(middle)
+        first === undefined || last === undefined || points.length < 2
           ? t("know.ranksNoChange")
-          : t("know.ranksSince", {
-              rank: t(`scoreRank.${middle}`),
-              from: percent.format(shareFrom(first.value, middle)),
-              to: percent.format(shareFrom(last.value, middle)),
-              date: date(first.at),
-            })
+          : !isRank(middle)
+            ? t("know.ranks.middleNone")
+            : t("know.ranksSince", {
+                rank: t(`scoreRank.${middle}`),
+                from: percent.format(shareFrom(first.value, middle)),
+                to: percent.format(shareFrom(last.value, middle)),
+                date: date(first.at),
+              })
       }
       readings={points.length}
       i18n={i18n}

@@ -1,6 +1,6 @@
 import { Layout } from "./layout";
 import { addressOf, downloadsOf, type ReleaseNotes } from "./releases";
-import type { Site } from "./words";
+import type { Site } from "./site";
 
 const RECENT_RELEASES = 4;
 /** What the app does that Hiroba does not, each with the picture that shows it. */
@@ -112,13 +112,11 @@ export function HomePage({
       <section className="web" id="web">
         <div>
           <h2>{web.title}</h2>
-          <p>
-            <strong>{web.soon}</strong> {web.how}
-          </p>
           <p>{web.now}</p>
           <p>
             <a href="https://sideloadly.io/">{web.sideloadly}</a>
           </p>
+          <p>{web.soon}</p>
         </div>
         <ol>
           {web.steps.map((step) => (

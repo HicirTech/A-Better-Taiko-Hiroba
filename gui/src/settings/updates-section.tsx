@@ -46,7 +46,7 @@ export function UpdatesSection({
             secondary={status === null ? null : t(status)}
             slotProps={{ primary: { id: "app-version" }, secondary: { id: "update-status" } }}
           />
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, flexShrink: 0 }}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, flexShrink: 0, maxWidth: 1 }}>
             {check === "failed" && (
               <Button id="update-releases" variant="outlined" onClick={onOpenReleases}>
                 {t("update.openReleases")}

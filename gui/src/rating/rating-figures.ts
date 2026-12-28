@@ -3,8 +3,7 @@ import type { PlainMessageKey, Translator } from "@abth/i18n";
 
 import type { RadarFigure } from "./rating-radar";
 
-const FIGURE_LABEL: Readonly<Record<RatingFigure, PlainMessageKey>> = {
-  rating: "rating.figure.rating",
+const FIGURE_LABEL: Readonly<Record<Exclude<RatingFigure, "rating">, PlainMessageKey>> = {
   power: "rating.figure.power",
   stamina: "rating.figure.stamina",
   speed: "rating.figure.speed",
@@ -28,8 +27,8 @@ export function ratingAndSkills(
   const figures = rated?.figures ?? [];
   return {
     total: figures.find((figure) => figure.figure === "rating")?.value ?? null,
-    skills: figures
-      .filter((figure) => figure.figure !== "rating")
-      .map((figure) => ({ name: t(FIGURE_LABEL[figure.figure]), value: figure.value })),
+    skills: figures.flatMap(({ figure, value }) =>
+      figure === "rating" ? [] : [{ name: t(FIGURE_LABEL[figure]), value }],
+    ),
   };
 }

@@ -1,7 +1,7 @@
 import { LOCALE_NAMES } from "@abth/i18n";
 import { SITE_NAME } from "./address";
+import { SITES } from "./site";
 import { SiteName } from "./site-name";
-import { SITES } from "./words";
 
 /** Shown only where no script runs: the languages to pick from. */
 export const RootPage = () => (

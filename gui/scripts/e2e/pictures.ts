@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONTROL } from "../mock-controls";
-import { HIROBA, PAGE_SIZE, PANEL_ART, REPORT_CODE, USER_DATA } from "./config";
+import { en, HIROBA, PAGE_SIZE, PANEL_ART, REPORT_CODE, USER_DATA } from "./config";
 import type { Ctx, LaneSection } from "./context";
 import {
   holdOwnSize,
@@ -105,7 +105,7 @@ async function pictures(ctx: Ctx) {
   results.myDonShown =
     myDonsAtFirst === myDonsFailed + 1 &&
     (await attribute("#my-don-image", "src"))?.startsWith("data:image/png;base64,") === true &&
-    (await attribute("#my-don-image", "alt")) === "Your My Don, as Hiroba draws it" &&
+    (await attribute("#my-don-image", "alt")) === en.t("profile.myDonAlt") &&
     tile.width > 0 &&
     Math.abs(tile.width - tile.height) < 1 &&
     !(await exists("#my-don-loading")) &&

@@ -15,6 +15,7 @@ import {
   GENRE_COLOUR,
   GENRE_LABEL,
 } from "../../gui/src/shared/song-catalogue/genre-look";
+import type { Site } from "./site";
 import {
   chartPicture,
   isPictureAbsent,
@@ -22,7 +23,6 @@ import {
   type SiteSong,
   tempoText,
 } from "./song-list";
-import type { Site } from "./words";
 
 const clock = (seconds: number): string =>
   `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;

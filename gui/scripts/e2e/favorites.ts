@@ -1,7 +1,7 @@
 /** The Favourites page: its two cards, the sets drawer, the song picker, its filters and search. */
 import { LONG_PRESS_MS } from "../../src/ui/use-long-press";
 import { LOCKED_SONG } from "../mock-favorites";
-import { PHONE_TALL } from "./config";
+import { en, PHONE_TALL } from "./config";
 import type { Ctx, LaneSection } from "./context";
 import { middleOf, type Point, pageHelpers, same, waitFor } from "./harness";
 import { favoritesNow, hitsOn, myPageHits, requestLog, resetLog } from "./stand-in";
@@ -481,7 +481,7 @@ async function favorites(ctx: Ctx) {
   results.setBuiltAndApplied =
     same((await favoritesNow()).folder.slice(0, 4), ["1003", "1001", LONG_TITLED, null]) &&
     (await requestLog()).includes(FOLDER_SAVE) &&
-    (await textOf("#favorites-name")) === "Current favourites";
+    (await textOf("#favorites-name")) === en.t("favorites.current");
   results.setAppliedWithNoMessage = !(await exists("#favorite-folder-outcome"));
   results.folderShowsTheSetInUse =
     (await textOf("#favorite-folder-set")) === "In use: Set 1" &&
@@ -502,7 +502,7 @@ async function favorites(ctx: Ctx) {
   await click("#favorites-save");
   await shown("#favorite-folder-outcome");
   results.notStagedSaysSoAndSavesNothing =
-    (await textOf("#favorite-folder-outcome")) === "Sync to Hiroba failed. Please try again." &&
+    (await textOf("#favorite-folder-outcome")) === en.t("write.end.notSent") &&
     !(await requestLog()).includes(FOLDER_SAVE) &&
     same((await favoritesNow()).folder.slice(0, 3), ["1003", "1001", LONG_TITLED]);
   await favoritesNow("?emptyClears=1");
@@ -578,7 +578,7 @@ async function favorites(ctx: Ctx) {
     putBack.length > 0 &&
     keptRows === putBack.length &&
     same(await folderNow(), putBack) &&
-    (await textOf("#favorites-name")) === "Current favourites";
+    (await textOf("#favorites-name")) === en.t("favorites.current");
 
   await click("#favorites-history");
   await shown("#favorite-history-entry-1-header");
@@ -646,7 +646,7 @@ async function favorites(ctx: Ctx) {
     (await exists(`${front} button`)) &&
     same(await difficultiesIn(front), ["easy", "normal", "hard", "oni"]) &&
     same(await difficultiesIn(`${front}-ura`), ["ura"]) &&
-    (await textOf(`${front}-ura .song-line`))?.includes("Ura chart") !== true &&
+    (await textOf(`${front}-ura .song-line`))?.includes(en.t("favorites.ura")) !== true &&
     !offeredKeys.includes("1001-ura");
   // An inner chart's row is washed in its colour; the song's own row beside it is not.
   results.innerRowWearsItsColour = await page.evaluate<boolean>(
@@ -671,7 +671,7 @@ async function favorites(ctx: Ctx) {
   results.innerEntrySavedAndShown =
     innerSaved.favoriteSong === WITH_INNER &&
     innerSaved.favoriteSongUra &&
-    (await textOf("#favorite-song-row .song-line"))?.startsWith("Ura chart") === true &&
+    (await textOf("#favorite-song-row .song-line"))?.startsWith(en.t("favorites.ura")) === true &&
     !(await exists("#favorite-song-outcome"));
   const readsBeforeReopen = await pickerReads();
   await click("#favorite-song-change");
