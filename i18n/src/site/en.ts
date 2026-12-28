@@ -219,7 +219,7 @@ export const en = {
         reset: {
           title: "Reset and leaving the page",
           words: [
-            `${q(app["edit.reset"])} throws away your changes and shows what's on Hiroba again. Be careful: opening another page throws them away too, and so does signing out. You won't be asked first.`,
+            `${q(app["edit.reset"])} throws away your changes and shows what's on Hiroba again. Be careful: opening another page throws them away too, and you won't be asked first.`,
           ],
         },
         fails: {
@@ -668,7 +668,7 @@ export const en = {
         account: {
           title: "Signing out",
           words: [
-            `${q(app["signOut.action"])} signs you out straight away, without asking, and takes you back to the sign-in screen.`,
+            `${q(app["signOut.action"])} asks once before it signs you out, then takes you back to the sign-in screen.`,
             "Your scores, histories, sets, settings and pictures stay on the device. Only your saved profile is forgotten.",
           ],
         },

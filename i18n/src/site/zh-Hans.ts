@@ -220,7 +220,7 @@ export const zhHans: SiteWords = {
           title: "重置和离开页面",
           words: [
             `${named("edit.reset")}丢掉页面上的改动，变回广场上的样子。`,
-            "切到别的页面或者退出登录，没同步的改动也会丢，而且不会问你。",
+            "切到别的页面，没同步的改动也会丢，而且不会问你。",
           ],
         },
         fails: {
@@ -671,7 +671,7 @@ export const zhHans: SiteWords = {
         account: {
           title: "账号和退出登录",
           words: [
-            `点${named("signOut.action")}直接退出，不会问你。`,
+            `点${named("signOut.action")}会先问一次，确认了才退出。`,
             "退出后，成绩、各种历史记录、图片、歌单和设置都还留在设备上，清掉的只有上次的个人资料。",
           ],
         },

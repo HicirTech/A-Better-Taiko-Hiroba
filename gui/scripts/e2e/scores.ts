@@ -331,6 +331,7 @@ async function scores(ctx: Ctx) {
   // A sign-out keeps the plays: signed in again, the next read's walk stops on its first page.
   await goTo("settings");
   await click("#sign-out");
+  await click("#sign-out-confirm");
   await until("Sign in to Hiroba");
   await click("#sign-in");
   await until("サンプルどん");

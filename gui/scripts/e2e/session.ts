@@ -85,8 +85,17 @@ export function sessionHelpers(ctx: Ctx) {
     await ctx.app.goTo("settings");
     const offered = (await ctx.app.textOf("#sign-out")) === "Sign out";
     await ctx.app.click("#sign-out");
+    await ctx.app.until(en.t("signOut.body"));
+    await ctx.app.click("#sign-out-cancel");
+    const cancelled = await ctx.app.page.evaluate<boolean>("window.abth.isSignedIn()");
+    await waitFor(
+      "the question gone",
+      async () => !(await shownOnReopen("#sign-out-dialog")) || undefined,
+    );
+    await ctx.app.click("#sign-out");
+    await ctx.app.click("#sign-out-confirm");
     await ctx.app.until("Sign in to Hiroba");
-    return offered && (await ctx.app.textOf("main h1")) === "Overview";
+    return offered && cancelled && (await ctx.app.textOf("main h1")) === "Overview";
   };
 
   return { panelArtShownOn, myDonShownOn, medalPlateShown, shownOnReopen, signOut };
