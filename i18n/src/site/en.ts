@@ -192,9 +192,9 @@ export const en = {
         tips: {
           title: "The tips",
           words: [
-            `The first time you open a page, a few bubbles point out gestures that have no button, such as a swipe or a long press. ${q(app["tips.skip"])} skips the rest for that page. Each tip shows only once.`,
+            `The first time you open a page, a few bubbles point out gestures that have no button, such as a swipe or a long press. ${q(app["tips.skip"])} skips the rest for that page, and ${q(app["tips.skipAll"])} the tips of every page. Each tip shows only once, and a new version may bring tips for what it adds.`,
           ],
-          alt: `A tip bubble on ${app["nav.overview"]}, with ${app["tips.next"]} and ${app["tips.skip"]}`,
+          alt: `A tip bubble on ${app["nav.overview"]}, with ${app["tips.skipAll"]}, ${app["tips.skip"]} and ${app["tips.next"]}`,
         },
       },
     },

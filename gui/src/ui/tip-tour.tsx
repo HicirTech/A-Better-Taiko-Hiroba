@@ -11,8 +11,10 @@ export interface TipTourProps {
   /** The tips to go through, one bubble each; a tip gone past leaves them. */
   readonly steps: readonly TipStep[];
   readonly i18n: Translator;
-  /** Tips gone past: one by Next or Got it, the rest at once by Skip, Escape or Back. */
+  /** Tips gone past: one by Next or Got it, the page's rest by its Skip, Escape or Back. */
   readonly onSeen: (ids: readonly string[]) => void;
+  /** No page is to tell the tips there are now. */
+  readonly onSkipAll: () => void;
   /** Opens what a tip shows, and shuts it with null once the tip is gone past. */
   readonly onScene?: (scene: string | null) => void;
 }
@@ -76,7 +78,7 @@ const TOP_PX = 72;
 const overTheMenu = (theme: Theme) => theme.zIndex.modal + 2;
 
 /** A tour of tips, one bubble at a time over the page, the rest of the window dimmed. */
-export function TipTour({ steps, i18n, onSeen, onScene }: TipTourProps) {
+export function TipTour({ steps, i18n, onSeen, onSkipAll, onScene }: TipTourProps) {
   const { t } = i18n;
   const { shown, count, next, skip } = useTour(steps, onSeen);
   const open = shown !== null;
@@ -178,16 +180,21 @@ export function TipTour({ steps, i18n, onSeen, onScene }: TipTourProps) {
           sx={{ position: "relative", p: 2, maxWidth: BUBBLE_MAX_PX }}
         >
           {element !== null && overTarget === false && <Box className="tip-arrow" sx={ARROW} />}
+          <Typography variant="caption" sx={{ color: "text.secondary" }}>
+            {t("tips.step", { step: at + 1, count })}
+          </Typography>
           <Typography id={wordsId} variant="body2">
             {step.words}
           </Typography>
-          <Stack direction="row" spacing={1} sx={{ mt: 2, alignItems: "center" }}>
-            <Typography variant="caption" sx={{ color: "text.secondary", flexGrow: 1 }}>
-              {t("tips.step", { step: at + 1, count })}
-            </Typography>
-            <Button id="tip-skip" size="small" onClick={skip}>
-              {t("tips.skip")}
+          <Stack direction="row" spacing={1} useFlexGap sx={{ mt: 2, flexWrap: "wrap" }}>
+            <Button id="tip-skip-all" size="small" onClick={onSkipAll} sx={{ mr: "auto" }}>
+              {t("tips.skipAll")}
             </Button>
+            {!last && (
+              <Button id="tip-skip" size="small" onClick={skip}>
+                {t("tips.skip")}
+              </Button>
+            )}
             <Button id="tip-next" size="small" variant="contained" autoFocus onClick={next}>
               {t(last ? "tips.done" : "tips.next")}
             </Button>

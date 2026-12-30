@@ -135,7 +135,14 @@ export function App({
         reading={session.myPageInTheBackground || entry.readsBehind?.(data) === true}
         i18n={i18n}
       />
-      <TipTour key={page} steps={tips.steps} i18n={i18n} onSeen={tips.onSeen} onScene={onScene} />
+      <TipTour
+        key={page}
+        steps={tips.steps}
+        i18n={i18n}
+        onSeen={tips.onSeen}
+        onSkipAll={tips.onSkipAll}
+        onScene={onScene}
+      />
       {entry.standsAlone === true ? (
         entry.draw(data)
       ) : (
