@@ -233,8 +233,10 @@ export const zhHant: Messages = {
   "signIn.refuser":
     "{host} 不容許在應用程式內登入。請先在瀏覽器為萬代南夢宮 ID 加上電郵地址和密碼，再回來用電郵地址和密碼登入。",
   "signOut.action": "登出",
-  "signOut.note":
-    "按下就會直接登出，不會再問。成績、近期遊玩、歷史記錄、圖片、歌單和設定都會留在這部裝置上。",
+  "signOut.title": "登出？",
+  "signOut.body":
+    "成績、近期遊玩、歷史記錄、歌單、設定和廣場的圖片都會留在這部裝置上。個人資料要重新登入才看得到。",
+  "signOut.cancel": "取消",
   "update.check": "檢查更新",
   "update.checking": "正在檢查更新…",
   "update.upToDate": "已是最新版本。",

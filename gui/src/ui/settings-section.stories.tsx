@@ -20,7 +20,7 @@ const meta = {
         >
           <List disablePadding>
             <ListItem>
-              <ListItemText primary={t("settings.signedOut")} secondary={t("signOut.note")} />
+              <ListItemText primary={t("settings.signedOut")} />
             </ListItem>
           </List>
         </SettingsSection>

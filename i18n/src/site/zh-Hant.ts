@@ -220,7 +220,7 @@ export const zhHant: SiteWords = {
           title: "重設和離開頁面",
           words: [
             `${named("edit.reset")}會丟棄頁面上的改動，變回廣場上的樣子。`,
-            "轉到其他頁面或者登出，未同步的改動同樣會丟失，而且不會問你。",
+            "轉到其他頁面，未同步的改動同樣會丟失，而且不會問你。",
           ],
         },
         fails: {
@@ -675,7 +675,7 @@ export const zhHant: SiteWords = {
         account: {
           title: "帳戶和登出",
           words: [
-            `按${named("signOut.action")}會直接登出，不會問你。`,
+            `按${named("signOut.action")}會先問一次，確認後才登出。`,
             "登出後，成績、各種歷史記錄、圖片、歌單和設定都仍然留在裝置上，清除的只有上次的個人資料。",
           ],
         },

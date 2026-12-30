@@ -286,8 +286,10 @@ export const en = {
   "signIn.refuser":
     "{host} doesn't allow signing in inside an app. In the browser page that just opened, add an email address and password to your Bandai Namco ID, then sign in here with those.",
   "signOut.action": "Sign out",
-  "signOut.note":
-    "Signing out happens straight away. Your scores, recent plays, histories, sets and settings stay on this device, and so do Hiroba's pictures.",
+  "signOut.title": "Sign out?",
+  "signOut.body":
+    "Your scores, recent plays, histories, sets, settings and Hiroba's pictures stay on this device. Your profile shows again once you sign in.",
+  "signOut.cancel": "Cancel",
   "update.check": "Check for updates",
   "update.checking": "Checking for updates…",
   "update.upToDate": "You're up to date.",

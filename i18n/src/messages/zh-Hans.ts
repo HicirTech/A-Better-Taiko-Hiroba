@@ -233,8 +233,10 @@ export const zhHans: Messages = {
   "signIn.refuser":
     "{host} 不让在应用里登录。先在浏览器里给万代南梦宫 ID 加上邮箱和密码，再回来用邮箱和密码登录。",
   "signOut.action": "退出登录",
-  "signOut.note":
-    "点了就直接退出，不会再问。成绩、近期游玩、历史记录、图片、歌单和设置都留在这台设备上。",
+  "signOut.title": "退出登录？",
+  "signOut.body":
+    "成绩、近期游玩、历史记录、歌单、设置和广场的图片都留在这台设备上。个人资料要重新登录才看得到。",
+  "signOut.cancel": "取消",
   "update.check": "检查更新",
   "update.checking": "正在检查更新…",
   "update.upToDate": "已经是最新版本。",

@@ -1,7 +1,7 @@
 import type { RatingSystem } from "@abth/core";
 import type { Translator } from "@abth/i18n";
 import { Button, List, ListItem, ListItemText, Stack } from "@mui/material";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, useState } from "react";
 
 import type { SortChoice } from "../shared/scores/score-order";
 import type { ChartSource } from "../shared/song-catalogue/chart-source";
@@ -14,6 +14,7 @@ import { GitHubSection } from "./github-section";
 import { OverviewSection } from "./overview-section";
 import { RatingSection } from "./rating-section";
 import { ScoresSection } from "./scores-section";
+import { SignOutDialog } from "./sign-out-dialog";
 import { SongDataSection } from "./song-data-section";
 import { SongLevelsSection } from "./song-levels-section";
 import { UpdatesSection, type UpdatesSectionProps } from "./updates-section";
@@ -82,6 +83,7 @@ export function SettingsPage({
 }: SettingsPageProps) {
   const { t } = i18n;
   const headingId = useId();
+  const [asking, setAsking] = useState(false);
   const who =
     account.kind === "checking"
       ? null
@@ -92,7 +94,7 @@ export function SettingsPage({
           : t("settings.signedIn");
   const signOut =
     account.kind === "signedIn"
-      ? { onClick: account.onSignOut }
+      ? { onClick: () => setAsking(true) }
       : account.kind === "reading"
         ? { disabled: true }
         : null;
@@ -108,14 +110,7 @@ export function SettingsPage({
       >
         <List disablePadding>
           <ListItem sx={{ gap: 2 }}>
-            <ListItemText
-              primary={who}
-              secondary={t("signOut.note")}
-              slotProps={{
-                primary: { id: "account-who" },
-                secondary: { id: "sign-out-note" },
-              }}
-            />
+            <ListItemText primary={who} slotProps={{ primary: { id: "account-who" } }} />
             {signOut !== null && (
               <Button id="sign-out" variant="outlined" {...signOut} sx={{ flexShrink: 0 }}>
                 {t("signOut.action")}
@@ -123,6 +118,16 @@ export function SettingsPage({
             )}
           </ListItem>
         </List>
+        <SignOutDialog
+          open={asking && account.kind === "signedIn"}
+          i18n={i18n}
+          onAnswer={(confirmed) => {
+            setAsking(false);
+            if (confirmed && account.kind === "signedIn") {
+              account.onSignOut();
+            }
+          }}
+        />
       </SettingsSection>
       {updates !== undefined && <UpdatesSection i18n={i18n} {...updates} />}
       <SongLevelsSection shown={shownDifficulty} i18n={i18n} onShown={onShownDifficulty} />
