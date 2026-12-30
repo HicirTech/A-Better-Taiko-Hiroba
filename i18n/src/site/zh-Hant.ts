@@ -191,9 +191,9 @@ export const zhHant: SiteWords = {
         tips: {
           title: app["tips.label"],
           words: [
-            `一個頁面第一次打開時，會有提示教你那些沒有按鈕的手勢。按${named("tips.next")}看下一個，按${named("tips.skip")}略過這一頁餘下的。每個提示只出現一次。`,
+            `一個頁面第一次打開時，會有提示教你那些沒有按鈕的手勢。按${named("tips.next")}看下一個，按${named("tips.skip")}略過這一頁餘下的，按${named("tips.skipAll")}以後哪一頁都不再出現。每個提示只出現一次，新版本加入功能時可能會有新的。`,
           ],
-          alt: `概覽上的提示，附有${named("tips.next")}和${named("tips.skip")}`,
+          alt: `概覽上的提示，附有${named("tips.skipAll")}${named("tips.skip")}和${named("tips.next")}`,
         },
       },
     },

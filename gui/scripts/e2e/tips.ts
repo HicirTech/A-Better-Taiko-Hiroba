@@ -15,6 +15,7 @@ const tipsKeys = [
   "tipNextMarksItSeen",
   "tipSkipEndsThePagesTips",
   "tipsSeenDoNotShowAgain",
+  "tipSkipAllEndsEveryPagesTips",
   "navigationTipsOnTheOverview",
   "otherPagesTipsComeAlone",
   "suggestionsTipRingsTheHarderCard",
@@ -150,7 +151,17 @@ async function tips(ctx: Ctx) {
     newer === "favorites.gift" && (await count()) === of(1, 1);
   await click("#tip-next");
   await tipsGone();
-  await keepSeen(ALL_TIPS);
+
+  // Skip all on one page: no other page tells its own.
+  await keepSeen([]);
+  await goTo("rating");
+  await tipShown();
+  await click("#tip-skip-all");
+  await tipsGone();
+  await goTo("favorites");
+  await Bun.sleep(NO_TIP_MS);
+  results.tipSkipAllEndsEveryPagesTips =
+    same([...(await seenNow())].sort(), [...ALL_TIPS].sort()) && !(await exists("#tip-bubble"));
 }
 
 export const TIPS_SECTION: LaneSection = {

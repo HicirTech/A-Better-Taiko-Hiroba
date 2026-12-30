@@ -192,9 +192,9 @@ export const ja: SiteWords = {
         tips: {
           title: app["tips.label"],
           words: [
-            `ページを初めて開くと、スワイプや長押しのようにボタンのない操作を、吹き出しが教えてくれます。${q(app["tips.skip"])}を押すと、そのページの残りは出なくなります。同じヒントが出るのは一度だけです。`,
+            `ページを初めて開くと、スワイプや長押しのようにボタンのない操作を、吹き出しが教えてくれます。${q(app["tips.skip"])}を押すとそのページの残りが、${q(app["tips.skipAll"])}を押すと全ページのヒントが出なくなります。同じヒントが出るのは一度だけですが、新しいバージョンで加わった機能のヒントは出ることがあります。`,
           ],
-          alt: `${q(app["nav.overview"])}に出たヒントの吹き出しと、${q(app["tips.next"])}、${q(app["tips.skip"])}`,
+          alt: `${q(app["nav.overview"])}に出たヒントの吹き出しと、${q(app["tips.skipAll"])}、${q(app["tips.skip"])}、${q(app["tips.next"])}`,
         },
       },
     },
