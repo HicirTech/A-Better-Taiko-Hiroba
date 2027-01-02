@@ -17,6 +17,7 @@ const COURSE: Record<CourseLevel, string> = {
   ura: "里",
 };
 const SETTLED = {
+  chosen: "刚选的歌（正在核对音乐）",
   possible: "可能是这首（正在核对音乐）",
   music: "已确认（音乐对上了）",
   preview: "已确认（选歌时听到过）",
@@ -271,7 +272,14 @@ function Recognising({
       warning="none"
       main={
         <>
-          <Box sx={{ fontSize: "min(12cqh, 9cqw)" }}>正在听……</Box>
+          {heard?.due != null && heard.due > listening.clock() ? (
+            <Box sx={{ fontSize: "min(16cqh, 11cqw)", fontWeight: 700 }}>
+              {names[3] !== "" && <Box lang="ja">{names[3]}</Box>}
+              {Math.ceil(heard.due - listening.clock())} 秒后开始
+            </Box>
+          ) : (
+            <Box sx={{ fontSize: "min(12cqh, 9cqw)" }}>正在听……</Box>
+          )}
           <LinearProgress
             variant="determinate"
             value={Math.min(100, listening.level() * 100)}

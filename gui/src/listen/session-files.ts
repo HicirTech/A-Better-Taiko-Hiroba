@@ -7,6 +7,8 @@ import { base64Of } from "../shared/png-answer";
 
 export const SESSION_FOLDER = "A Better Taiko Hiroba/listen";
 const SOUND = "audio/webm;codecs=opus";
+/** Not `webm`, which a gallery lists, and clears away, as a film with no picture. */
+const SOUND_ENDING = "weba";
 const SOUND_BITS_PER_SECOND = 96_000;
 /** What an app that dies can lose at most. */
 const KEEP_EVERY_MS = 5_000;
@@ -47,6 +49,14 @@ export function sessionFiles(failed: (reason: string) => void): SessionFiles {
     encoding: Encoding.UTF8,
     recursive: true,
   }).catch((error: unknown) => failed(String(error)));
+  const hide = () =>
+    Filesystem.writeFile({
+      path: `${SESSION_FOLDER}/.nomedia`,
+      data: "",
+      directory: Directory.Documents,
+      encoding: Encoding.UTF8,
+    });
+  writes = writes.then(hide).catch(() => lines.push("no .nomedia"));
   const write = (job: () => Promise<unknown>) => {
     writes = writes.then(job).catch((error: unknown) => failed(String(error)));
   };
@@ -69,7 +79,7 @@ export function sessionFiles(failed: (reason: string) => void): SessionFiles {
         if (data.size > 0) {
           write(async () =>
             Filesystem.appendFile({
-              ...place("webm"),
+              ...place(SOUND_ENDING),
               data: base64Of(new Uint8Array(await data.arrayBuffer())),
             }),
           );
@@ -92,7 +102,7 @@ export function sessionFiles(failed: (reason: string) => void): SessionFiles {
       await new Promise((done) => setTimeout(done, 300));
       await writes;
       const uris = [];
-      for (const ending of ["txt", "webm"]) {
+      for (const ending of ["txt", SOUND_ENDING]) {
         const found = await Filesystem.stat(place(ending)).catch(() => null);
         if (found !== null) {
           uris.push(found.uri);

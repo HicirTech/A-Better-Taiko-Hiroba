@@ -4,7 +4,9 @@ import { ListenLog } from "./listen-log";
 import type { FromWorker, ToWorker } from "./listen-worker";
 import { keepsSessions, type SessionFiles, sessionFiles } from "./session-files";
 import { stayAwake } from "./stay-awake";
+import { readByWorklet, readsTracks, readTrack, type TrackSound } from "./track-sound";
 
+const BEGAN_GROWS = 0.0005;
 const FOLDER = new URL("listen/", document.baseURI).href;
 
 export interface Listening {
@@ -31,8 +33,10 @@ export function useListening(): Listening {
   const [last, setLast] = useState<FromWorker | null>(null);
   const worker = useRef<Worker | null>(null);
   const loud = useRef(0);
-  // The page's time at which hearing began: chunks come late, never early, so the least holds.
+  // The page's time at which hearing began: chunks come late, never early, so the least holds. It
+  // may grow by a little each chunk, as sound that was lost leaves the song further on.
   const began = useRef(Number.POSITIVE_INFINITY);
+  const beganFirst = useRef(Number.POSITIVE_INFINITY);
   const [kept] = useState(() => new ListenLog());
   const [recording, setRecording] = useState<Listening["recording"]>("off");
   const files = useRef<SessionFiles | null>(null);
@@ -56,7 +60,8 @@ export function useListening(): Listening {
         setState("listening");
         return;
       }
-      say(lineOf(data));
+      const lost = Math.round((began.current - beganFirst.current) * 1000);
+      say(`${lineOf(data)} | lost ${lost}ms`);
       setLast(data);
     };
     listener.onerror = (event) => {
@@ -77,49 +82,58 @@ export function useListening(): Listening {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
-      const context = new AudioContext();
+      let close = () => {};
       stop = () => {
         files.current?.close();
+        close();
         for (const track of stream.getTracks()) {
           track.stop();
         }
-        void context.close();
       };
       if (over) {
         stop();
         return;
       }
-      await context.audioWorklet.addModule(`${FOLDER}microphone.js`);
-      await context.resume();
-      tell({ kind: "start", folder: FOLDER, rate: context.sampleRate });
-      const settings = stream.getAudioTracks()[0]?.getSettings();
-      say(
-        `${new Date().toISOString()} ${navigator.userAgent} rate ${context.sampleRate} ${JSON.stringify(settings)}`,
-      );
       if (files.current !== null) {
         files.current.record(stream);
         setRecording("on");
       }
-      const node = new AudioWorkletNode(context, "microphone", { numberOfOutputs: 1 });
+      const track = stream.getAudioTracks()[0] as MediaStreamTrack;
+      say(
+        `${new Date().toISOString()} ${navigator.userAgent} ${readsTracks() ? "track" : "worklet"} ${JSON.stringify(track.getSettings())}`,
+      );
       let samplesHeard = 0;
-      node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
+      const take = ({ samples, rate, filledSeconds, awaySeconds }: TrackSound) => {
         if (samplesHeard === 0) {
-          say(`first sound ${new Date().toISOString()}`);
+          say(`first sound ${new Date().toISOString()} rate ${rate}`);
+          tell({ kind: "start", folder: FOLDER, rate });
         }
-        samplesHeard += data.length;
+        if (awaySeconds > 0) {
+          say(`away ${Math.round(awaySeconds)}s`);
+          began.current = Number.POSITIVE_INFINITY;
+          tell({ kind: "interrupted" });
+        }
+        if (filledSeconds > 0) {
+          say(`missing ${Math.round(filledSeconds * 1000)}ms`);
+        }
+        samplesHeard += samples.length;
         began.current = Math.min(
-          began.current,
-          performance.now() / 1000 - samplesHeard / context.sampleRate,
+          began.current + BEGAN_GROWS,
+          performance.now() / 1000 - samplesHeard / rate,
         );
+        beganFirst.current = Math.min(beganFirst.current, began.current);
         loud.current = Math.max(
           loud.current * 0.9,
-          data.reduce((top, sample) => Math.max(top, Math.abs(sample)), 0),
+          samples.reduce((top, sample) => Math.max(top, Math.abs(sample)), 0),
         );
-        tell({ kind: "sound", samples: data });
+        tell({ kind: "sound", samples });
       };
-      context.createMediaStreamSource(stream).connect(node);
-      // Silent, but a node that leads nowhere is not run.
-      node.connect(context.destination);
+      close = readsTracks()
+        ? readTrack(track, take, (reason) => {
+            setFault(reason);
+            setState("refused");
+          })
+        : await readByWorklet(stream, `${FOLDER}microphone.js`, take);
     };
     open().catch((error: unknown) => {
       setFault(String(error));
@@ -171,7 +185,7 @@ function lineOf({ heard, song, names, slowest }: FromWorker): string {
   if (heard === null) {
     return "";
   }
-  const { seconds, drums, music, preview, playing, left } = heard;
+  const { seconds, drums, music, preview, due, playing, left } = heard;
   const guess = (one: typeof drums, name = "") =>
     one === null
       ? "-"
@@ -184,5 +198,5 @@ function lineOf({ heard, song, names, slowest }: FromWorker): string {
           .join(" ")}`;
   return `${seconds}s | ${now} | drums ${guess(drums, names[0])} | music ${guess(music, names[1])} | select ${
     preview === null ? "-" : names[2]
-  } | ${slowest.toFixed(0)}ms`;
+  } | ${slowest.toFixed(0)}ms${due === null ? "" : ` | due ${due.toFixed(1)} ${names[3] ?? ""}`}`;
 }
