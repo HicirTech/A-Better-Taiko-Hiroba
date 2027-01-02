@@ -31,7 +31,7 @@ export interface CourseScore {
   readonly level: CourseLevel;
   readonly score: number;
 }
-export type Settled = "possible" | "music" | "preview";
+export type Settled = "chosen" | "possible" | "music" | "preview";
 export interface Playing extends Place {
   readonly settled: Settled;
   readonly courses: readonly CourseScore[];
@@ -48,6 +48,9 @@ export interface Heard {
   readonly music: Guess | null;
   /** The song last heard on the song select. */
   readonly preview: Place | null;
+  /** When the music of the song chosen is due, from the cabinet's own sound for a choice. */
+  readonly due: number | null;
+  readonly chosen: number | null;
   readonly playing: Playing | null;
   /** Why the last play was left, until the next one is found. */
   readonly left: "ended" | "lost" | null;
@@ -64,7 +67,6 @@ const DRUMS_ENOUGH = 10;
 const DRUMS_AHEAD = 1.2;
 const DRUMS_IN_A_ROW = 3;
 const MUSIC_CLEAR = 14;
-const MUSIC_AHEAD = 1.7;
 const MUSIC_AT_PLACE = 7;
 const DRUMS_WITH_MUSIC = 5;
 const DRUMS_WORTH_A_LOOK = 7;
@@ -91,11 +93,38 @@ const LOST_SECONDS = 10;
 const LOST_DRUMS = 3;
 const LOST_MUSIC = 4;
 const LOST_AGREEMENT = 3.5;
+/** Sound lost on its way in makes a song seem to have begun earlier: its place is kept up with. */
+const CREEP_FRAMES = 15;
+const CREEP_SECONDS = 12;
+const CREEP_BETTER = 1;
+const CREEP_SAME = 0.03;
+/** How much clearer the music must be at another place of the song for the play to move there. */
+const MOVE_BETTER = 3;
+const AGREES_WITH_PREVIEW = 5;
+const DRUMS_PAST_PREVIEW = 8;
+/** Music heard within these seconds is still going on. */
+const STILL_SECONDS = 8;
+const REFUSED_NEAR_SECONDS = 1;
+const DECIDED_CLEAR = 13;
+/** A song's music begins within this of when it is due. */
+const DUE_WITHIN = 2.5;
+const OPENING_WHEN_DUE = 4.5;
+const DUE_FORGOTTEN_SECONDS = 20;
+const CHOSEN_HEARD_SECONDS = 25;
+/** A chosen song whose music is not heard by then was another one. */
+const CHOSEN_UNHEARD_SECONDS = 22;
 
 interface SearchedChart {
   readonly song: number;
   readonly lags: Uint16Array;
   readonly first: number;
+}
+
+/** The hits may come a little before or after the music's place, the same way all through a play. */
+const HIT_SHIFTS: readonly number[] = [-4, -2, 0, 2, 4];
+interface Tally {
+  readonly sums: Float64Array;
+  count: number;
 }
 
 /** Follows the songs of an arcade cabinet by the sound around the phone. */
@@ -137,6 +166,14 @@ export class Listener {
   #left: Heard["left"] = null;
   #silentFor = 0;
   #notBefore = Number.NEGATIVE_INFINITY;
+  #refused: Place | null = null;
+  #due: number | null = null;
+  /** The song on the song select as the choice was made. */
+  #chosen: number | null = null;
+  /** The hits at each course's notes so far, each taken where the song stood at the time. */
+  #tallies: Tally[] = [];
+  #creepTo = 0;
+  #talliedTo = 0;
 
   constructor(library: Library) {
     this.#library = library;
@@ -193,8 +230,25 @@ export class Listener {
     return this.#judge();
   }
 
+  /** Starts afresh after a time without sound, whatever went on meanwhile. */
+  interrupted(): void {
+    this.#leave("lost");
+    this.#preview = null;
+    this.#due = null;
+    this.#chosen = null;
+    this.#begun = null;
+    this.#notBefore = Number.NEGATIVE_INFINITY;
+    for (const keys of this.#cast) {
+      keys.length = 0;
+    }
+    this.#casting = [];
+    this.#votes.clear();
+    this.#votesBySong.fill(0);
+  }
+
   /** Leaves the play the player says is wrong, and recognises afresh. */
   again(): void {
+    this.#refused = this.#playing;
     this.#leave("lost");
     this.#left = null;
     this.#notBefore = Number.NEGATIVE_INFINITY;
@@ -308,12 +362,6 @@ export class Listener {
     const places = this.#placesByMusic();
     const music = places[0] ?? null;
     const now = this.#seconds;
-    const clear =
-      music !== null && music.score >= MUSIC_CLEAR && music.score >= MUSIC_AHEAD * music.next;
-    const played = clear && this.#scoreOf(music, now - MUSIC_SECONDS, now) >= DRUMS_WITH_MUSIC;
-    if (clear && !played && this.#playing === null) {
-      this.#preview = { song: music.song, start: music.start, at: now };
-    }
     const sure =
       drums !== null && drums.score >= DRUMS_ENOUGH && drums.score >= DRUMS_AHEAD * drums.next;
     this.#inARow =
@@ -323,10 +371,12 @@ export class Listener {
           ? 1
           : 0;
     this.#rowOf = sure ? drums : null;
-    if (this.#playing === null || this.#playing.settled === "possible") {
-      if (played && music.start >= this.#notBefore) {
-        this.#follow(music, "music");
-      } else if (this.#inARow >= DRUMS_IN_A_ROW && drums !== null) {
+    if (
+      this.#playing === null ||
+      this.#playing.settled === "possible" ||
+      this.#playing.settled === "chosen"
+    ) {
+      if (this.#inARow >= DRUMS_IN_A_ROW && drums !== null) {
         const place = this.#refine(drums);
         if (
           this.#playing === null ||
@@ -336,9 +386,8 @@ export class Listener {
         }
       }
     }
-    if (this.#playing === null) {
-      this.#listenForOpenings();
-    }
+    this.#listenForChoice();
+    this.#listenForOpenings();
     if (this.#playing === null) {
       this.#listenMidway(places);
     }
@@ -346,6 +395,7 @@ export class Listener {
       this.#lookUp([drums, ...others]);
     }
     if (this.#playing !== null) {
+      this.#moveTo(places);
       this.#keepUp(this.#playing);
     }
     return {
@@ -353,9 +403,38 @@ export class Listener {
       drums,
       music,
       preview: this.#preview,
+      due: this.#due,
+      chosen: this.#chosen,
       playing: this.#playing,
       left: this.#playing === null ? this.#left : null,
     };
+  }
+
+  /** The cabinet's sound for a choice ends whatever was going on, and says when the music comes. */
+  #listenForChoice(): void {
+    const { points, lead } = this.#library.decided;
+    const now = this.#seconds;
+    const { score, start } = this.#recent.find(points, 2);
+    const due = start + lead;
+    if (score >= DECIDED_CLEAR && (this.#due === null || Math.abs(this.#due - due) > 1)) {
+      if (this.#playing !== null && this.#playing.start < start) {
+        this.#leave("ended");
+      }
+      this.#due = due;
+      this.#chosen =
+        this.#preview !== null && now - this.#preview.at < CHOSEN_HEARD_SECONDS
+          ? this.#preview.song
+          : null;
+      this.#notBefore = due - DUE_WITHIN;
+    } else if (this.#due !== null && now > this.#due + DUE_FORGOTTEN_SECONDS) {
+      this.#due = null;
+      this.#chosen = null;
+    }
+    if (this.#due !== null && this.#chosen !== null && this.#playing === null && now >= this.#due) {
+      // Followed from its first moment; its music then confirms it, or another song takes over.
+      this.#follow({ song: this.#chosen, start: this.#due }, "chosen");
+      this.#chosen = null;
+    }
   }
 
   /** Songs start at their beginning, and previews at their own place: those are looked for first. */
@@ -390,9 +469,16 @@ export class Listener {
     const awaited =
       this.#preview?.song === begun.index && now - this.#preview.at < PREVIEW_KEPT_SECONDS;
     const apart = (songs[begun.index] as LibrarySong).preview > PREVIEW_APART;
-    const played = apart || this.#scoreOf(place, 0, now) >= DRUMS_WITH_MUSIC;
+    const played = apart || this.#due !== null || this.#scoreOf(place, 0, now) >= DRUMS_WITH_MUSIC;
+    // A play already followed gives way only once its own music is no longer heard.
+    const held =
+      this.#playing !== null &&
+      (samePlace(place, this.#playing) ||
+        this.#agreement(this.#playing, STILL_SECONDS) >= AGREES_WITH_PREVIEW);
     const again = this.#begun !== null && samePlace(place, this.#begun);
-    if (played && again && begun.score >= (awaited ? OPENING_OF_PREVIEW : OPENING_CLEAR)) {
+    const onTime = this.#due !== null && Math.abs(begun.start - this.#due) < DUE_WITHIN;
+    const needed = onTime ? OPENING_WHEN_DUE : awaited ? OPENING_OF_PREVIEW : OPENING_CLEAR;
+    if (!held && played && again && begun.score >= needed) {
       this.#follow(place, awaited ? "preview" : "music");
     }
     this.#begun = place;
@@ -407,15 +493,14 @@ export class Listener {
     const clear =
       first !== undefined &&
       first.agreement >= MIDWAY_CLEAR &&
-      first.agreement >= MIDWAY_AHEAD * (second?.agreement ?? 0);
+      first.agreement >= MIDWAY_AHEAD * (second?.agreement ?? 0) &&
+      this.#agreement(first.guess, STILL_SECONDS) >= AGREES_WITH_PREVIEW;
     const place = clear ? first.guess : null;
     if (place !== null && this.#midway !== null && samePlace(place, this.#midway)) {
       const { preview } = this.#library.songs[place.song] as LibrarySong;
       // Past where the preview begins only the drums tell a play from the song select.
-      if (
-        this.#seconds - place.start < preview ||
-        this.#scoreOf(place, 0, this.#seconds) >= DRUMS_WITH_MUSIC
-      ) {
+      const needed = this.#seconds - place.start < preview ? 0 : DRUMS_PAST_PREVIEW;
+      if (this.#scoreOf(place, 0, this.#seconds) >= needed) {
         this.#follow(place, "music");
       } else {
         this.#preview = { song: place.song, start: place.start, at: this.#seconds };
@@ -443,11 +528,83 @@ export class Listener {
       peaks = peaksOf(this.#library, song);
       this.#peaksOf.set(song, peaks);
     }
-    return this.#recent.agreement(peaks, start, seconds);
+    return this.#recent.agreement(peaks, start, seconds).score;
+  }
+
+  /** Goes to another place of the same song where its music is far clearer. */
+  #moveTo([first]: readonly Guess[]): void {
+    const playing = this.#playing;
+    if (
+      playing === null ||
+      first === undefined ||
+      first.song !== playing.song ||
+      first.score < MUSIC_CLEAR ||
+      Math.abs(first.start - playing.start) < 0.35
+    ) {
+      return;
+    }
+    // What was heard before the play began was the song select's.
+    const since = Math.min(AGREEMENT_SECONDS, this.#seconds - playing.start);
+    const still = (place: Place) => this.#agreement(place, STILL_SECONDS);
+    if (
+      still(first) >= AGREES_WITH_PREVIEW &&
+      still(first) > still(playing) &&
+      this.#agreement(first, since) >= this.#agreement(playing, since) + MOVE_BETTER
+    ) {
+      this.#follow(first, "music");
+    }
+  }
+
+  /** Where the song has begun by the music of the last seconds, when that says it clearly. */
+  #creep({ song }: Place, start: number): number {
+    const peaks = this.#peaksOf.get(song);
+    if (peaks === undefined) {
+      return start;
+    }
+    // A choice says when the music is due to half a second or so.
+    const reach = this.#playing?.settled === "chosen" ? 2 * CREEP_FRAMES : CREEP_FRAMES;
+    const near = this.#recent.agreement(peaks, start, CREEP_SECONDS, reach);
+    const here = this.#recent.agreement(peaks, start, CREEP_SECONDS, 0);
+    const better = near.score >= AGREES && near.score >= here.score + CREEP_BETTER;
+    const again = Math.abs(near.start - this.#creepTo) < CREEP_SAME;
+    this.#creepTo = better ? near.start : start;
+    return better && again ? near.start : start;
+  }
+
+  #tally(courses: readonly Course[], start: number, now: number): void {
+    const until = now - 0.2;
+    courses.forEach(({ times }, i) => {
+      const tally = this.#tallies[i] as Tally;
+      for (const time of times) {
+        const at = start + time;
+        if (at >= until) {
+          break;
+        }
+        if (at < this.#talliedTo || at < 0) {
+          continue;
+        }
+        const middle = Math.round(at * HIT_FRAMES_PER_SECOND);
+        HIT_SHIFTS.forEach((shift, k) => {
+          tally.sums[k] = (tally.sums[k] as number) + (this.#hits[middle + shift] ?? 0);
+        });
+        tally.count++;
+      }
+    });
+    this.#talliedTo = until;
   }
 
   #follow(place: Place, settled: Settled): void {
+    const refused = this.#refused;
+    if (
+      refused?.song === place.song &&
+      Math.abs(refused.start - place.start) < REFUSED_NEAR_SECONDS
+    ) {
+      return;
+    }
     const { courses } = this.#library.songs[place.song] as LibrarySong;
+    this.#tallies = courses.map(() => ({ sums: new Float64Array(HIT_SHIFTS.length), count: 0 }));
+    this.#creepTo = place.start;
+    this.#talliedTo = 0;
     const course = COURSE_ORDER.find((level) => courses.some((one) => one.level === level));
     this.#playing = {
       song: place.song,
@@ -469,30 +626,35 @@ export class Listener {
     const votes = this.#votesAt(playing);
     const agreement = this.#agreement(playing, AGREEMENT_SECONDS);
     let { settled, start } = playing;
-    if (settled === "possible") {
+    if (settled === "possible" || settled === "chosen") {
       if (votes.count >= MUSIC_AT_PLACE || agreement >= AGREES) {
         settled = "music";
       } else if (
+        agreement >= AGREES_WITH_PREVIEW &&
         this.#preview?.song === playing.song &&
         now - this.#preview.at < PREVIEW_KEPT_SECONDS
       ) {
         settled = "preview";
       }
     }
-    if (votes.count >= MUSIC_AT_PLACE) {
-      start += Math.max(-0.02, Math.min(0.02, votes.start - start));
-    }
+    start = this.#creep(playing, start);
+    this.#tally(song.courses, start, now);
     const courses = song.courses
-      .map((one) => ({ level: one.level, score: this.#scoreCourse(one, start, 0, now) }))
+      .map(({ level }, i) => {
+        const { sums, count } = this.#tallies[i] as Tally;
+        return { level, count, score: count < 8 ? 0 : Math.max(0, ...sums) / Math.sqrt(count) };
+      })
       .sort((one, other) => other.score - one.score);
     const scoreOf = (level: CourseLevel) => courses.find((one) => one.level === level)?.score ?? 0;
     const first = courses[0] as CourseScore;
     // Another course is shown only once it is clearly the better one, so the screen does not waver.
-    const changed = first.score - scoreOf(playing.course) >= COURSE_BETTER;
+    const told = courses.every(({ count }) => count >= 8);
+    const changed = told && first.score - scoreOf(playing.course) >= COURSE_BETTER;
     const course = changed ? first.level : playing.course;
     const others = courses.filter(({ level }) => level !== course).map(({ score }) => score);
     const ahead = scoreOf(course) - Math.max(0, ...others);
-    const courseSure = ahead >= (playing.courseSure && !changed ? COURSE_DOUBTED : COURSE_SURE);
+    const courseSure =
+      told && ahead >= (playing.courseSure && !changed ? COURSE_DOUBTED : COURSE_SURE);
     this.#playing = { ...playing, settled, start, courses, course, courseSure, agreement };
     const top = song.courses.find(({ level }) => level === course) as Course;
     const recent = top.times.filter((time) => start + time > now - 15 && start + time < now).length;
@@ -503,6 +665,10 @@ export class Listener {
       this.#agreement(playing, 15) < LOST_AGREEMENT;
     this.#silentFor = quiet ? this.#silentFor + 1 : 0;
     const last = Math.max(...song.courses.map((course) => course.times.at(-1) ?? 0));
+    if (settled === "chosen" && now - start > CHOSEN_UNHEARD_SECONDS) {
+      this.#leave("lost");
+      return;
+    }
     if (now - start > last + 3) {
       this.#leave("ended");
     } else if (this.#silentFor >= LOST_SECONDS) {
@@ -512,7 +678,10 @@ export class Listener {
 
   #leave(why: "ended" | "lost"): void {
     this.#playing = null;
-    this.#preview = null;
+    this.#preview =
+      why === "ended" && this.#preview !== null && this.#seconds - this.#preview.at < 20
+        ? this.#preview
+        : null;
     this.#left = why;
     this.#notBefore = this.#seconds - 5;
     this.#firstLag = this.#lag;

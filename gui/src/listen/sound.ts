@@ -243,15 +243,42 @@ export class RecentMusic {
     return this.#kept.subarray(row, row + BINS);
   }
 
-  /** How well a song's peaks stand out in what was heard, had it begun at `start` seconds. */
-  agreement(peaks: readonly Peak[], start: number, seconds: number): number {
+  /** Where in the last seconds a sound learned beforehand fits best, as the time it began. */
+  find(
+    points: readonly (readonly [frame: number, bin: number, weight: number])[],
+    seconds: number,
+  ): { readonly score: number; readonly start: number } {
+    const length = Math.max(...points.map(([frame]) => frame)) + 1;
+    const size = Math.sqrt(points.reduce((sum, [, , weight]) => sum + weight * weight, 0));
+    const newest = this.#frames - length;
+    const oldest = Math.max(0, newest - Math.round(seconds * MUSIC_FRAMES_PER_SECOND));
+    let [score, start] = [0, 0];
+    for (let begun = oldest; begun <= newest; begun++) {
+      let sum = 0;
+      for (const [frame, bin, weight] of points) {
+        sum += weight * (this.#kept[((begun + frame) % KEPT_FRAMES) * BINS + bin] as number);
+      }
+      if (sum / size > score) {
+        [score, start] = [sum / size, begun];
+      }
+    }
+    return { score, start: start / MUSIC_FRAMES_PER_SECOND };
+  }
+
+  /** How well a song's peaks stand out in what was heard, had it begun about `start` seconds. */
+  agreement(
+    peaks: readonly Peak[],
+    start: number,
+    seconds: number,
+    reach = 2,
+  ): { readonly score: number; readonly start: number } {
     const middle = Math.round(start * MUSIC_FRAMES_PER_SECOND);
     const oldest = Math.max(
       0,
       this.#frames - Math.min(KEPT_FRAMES, Math.round(seconds * MUSIC_FRAMES_PER_SECOND)),
     );
-    let best = 0;
-    for (let shift = -2; shift <= 2; shift++) {
+    let [best, place] = [0, 0];
+    for (let shift = -reach; shift <= reach; shift++) {
       let [sum, count] = [0, 0];
       for (const [frame, bin] of peaks) {
         const at = middle + shift + frame;
@@ -263,9 +290,12 @@ export class RecentMusic {
           count++;
         }
       }
-      best = Math.max(best, count < 20 ? 0 : sum / Math.sqrt(count));
+      const score = count < 20 ? 0 : sum / Math.sqrt(count);
+      if (score > best) {
+        [best, place] = [score, shift];
+      }
     }
-    return best;
+    return { score: best, start: (middle + place) / MUSIC_FRAMES_PER_SECOND };
   }
 }
 

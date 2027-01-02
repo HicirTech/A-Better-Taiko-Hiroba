@@ -1,4 +1,4 @@
-import { MUSIC_FRAMES_PER_SECOND, type Peak } from "./sound";
+import { FARTHEST, MUSIC_FRAMES_PER_SECOND, type Peak, pairHash } from "./sound";
 
 export type CourseLevel = "easy" | "normal" | "hard" | "oni" | "ura";
 
@@ -26,7 +26,14 @@ export interface LibrarySong {
   readonly seconds: number;
 }
 
+/** The sound with which the cabinet takes a choice: what stands out in it, and how long until the music. */
+export interface Decided {
+  readonly lead: number;
+  readonly points: readonly (readonly [frame: number, bin: number, weight: number])[];
+}
+
 export interface Library {
+  readonly decided: Decided;
   readonly songs: readonly LibrarySong[];
   readonly hashes: Uint32Array;
   /** Beside each hash: the song's place in the list, and the frame in it. */
@@ -52,6 +59,7 @@ export function unpackLibrary(
   packed: readonly PackedSong[],
   notes: ArrayBuffer,
   music: ArrayBuffer,
+  decided: Decided,
 ): Library {
   const count = notes.byteLength / 4;
   const times = new Uint16Array(notes, 0, count);
@@ -77,7 +85,7 @@ export function unpackLibrary(
       };
     }),
   }));
-  return { songs, ...unpackPairs(music) };
+  return { songs, decided, ...pairsOf(music) };
 }
 
 /** A song's strongest points, taken back out of its pairs. */
@@ -114,50 +122,72 @@ export function openings(
   );
 }
 
-const PLACE_ROOM = 2 ** 24;
-const MOST_STEP = 255;
+const PAIRS_EACH = 5;
+const HASHES = 1 << 23;
 
-/** Pairs in the order of their hash: the places first, then how far each hash is from the last. */
-export function packPairs(sorted: Float64Array): Uint8Array {
-  const steps: number[] = [];
-  let before = 0;
-  const places = new Uint8Array(sorted.length * 3);
-  sorted.forEach((pair, i) => {
-    const hash = Math.floor(pair / PLACE_ROOM);
-    const place = pair % PLACE_ROOM;
-    places.set([place & 255, (place >> 8) & 255, place >> 16], i * 3);
-    let step = hash - before;
-    for (; step >= MOST_STEP; step -= MOST_STEP) {
-      steps.push(MOST_STEP);
+/** Each song's count of peaks, then every song's peaks as their frame and bin. */
+export function packPeaks(songs: readonly (readonly Peak[])[]): Uint8Array {
+  const count = songs.reduce((sum, peaks) => sum + peaks.length, 0);
+  const packed = new Uint8Array(4 + songs.length * 4 + count * 3);
+  const view = new DataView(packed.buffer);
+  view.setUint32(0, songs.length, true);
+  let at = 4 + songs.length * 4;
+  songs.forEach((peaks, song) => {
+    view.setUint32(4 + song * 4, peaks.length, true);
+    for (const [frame, bin] of peaks) {
+      view.setUint16(at, (frame << 3) | (bin >> 6), true);
+      packed[at + 2] = bin & 63;
+      at += 3;
     }
-    steps.push(step);
-    before = hash;
   });
-  const packed = new Uint8Array(4 + places.length + steps.length);
-  new DataView(packed.buffer).setUint32(0, sorted.length, true);
-  packed.set(places, 4);
-  packed.set(steps, 4 + places.length);
   return packed;
 }
 
-function unpackPairs(music: ArrayBuffer): Pick<Library, "hashes" | "places"> {
-  const count = new DataView(music).getUint32(0, true);
-  const bytes = new Uint8Array(music, 4);
+/** The pairs of every song's peaks, in the order of their hash. */
+function pairsOf(packed: ArrayBuffer): Pick<Library, "hashes" | "places"> {
+  const view = new DataView(packed);
+  const songs = view.getUint32(0, true);
+  const from = 4 + songs * 4;
+  const most = ((packed.byteLength - from) / 3) * PAIRS_EACH;
+  const loose = { hashes: new Uint32Array(most), places: new Uint32Array(most) };
+  const starts = new Uint32Array(HASHES + 1);
+  let count = 0;
+  let at = from;
+  for (let song = 0; song < songs; song++) {
+    const length = view.getUint32(4 + song * 4, true);
+    const peaks: Peak[] = [];
+    for (let i = 0; i < length; i++, at += 3) {
+      const high = view.getUint16(at, true);
+      peaks.push([high >> 3, ((high & 7) << 6) | view.getUint8(at + 2)]);
+    }
+    peaks.forEach((first, i) => {
+      for (let j = i + 1, made = 0; j < peaks.length && made < PAIRS_EACH; j++) {
+        const second = peaks[j] as Peak;
+        if (second[0] - first[0] > FARTHEST) {
+          break;
+        }
+        const hash = pairHash(first, second);
+        if (hash >= 0) {
+          loose.hashes[count] = hash;
+          loose.places[count] = (song << FRAME_BITS) | first[0];
+          starts[hash + 1] = (starts[hash + 1] as number) + 1;
+          count++;
+          made++;
+        }
+      }
+    });
+  }
+  for (let hash = 0; hash < HASHES; hash++) {
+    starts[hash + 1] = (starts[hash + 1] as number) + (starts[hash] as number);
+  }
   const hashes = new Uint32Array(count);
   const places = new Uint32Array(count);
-  let at = count * 3;
-  let hash = 0;
   for (let i = 0; i < count; i++) {
-    let step = bytes[at++] as number;
-    for (; step === MOST_STEP; step = bytes[at++] as number) {
-      hash += MOST_STEP;
-    }
-    hash += step;
-    hashes[i] = hash;
-    places[i] =
-      (bytes[i * 3] as number) |
-      ((bytes[i * 3 + 1] as number) << 8) |
-      ((bytes[i * 3 + 2] as number) << 16);
+    const hash = loose.hashes[i] as number;
+    const slot = starts[hash] as number;
+    starts[hash] = slot + 1;
+    hashes[slot] = hash;
+    places[slot] = loose.places[i] as number;
   }
   return { hashes, places };
 }

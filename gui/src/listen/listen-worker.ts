@@ -6,7 +6,8 @@ import { SAMPLE_RATE } from "./sound";
 export type ToWorker =
   | { readonly kind: "start"; readonly folder: string; readonly rate: number }
   | { readonly kind: "sound"; readonly samples: Float32Array }
-  | { readonly kind: "again" };
+  | { readonly kind: "again" }
+  | { readonly kind: "interrupted" };
 export interface FromWorker {
   readonly heard: Heard | null;
   /** The song played, and the names of the guesses, as the page knows no library. */
@@ -32,7 +33,12 @@ function hear(samples: Float32Array): void {
   const heard = listener.hear(resampler.next(samples));
   slowest = Math.max(slowest, performance.now() - began);
   if (heard !== null) {
-    const guesses = [heard.drums, heard.music, heard.preview];
+    const guesses = [
+      heard.drums,
+      heard.music,
+      heard.preview,
+      heard.chosen === null ? null : { song: heard.chosen },
+    ];
     postMessage({
       heard,
       song: heard.playing === null ? null : songOf(heard.playing.song),
@@ -48,14 +54,17 @@ addEventListener("message", async ({ data }: MessageEvent<ToWorker>) => {
     hear(data.samples);
   } else if (data.kind === "again") {
     listener?.again();
+  } else if (data.kind === "interrupted") {
+    listener?.interrupted();
   } else {
     resampler = new Resampler(data.rate, SAMPLE_RATE);
-    const [songs, notes, music] = await Promise.all([
+    const [songs, notes, music, decided] = await Promise.all([
       fetch(`${data.folder}songs.json`).then((answer) => answer.json()),
       fetch(`${data.folder}notes.bin`).then((answer) => answer.arrayBuffer()),
       fetch(`${data.folder}music.bin`).then((answer) => answer.arrayBuffer()),
+      fetch(`${data.folder}decided.json`).then((answer) => answer.json()),
     ]);
-    const library = unpackLibrary(songs, notes, music);
+    const library = unpackLibrary(songs, notes, music, decided);
     nameOf = (song) => library.songs[song]?.title ?? "";
     songOf = (song) => library.songs[song] ?? null;
     listener = new Listener(library);

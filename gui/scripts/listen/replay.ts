@@ -14,6 +14,7 @@ const library = unpackLibrary(
   JSON.parse(readFileSync(`${folder}/songs.json`, "utf8")),
   file("notes.bin"),
   file("music.bin"),
+  JSON.parse(readFileSync(`${folder}/decided.json`, "utf8")),
 );
 const bytes = readFileSync(recording as string);
 let samples = Float32Array.from(
@@ -32,6 +33,7 @@ const listener = new Listener(library);
 const name = (i: number) => library.songs[i]?.title;
 const [began, slowest] = [performance.now(), { ms: 0 }];
 let last = "";
+let lastDue: number | null = null;
 let lastCourse = "";
 let heardLast = "";
 for (let at = 0; at < samples.length; at += 1024) {
@@ -47,6 +49,10 @@ for (let at = 0; at < samples.length; at += 1024) {
       `${s}s  heard on select: ${pv} (at ${(heard.seconds - (preview?.start ?? 0)).toFixed(0)}s of it)`,
     );
   heardLast = pv;
+  if (heard.due !== null && heard.due !== lastDue) {
+    console.log(`${s}s  CHOSEN: music due at ${(heard.due + Number(from)).toFixed(1)}`);
+  }
+  lastDue = heard.due;
   const now =
     p === null
       ? `recognising${heard.left === null ? "" : ` (${heard.left})`}`

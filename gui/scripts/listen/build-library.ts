@@ -6,15 +6,20 @@ import {
   type CourseLevel,
   FRAME_BITS,
   type PackedSong,
-  packPairs,
+  packPeaks,
   SPEED_UNIT,
   TIME_UNIT,
 } from "../../src/listen/library";
-import { FARTHEST, type Peak, pairHash, SAMPLE_RATE } from "../../src/listen/sound";
+import { type Peak, SAMPLE_RATE } from "../../src/listen/sound";
 
-const [ese, mapFile, listFile, peaksDir, out, pairsEach = "3"] = process.argv.slice(
-  2,
-) as string[] as [string, string, string, string, string, string?];
+const [ese, mapFile, listFile, peaksDir, out] = process.argv.slice(2) as string[] as [
+  string,
+  string,
+  string,
+  string,
+  string,
+  string?,
+];
 
 const LEVELS: Record<string, CourseLevel> = {
   "0": "easy",
@@ -140,7 +145,7 @@ const list = new Map<string, { title: string; titleZh: string | null; left?: boo
 const map: Record<string, string> = JSON.parse(readFileSync(mapFile, "utf8"));
 const songs: PackedSong[] = [];
 const all: Note[] = [];
-const pairs: number[] = [];
+const allPeaks: (readonly Peak[])[] = [];
 let missing = 0;
 for (const [no, listed] of Object.entries(map)) {
   const path = listed.replaceAll("\\", "/");
@@ -165,17 +170,9 @@ for (const [no, listed] of Object.entries(map)) {
     );
     seconds = (length as number) / SAMPLE_RATE;
     const peaks: Peak[] = points.map((point) => [point >> 9, point & 511]);
-    peaks.forEach((first, i) => {
-      for (let j = i + 1, made = 0; j < peaks.length && made < Number(pairsEach); j++) {
-        const second = peaks[j] as Peak;
-        if (second[0] - first[0] > FARTHEST) break;
-        const hash = pairHash(first, second);
-        if (hash >= 0) {
-          pairs.push(hash * 2 ** 24 + ((songs.length << FRAME_BITS) | first[0]));
-          made++;
-        }
-      }
-    });
+    allPeaks.push(peaks.filter(([frame]) => frame < 1 << FRAME_BITS));
+  } else {
+    allPeaks.push([]);
   }
   songs.push({
     no,
@@ -194,7 +191,6 @@ for (const [no, listed] of Object.entries(map)) {
     }),
   });
 }
-const sorted = Float64Array.from(pairs).sort();
 const notes = new Uint8Array(all.length * 4);
 new Uint16Array(notes.buffer, 0, all.length).set(
   all.map((n) => Math.max(0, Math.round(n.time / TIME_UNIT))),
@@ -210,7 +206,7 @@ notes.set(
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "songs.json"), JSON.stringify(songs));
 writeFileSync(join(out, "notes.bin"), notes);
-writeFileSync(join(out, "music.bin"), packPairs(sorted));
+writeFileSync(join(out, "music.bin"), packPeaks(allPeaks));
 console.log(
   songs.length,
   "songs,",
@@ -218,8 +214,8 @@ console.log(
   "with music,",
   all.length,
   "notes,",
-  pairs.length,
-  "pairs,",
+  allPeaks.reduce((sum, peaks) => sum + peaks.length, 0),
+  "peaks,",
   missing,
   "without a file",
 );

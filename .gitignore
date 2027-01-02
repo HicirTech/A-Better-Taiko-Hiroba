@@ -18,4 +18,4 @@ site/out/
 
 # The listening library, made by gui/scripts/listen/build-library.ts.
 gui/public/listen/*.bin
-gui/public/listen/songs.json
+gui/public/listen/*.json
